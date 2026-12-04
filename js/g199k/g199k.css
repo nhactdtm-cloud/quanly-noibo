@@ -475,17 +475,20 @@
     width: 100%;
     min-width: 0;
 }
-
 .goi-row select { min-width: 0; }
 
-.gr .promo-box {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 34px;
-    margin: 0;
-    padding: 0 8px;
+/* Khung ưu đãi */
+#p-g .gr .promo-box {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    width: 100% !important;
+    height: 34px !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 8px !important;
     border: 1px dashed var(--b);
     border-radius: 6px;
     background: var(--input-bg);
@@ -494,22 +497,39 @@
     font-weight: var(--f-weight-semibold);
     text-transform: none;
     letter-spacing: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    position: relative;
     cursor: pointer;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
     box-sizing: border-box;
-    white-space: nowrap;
+}
+
+/* Ô tick tự vẽ: không phụ thuộc kiểu checkbox mặc định của trình duyệt */
+#p-g .gr .promo-box input[type="checkbox"] {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    position: static !important;
+    flex: 0 0 18px !important;
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    max-width: 18px !important;
+    min-height: 18px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 2px solid var(--b) !important;
+    border-radius: 5px !important;
+    background: var(--input-bg) center / 12px no-repeat !important;
+    cursor: pointer;
     transition: var(--transition);
 }
 
-.gr .promo-box input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    min-width: 16px;
-    padding: 0 !important;
-    margin: 0;
-    accent-color: #16a34a;
-    cursor: pointer;
+#p-g .gr .promo-box input[type="checkbox"]:checked {
+    border-color: #16a34a !important;
+    background-color: #16a34a !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") !important;
 }
 
 .gr .promo-box:hover { background: var(--hover-bg); }
@@ -528,6 +548,7 @@
 }
 .promo-bonus:empty { display: none; }
 
+/* Chưa chọn gói hoặc đang hủy: mờ, không bấm được */
 .gr .promo-box.disabled {
     opacity: 0.5;
     pointer-events: none;
@@ -536,20 +557,26 @@
 /* ===== MOBILE ===== */
 @media (max-width: 600px) {
     .goi-row {
-        grid-template-columns: 1fr;   /* xếp dọc: select trên, ưu đãi dưới */
-        gap: 6px;
+        grid-template-columns: 1fr;   /* select trên, ưu đãi dưới */
+        gap: 8px;
     }
 
-    /* Cao 44px để dễ chạm bằng ngón tay */
-    .goi-row select,
-    .gr .promo-box {
+    .goi-row select {
         height: 44px;
-        font-size: 15px;              /* >=16px nếu iPhone tự zoom khi bấm vào select */
     }
 
-    .gr .promo-box input[type="checkbox"] {
-        width: 20px;
-        height: 20px;
-        min-width: 20px;
+    #p-g .gr .promo-box {
+        height: 44px !important;
+        font-size: 15px;
+        margin-bottom: 6px !important;   /* chừa khoảng cách với nhãn "Đơn tiền" bên dưới */
+    }
+
+    #p-g .gr .promo-box input[type="checkbox"] {
+        flex: 0 0 22px !important;
+        width: 22px !important;
+        height: 22px !important;
+        min-width: 22px !important;
+        max-width: 22px !important;
+        min-height: 22px !important;
     }
 }
