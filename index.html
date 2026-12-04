@@ -160,12 +160,20 @@
             
 <div class="gr">
     <label>Gói Đăng Ký</label>
-    <select id="r-goi" required> <!-- 🔥 Thêm required vào đây -->
-        <option value="" disabled selected hidden>Chọn gói đăng kí</option> <!-- 🔥 Thêm hidden vào đây -->
-        <option value="1 THÁNG">1 THÁNG</option>
-        <option value="3 THÁNG">3 THÁNG</option>
-        <option value="HẾT HẠN" id="opt-cancel">HỦY ĐĂNG KÝ</option>
-    </select>
+    <div class="goi-row">
+        <select id="r-goi" required>
+            <option value="" disabled selected hidden>Chọn gói đăng kí</option>
+            <option value="1 THÁNG">1 THÁNG</option>
+            <option value="3 THÁNG">3 THÁNG</option>
+            <option value="HẾT HẠN" id="opt-cancel">HỦY ĐĂNG KÝ</option>
+        </select>
+
+        <label class="promo-box disabled" for="r-promo" id="promo-box">
+            <input type="checkbox" id="r-promo">
+            <span class="promo-text">Ưu đãi</span>
+            <span class="promo-bonus" id="promo-bonus"></span>
+        </label>
+    </div>
 </div>
 
             
