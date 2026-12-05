@@ -136,6 +136,26 @@
 .seg-btn.active.thu { background: var(--sf); color: var(--s); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 .seg-btn.active.chi { background: var(--sf); color: var(--d); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 
+/* Đồng bộ chiều cao thanh tab với trang R199 (42px) */
+#p-t .card .seg {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 4px;
+}
+
+#p-t .card .seg > .seg-btn {
+    height: 42px;
+    padding: 0;               /* bỏ padding 12px, để height quyết định */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    box-sizing: border-box;
+    font-size: var(--f-size-sm);       /* khớp 13px như bên R199 */
+    font-weight: var(--f-weight-bold);
+    letter-spacing: 0.3px;             /* khớp bên R199 */
+}
+
 .gr {
     text-align: left;
     display: flex;
@@ -363,4 +383,43 @@
     width: 14px;
     height: 14px;
     object-fit: contain;
+}
+
+
+/* ===== ĐỒNG BỘ LƯỚI FORM THU CHI = R199 (đặt CUỐI FILE) ===== */
+
+#p-t .card {
+    row-gap: 4px !important;
+    align-content: start !important;
+    align-items: end !important;
+}
+
+/* Thanh tab -> hàng đầu: 18 + 4 = 22px, giống R199 */
+#p-t .card .seg {
+    margin-bottom: 18px !important;
+}
+
+/* Giữa các hàng: 14 + 4 = 18px, giống R199 */
+#p-t .card .gr {
+    margin: 0 0 14px !important;
+}
+
+#p-t .gr label {
+    margin-bottom: 2px !important;
+}
+
+#p-t .gr input,
+#p-t .gr select {
+    height: 34px !important;
+}
+
+/* Khung bọc nút: bỏ phần đệm phía trên, để chỉ còn đúng cái nút */
+#p-t .card > *:has(> .btn-sm) > :not(.btn-sm) {
+    display: none !important;
+}
+
+#p-t .card .btn-sm {
+    height: 34px !important;
+    margin: 0 !important;
+    font-size: var(--f-size-sm) !important;
 }
