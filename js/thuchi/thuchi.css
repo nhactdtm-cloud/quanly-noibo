@@ -1,133 +1,52 @@
 /* ==========================================================================
-   BẢN PC: KHÓA CHIỀU CAO - THẲNG HÀNG NÚT BẤM - BẬT LĂN NỘI BỘ ĐỐI SOÁT
-   (ĐÃ FIX GỌN KHỐI THU CHI ĐỂ MỞ RỘNG DIỆN TÍCH ĐỐI SOÁT VỪA NHẬP)
+   thuchi.css — TRANG THU CHI
+   Phần form (ô nhập, nhãn, nút, tab, icon) dùng chung ở g199k.css
+   Thứ tự: 1) Khung  2) Form trái  3) Cột phải: hoạt động + đối soát
    ========================================================================== */
 
-/* Khung chứa 2 cột chính: Khóa cứng chiều cao khít vùng main */
+/* ---------- 1. KHUNG CHÍNH ---------- */
 .thuchi-workspace {
     display: grid;
-    grid-template-columns: 2fr 1fr; /* Form 2/3, Thông số 1/3 */
+    grid-template-columns: 2fr 1fr;      /* Form 2/3, thông số 1/3 */
     gap: 24px;
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    height: calc(100vh - 160px); /* Khóa chiều cao cố định để triệt tiêu thanh lăn ngoài */
+    height: calc(100vh - 160px);         /* khóa chiều cao, không cuộn trang ngoài */
     box-sizing: border-box;
 }
 
-/* Khối Form nhập liệu bên trái */
+/* ---------- 2. FORM BÊN TRÁI ---------- */
 #p-t .card {
     background: var(--sf);
     padding: 24px;
     border-radius: var(--r);
     border: 1px solid var(--b);
     display: grid;
-    grid-template-columns: 1fr 1fr; /* Chia form làm 2 cột */
+    grid-template-columns: 1fr 1fr;
     column-gap: 20px;
-    row-gap: 16px;
-    align-content: start;
-    align-items: end; /* Bắt buộc: Căn chân các ô và nút bấm thẳng hàng ngang */
+    row-gap: 4px !important;
+    align-content: start !important;
+    align-items: end !important;         /* căn chân ô và nút thẳng hàng */
     height: 100%;
     box-sizing: border-box;
 }
 
-/* Khối cột bên phải: Gom 2 khối trên - dưới */
-.thuchi-workspace-right {
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    height: 100%; /* Giới hạn bằng đúng chiều cao thuchi-workspace */
-    overflow: hidden; /* Chặn không cho tràn ra ngoài gây cuộn trang */
-    box-sizing: border-box;
-}
-
-/* KHỐI 1: HOẠT ĐỘNG HÔM NAY (Đã fix gọn: Thu padding, ép các chỉ số dàn hàng ngang) */
-.stat-sidebar {
-    background: var(--sf);
-    padding: 12px 16px; /* Giảm padding để tiết kiệm tối đa chiều cao */
-    border-radius: var(--r);
-    border: 1px solid var(--b);
-    display: flex;
-    flex-direction: column;
-    gap: 8px; /* Thu hẹp khoảng cách giữa tiêu đề và nội dung */
-    box-sizing: border-box;
-    flex-shrink: 0; /* Ép không bị co bóp diện tích */
-    overflow: hidden; /* Triệt tiêu hoàn toàn con lăn chuột ở khối này */
-}
-
-/* Khung chứa các thẻ stat-card bên trong (Cần bọc div ở HTML như hướng dẫn trước) */
-.stat-sidebar > div:not(.stat-box-title) {
-    display: flex;
-    flex-direction: row; /* Chuyển từ dọc sang ngang */
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-}
-
-/* Tối ưu lại cấu trúc ô thông số khi nằm ngang */
-.stat-card { 
-    display: flex; 
-    flex-direction: column; 
-    gap: 2px; 
-    flex: 1; /* Chia đều 3 cột bằng nhau */
-}
-
-.stat-label { 
-    font-size: var(--f-size-xs); /* Hạ xuống cỡ chữ nhỏ 11px để không bị rớt dòng khi nằm ngang */
-    color: var(--ts); 
-    white-space: nowrap; /* Giữ chữ trên một hàng */
-} 
-
-.stat-val { 
-    font-size: var(--f-size-md); /* Giảm từ xl (20px) xuống md (15px) để số tiền dài không đè nhau */
-    font-weight: var(--f-weight-bold); 
-}
-.stat-val.thu { color: var(--s); }
-.stat-val.chi { color: var(--d); }
-
-
-/* KHỐI 2: ĐỐI SOÁT VỪA NHẬP (Tự động giãn rộng tối đa phần không gian còn lại) */
-.quick-history {
-    background: var(--sf);
-    padding: 20px;
-    border-radius: var(--r);
-    border: 1px solid var(--b);
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    box-sizing: border-box;
-    flex: 1; /* Chiếm trọn vùng trống còn lại của cột phải */
-    min-height: 0;
-    overflow-y: auto; /* Bật thanh cuộn nội bộ khi danh sách quá dài */
-    padding-top: 0px; /* BẮT BUỘC: Đổi từ 20px thành 0px để triệt tiêu hoàn toàn khoảng hở trên đầu */
-}
-
-/* Thanh cuộn nội bộ mỏng đẹp chuẩn UI cao cấp */
-.quick-history::-webkit-scrollbar {
-    width: 4px;
-}
-
-.quick-history::-webkit-scrollbar-thumb {
-    background: var(--b);
-    border-radius: 10px;
-}
-
-/* Các thành phần bên trong Form */
 #p-t .card .seg {
     grid-column: span 2;
     display: grid;
     grid-template-columns: 1fr 1fr;
+    width: 100%;
     background: var(--bg);
     padding: 4px;
     border-radius: 10px;
-    margin-bottom: 4px;
+    margin-bottom: 18px !important;      /* 18 + row-gap 4 = 22px, giống R199 */
+    box-sizing: border-box;
 }
 
+/* Nút tab THU TIỀN / CHI TIỀN (chiều cao, font lấy từ g199k.css) */
 .seg-btn {
     border: none;
-    padding: 12px;
-    font-size: var(--f-size-base);     /* Đã đổi (14px) */
-    font-weight: var(--f-weight-bold); /* Đã đổi (700) */
     color: var(--ts);
     background: none;
     cursor: pointer;
@@ -136,106 +55,68 @@
 .seg-btn.active.thu { background: var(--sf); color: var(--s); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 .seg-btn.active.chi { background: var(--sf); color: var(--d); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 
-/* Đồng bộ chiều cao thanh tab với trang R199 (42px) */
-#p-t .card .seg {
-    width: 100%;
-    box-sizing: border-box;
-    margin-bottom: 4px;
+/* Ô trong form THU CHI: bỏ margin trên, chỉ giữ margin dưới (g199k.css) */
+#p-t .card .gr { margin-top: 0 !important; margin-bottom: var(--form-field-mb) !important; }
+
+/* Khung bọc nút: ẩn phần đệm phía trên, chỉ còn đúng cái nút */
+#p-t .card > *:has(> .btn-sm) > :not(.btn-sm) {
+    display: none !important;
 }
 
-#p-t .card .seg > .seg-btn {
-    height: 42px;
-    padding: 0;               /* bỏ padding 12px, để height quyết định */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    box-sizing: border-box;
-    font-size: var(--f-size-sm);       /* khớp 13px như bên R199 */
-    font-weight: var(--f-weight-bold);
-    letter-spacing: 0.3px;             /* khớp bên R199 */
-}
-
-.gr {
-    text-align: left;
+/* ---------- 3. CỘT PHẢI ---------- */
+.thuchi-workspace-right {
     display: flex;
     flex-direction: column;
-    width: 100%;
-}
-
-.gr label {
-    font-size: var(--f-size-xs);           /* Đã đổi (11px) */
-    font-weight: var(--f-weight-semibold); /* Đã đổi (600) */
-    color: var(--ts);
-    margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.gr input, .gr select {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid var(--b);
-    border-radius: 10px;
-    font-size: var(--f-size-md);         /* Đã đổi (15px) */
-    outline: none;
-    background: var(--input-bg);
-    font-weight: var(--f-weight-medium); /* Đã đổi (500) */
-    color: var(--t);
-    height: 44px; /* Khóa chiều cao ô input */
-    box-sizing: border-box;
-}
-.gr input[readonly] { background: var(--bg); color: var(--ts); cursor: not-allowed; }
-
-/* FIX LỖI LỆCH NÚT: Đồng bộ chiều cao tuyệt đối với ô Số Tiền cạnh bên */
-#p-t .card .btn-sm {
-    width: 100%;
-    height: 44px; /* Khớp chính xác 100% với chiều cao của ô input */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--f-size-base);     /* Đã đổi (14px) */
-    font-weight: var(--f-weight-bold); /* Đã đổi (700) */
+    gap: 20px;
+    height: 100%;
+    overflow: hidden;
     box-sizing: border-box;
 }
 
-.stat-box-title {
-    font-size: var(--f-size-label);     /* Đã đổi (12px - khớp với biến mới bổ sung) */
-    font-weight: var(--f-weight-bold);  /* Đã đổi (700) */
-    color: var(--ts);
-    letter-spacing: 0.5px;
-    border-bottom: 1px solid var(--b);
-    padding-bottom: 6px;
-    margin-bottom: 4px;
-    position: sticky;
-    top: 0;
+/* Khối hoạt động hôm nay */
+.stat-sidebar {
     background: var(--sf);
-    z-index: 10;
-    padding-top: 20px; 
-}
-
-.history-mini-item {
+    padding: 12px 16px;
+    border-radius: var(--r);
+    border: 1px solid var(--b);
     display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+/* Hàng chứa các thẻ stat-card nằm ngang */
+.stat-sidebar > div:not(.stat-box-title) {
+    display: flex;
+    flex-direction: row;
     justify-content: space-between;
-    align-items: center;
-    font-size: var(--f-size-sm); /* Đã đổi (13px) */
-    padding: 8px 0;
-    border-bottom: 1px dashed var(--b);
-    flex-shrink: 0; /* Chống móp dòng khi danh sách quá dài */
-}
-.history-mini-item .thu { color: var(--s); font-weight: var(--f-weight-bold); } /* Đã đổi (700) */
-.history-mini-item .chi { color: var(--d); font-weight: var(--f-weight-bold); } /* Đã đổi (700) */
-
-.helper-text { 
-    font-size: var(--f-size-xs); /* Đã đổi (11px) */
-    color: var(--ts); 
-    font-style: italic; 
-    line-height: 1.4; 
-    margin-top: auto; 
-    padding-top: 10px; 
+    gap: 12px;
+    width: 100%;
 }
 
-/* Container bọc tiêu đề và bộ lọc */
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+
+.stat-label {
+    font-size: var(--f-size-xs);
+    color: var(--ts);
+    white-space: nowrap;
+}
+
+.stat-val {
+    font-size: var(--f-size-md);
+    font-weight: var(--f-weight-bold);
+}
+.stat-val.thu { color: var(--s); }
+.stat-val.chi { color: var(--d); }
+
+/* Tiêu đề khối (gộp 2 khai báo trùng; giá trị giữ nguyên như đang chạy) */
 .stat-box-header {
     display: flex;
     justify-content: space-between;
@@ -245,181 +126,99 @@
     border-bottom: 1px solid var(--border-soft);
 }
 
-/* Định dạng text tiêu đề */
 .stat-box-title {
+    font-family: var(--f-family);
     font-size: var(--f-size-label);
     font-weight: var(--f-weight-bold);
     color: var(--ts);
     letter-spacing: 0.5px;
-    font-family: var(--f-family);
+    border-bottom: 1px solid var(--b);
+    padding-top: 20px;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    position: sticky;
+    top: 0;
+    background: var(--sf);
+    z-index: 10;
 }
 
-/* Làm đẹp thanh chọn Dropdown */
-.stat-filter-select {
-    padding: 5px 16px; /* Đặt padding hai bên bằng nhau để ép chữ vào giữa */
-    font-size: var(--f-size-label);
-    font-weight: var(--f-weight-medium);
-    color: var(--t);
-    background-color: var(--input-bg);
+/* Khối đối soát vừa nhập: giãn hết phần còn lại, cuộn nội bộ */
+.quick-history {
+    background: var(--sf);
+    padding: 0 20px 20px;                /* padding-top 0 để tiêu đề sát mép trên */
+    border-radius: var(--r);
     border: 1px solid var(--b);
-    border-radius: var(--r-sm);
-    cursor: pointer;
-    outline: none;
-    transition: var(--transition);
-    font-family: var(--f-family);
-    
-    /* CĂN GIỮA CHỮ TUYỆT ĐỐI */
-    text-align: center;
-    text-align-last: center;
-    -moz-text-align-last: center; /* Hỗ trợ trình duyệt Firefox cũ */
-    
-    /* ẨN MŨI TÊN MẶC ĐỊNH ĐỂ CHỮ KHÔNG BỊ LỆCH */
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+.quick-history::-webkit-scrollbar { width: 4px; }
+.quick-history::-webkit-scrollbar-thumb {
+    background: var(--b);
+    border-radius: 10px;
 }
 
+.history-mini-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--f-size-sm);
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--b);
+    flex-shrink: 0;
+}
+.history-mini-item .thu { color: var(--s); font-weight: var(--f-weight-bold); }
+.history-mini-item .chi { color: var(--d); font-weight: var(--f-weight-bold); }
 
-/* Hiệu ứng khi di chuột vào hoặc click chọn */
-.stat-filter-select:hover {
-    background-color: var(--hover-bg);
-    border-color: var(--border-hover);
+.helper-text {
+    font-size: var(--f-size-xs);
+    color: var(--ts);
+    font-style: italic;
+    line-height: 1.4;
+    margin-top: auto;
+    padding-top: 10px;
 }
 
-.stat-filter-select:focus {
-    border-color: var(--info);
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
-}
-
-/* ==========================================================================
-   ✨ BỔ SUNG: CÁC CLASS ĐÃ TÁCH CSS CHO KHỐI ĐỐI SOÁT VỪA NHẬP (MINI-ROWS)
-   ========================================================================== */
-
-/* Khung bọc ngoài của mỗi dòng hóa đơn trong mini-rows */
+/* Các dòng hóa đơn trong đối soát */
 .ds-item {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: var(--f-size-sm); /* Đồng bộ 13px từ biến */
+    font-size: var(--f-size-sm);
     padding: 6px 0;
-    border-bottom: 1px dashed var(--b); /* Sử dụng biến border gốc */
+    border-bottom: 1px dashed var(--b);
 }
 
-/* Khối chứa mã đơn và dòng thời gian nhỏ */
 .ds-info {
     display: flex;
     flex-direction: column;
     gap: 2px;
 }
 
-/* Kiểu dáng chữ của mã hóa đơn (Link bấm mở chi tiết) */
 .ds-link {
-    font-weight: var(--f-weight-bold); /* Đồng bộ bold 700 */
-    color: #1e40af; /* Màu xanh gốc của ID lệnh */
+    font-weight: var(--f-weight-bold);
+    color: #1e40af;
     text-decoration: none;
 }
 
-/* Kiểu dáng dòng chữ ngày tháng nhỏ xíu nằm dưới mã đơn */
 .ds-time {
-    font-size: var(--f-size-xs); /* Đồng bộ chữ nhỏ 11px */
-    color: var(--ts); /* Sử dụng màu chữ phụ mờ gốc */
+    font-size: var(--f-size-xs);
+    color: var(--ts);
     font-weight: var(--f-weight-normal);
-    opacity: 0.8; /* Làm mờ nhẹ đi một chút cho tinh tế */
+    opacity: 0.8;
 }
 
-/* Cấu hình chung cho phần hiển thị số tiền khoản thu/chi */
-.ds-amount {
-    font-weight: var(--f-weight-bold); /* Đồng bộ bold 700 */
-}
+.ds-amount { font-weight: var(--f-weight-bold); }
+.ds-amount.thu { color: var(--s); }
+.ds-amount.chi { color: var(--d); }
 
-/* Màu sắc xanh lục khi là khoản THU TIỀN */
-.ds-amount.thu {
-    color: var(--s);
-}
-
-/* Màu sắc đỏ khi là khoản CHI TIỀN */
-.ds-amount.chi {
-    color: var(--d);
-}
-
-/* Kiểu dáng thông báo khi danh sách rỗng chưa có data */
 .ds-empty {
     color: var(--ts);
     font-size: var(--f-size-label);
     text-align: center;
     padding: 15px 0;
-}
-
-/* Trạng thái mặc định khi chưa chọn -> Ép chữ tự động mờ đi theo màu Text Secondary (--ts) */
-#r-goi:invalid, #lgd:invalid {
-    color: var(--ts) !important;
-}
-
-/* Danh sách tùy chọn xổ xuống -> Hiện chữ màu đen mặc định (--t) và nền trắng Surface (--sf) */
-#r-goi option, #lgd option {
-    color: var(--t) !important;
-    background-color: var(--sf) !important;
-}
-
-
-/* Thiết lập khung bọc relative */
-.gr {
-    position: relative;
-}
-
-/* Định vị khung chứa icon kính lúp SVG nằm đè lên góc trái ô input */
-.input-icon-emoji {
-    position: absolute;
-    left: 12px;
-    bottom: 9px; /* Căn chỉnh tăng/giảm 1-2px để ảnh nằm chính giữa ô input của bạn */
-    z-index: 5;
-    pointer-events: none; /* Bấm xuyên qua ảnh kính lúp để gõ chữ bình thường */
-    display: flex;
-    align-items: center;
-}
-
-/* Định dạng kích thước hiển thị cho ảnh tim-kiem.svg */
-.input-icon-emoji .ui-emoji-img {
-    width: 14px;
-    height: 14px;
-    object-fit: contain;
-}
-
-
-/* ===== ĐỒNG BỘ LƯỚI FORM THU CHI = R199 (đặt CUỐI FILE) ===== */
-
-#p-t .card {
-    row-gap: 4px !important;
-    align-content: start !important;
-    align-items: end !important;
-}
-
-/* Thanh tab -> hàng đầu: 18 + 4 = 22px, giống R199 */
-#p-t .card .seg {
-    margin-bottom: 18px !important;
-}
-
-/* Giữa các hàng: 14 + 4 = 18px, giống R199 */
-#p-t .card .gr {
-    margin: 0 0 14px !important;
-}
-
-#p-t .gr label {
-    margin-bottom: 2px !important;
-}
-
-#p-t .gr input,
-#p-t .gr select {
-    height: 34px !important;
-}
-
-/* Khung bọc nút: bỏ phần đệm phía trên, để chỉ còn đúng cái nút */
-#p-t .card > *:has(> .btn-sm) > :not(.btn-sm) {
-    display: none !important;
-}
-
-#p-t .card .btn-sm {
-    height: 34px !important;
-    margin: 0 !important;
-    font-size: var(--f-size-sm) !important;
 }
