@@ -1,275 +1,253 @@
-// js/thuchi/thuchi.js - FULL MODULE FIREBASE COMPLETE (SIÊU TIẾT KIỆM DÒNG)
-const ThuChiModule = {
-    FB_URL: "https://noibo-nhactdtm-default-rtdb.asia-southeast1.firebasedatabase.app/", FB_KEY: "", 
-    md: 'THU',
-    mode: 'RENEW', 
-    searchId: 0,
-    isAutofilling: false,
-     totalOrders: 0, totalRevenue: 0, totalExpense: 0, isSyncing: false, isLoadingData: false, duLieuGiaoDichHomNay: [],
-    oT: ['NHẠC LẺ', 'PACK NHẠC 199K', 'DOANH THU KHÁC'], oC: ['THANH TOÁN LƯƠNG', 'CHI PHÍ VẬN HÀNH'],
+/* ==========================================================================
+   thuchi.css — TRANG THU CHI
+   Phần form (ô nhập, nhãn, nút, tab, icon) dùng chung ở g199k.css
+   Thứ tự: 1) Khung  2) Form trái  3) Cột phải: hoạt động + đối soát
+   ========================================================================== */
 
-    hienGoiYTien() {
-        const sel = document.getElementById('lgd'), inp = document.getElementById('st');
-        if (!sel || !inp) return;
-        let box = document.getElementById('st-goi-y');
-        if (!box) {
-            box = document.createElement('div');
-            box.id = 'st-goi-y';
-            inp.parentElement.appendChild(box);
-            inp.addEventListener('focus', () => this.hienGoiYTien());
-            inp.addEventListener('blur', () => setTimeout(() => { box.style.display = 'none'; }, 150));
-        }
-        const hien = this.md === 'THU' && sel.value === 'NHẠC LẺ' && document.activeElement === inp;
-        if (!hien) { box.style.display = 'none'; return; }
+/* ---------- 1. KHUNG CHÍNH ---------- */
+.thuchi-workspace {
+    display: grid;
+    grid-template-columns: 2fr 1fr;      /* Form 2/3, thông số 1/3 */
+    gap: 24px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: calc(100vh - 160px);         /* khóa chiều cao, không cuộn trang ngoài */
+    box-sizing: border-box;
+}
 
-        box.innerHTML = [100000, 200000, 300000].map(v =>
-            `<div class="goi-y-item" data-v="${v}">${v.toLocaleString('vi-VN')}đ</div>`
-        ).join('');
-        box.querySelectorAll('.goi-y-item').forEach(d => d.onmousedown = e => {
-            e.preventDefault();
-            inp.value = d.dataset.v;
-            box.style.display = 'none';
-        });
-        box.style.display = 'block';
-    },
+/* ---------- 2. FORM BÊN TRÁI ---------- */
+#p-t .card {
+    background: var(--sf);
+    padding: 24px;
+    border-radius: var(--r);
+    border: 1px solid var(--b);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    row-gap: 4px !important;
+    align-content: start !important;
+    align-items: end !important;         /* căn chân ô và nút thẳng hàng */
+    height: 100%;
+    box-sizing: border-box;
+}
 
-    init() { 
-        this.iId(); 
-        this.initLgdRong(); 
+#p-t .card .seg {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 10px;
+    margin-bottom: 18px !important;      /* 18 + row-gap 4 = 22px, giống R199 */
+    box-sizing: border-box;
+}
 
-        // TỰ ĐỘNG ĐIỀN SỐ TIỀN PACK NHẠC 199K + HIỆN GỢI Ý NHẠC LẺ
-        const selectLGD = document.getElementById('lgd');
-        if (selectLGD) {
-            selectLGD.addEventListener('change', () => {
-                if (selectLGD.value === 'PACK NHẠC 199K') {
-                    const inputST = document.getElementById('st');
-                    if (inputST) inputST.value = 199000;
-                }
-                this.hienGoiYTien();
-            });
-        }
+/* Nút tab THU TIỀN / CHI TIỀN (chiều cao, font lấy từ g199k.css) */
+.seg-btn {
+    border: none;
+    color: var(--ts);
+    background: none;
+    cursor: pointer;
+    border-radius: 8px;
+}
+.seg-btn.active.thu { background: var(--sf); color: var(--s); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+.seg-btn.active.chi { background: var(--sf); color: var(--d); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
 
-        this.taiHoatDongHomNay(); 
+/* Ô trong form THU CHI: bỏ margin trên, chỉ giữ margin dưới (g199k.css) */
+#p-t .card .gr { margin-top: 0 !important; margin-bottom: var(--form-field-mb) !important; }
 
-        // TÌM HÓA ĐƠN (Enter hoặc rời ô nhập)
-        const inputIdBox = document.getElementById('gid-thuchi');
-        if (inputIdBox) {
-            inputIdBox.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); this.timHoaDon(); } });
-            inputIdBox.addEventListener('change', () => this.timHoaDon());
-        }
+/* Khung bọc nút: ẩn phần đệm phía trên, chỉ còn đúng cái nút */
+#p-t .card > *:has(> .btn-sm) > :not(.btn-sm) {
+    display: none !important;
+}
 
-        setInterval(() => this.processQueue(), 5000); 
-    },
+/* ---------- 3. CỘT PHẢI ---------- */
+.thuchi-workspace-right {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+}
 
-    iId() { 
-        const el = document.getElementById('gid-thuchi'); 
-        if (el) {
-            el.value = "";
-            el.placeholder = "Nhập mã hóa đơn để tìm...";
-        }
-    },
+/* Khối hoạt động hôm nay */
+.stat-sidebar {
+    background: var(--sf);
+    padding: 12px 16px;
+    border-radius: var(--r);
+    border: 1px solid var(--b);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    overflow: hidden;
+}
 
-    async timHoaDon() {
-        const el = document.getElementById('gid-thuchi'); if (!el) return;
-        const ma = el.value.trim().toUpperCase(); if (!ma) return;
+/* Hàng chứa các thẻ stat-card nằm ngang */
+.stat-sidebar > div:not(.stat-box-title) {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+}
 
-        // 1. Tìm trong dữ liệu đã tải (khớp một phần mã)
-        let found = this.duLieuGiaoDichHomNay.find(i => (i.hoaDon || '').toUpperCase().includes(ma));
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
 
-        // 2. Không có thì tìm chính xác trên Firebase
-        if (!found) {
-            try {
-                const cleanUrl = this.FB_URL.replace(/\/$/, '');
-                const r = await fetch(`${cleanUrl}/thuchi/${encodeURIComponent(ma)}.json${this.FB_KEY ? '?auth=' + this.FB_KEY : ''}`);
-                if (r.ok) found = await r.json();
-            } catch (e) { console.warn("Lỗi tìm hóa đơn:", e); }
-        }
+.stat-label {
+    font-size: var(--f-size-xs);
+    color: var(--ts);
+    white-space: nowrap;
+}
 
-        if (!found) return NotiModule.show(`Không tìm thấy hóa đơn "${ma}"`, "error");
-        el.value = "";
-        moChiTietHoaDon(found.hoaDon);
-    },
+.stat-val {
+    font-size: var(--f-size-md);
+    font-weight: var(--f-weight-bold);
+}
+.stat-val.thu { color: var(--s); }
+.stat-val.chi { color: var(--d); }
 
-    thayDoiBoLocThoiGian() { this.taiHoatDongHomNay(); },
+/* Tiêu đề khối (gộp 2 khai báo trùng; giá trị giữ nguyên như đang chạy) */
+.stat-box-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-soft);
+}
 
-    taoHoaDon() { 
-        return IdHoaDonModule.sinhMaDuyNhat(); 
-    },
+.stat-box-title {
+    font-family: var(--f-family);
+    font-size: var(--f-size-label);
+    font-weight: var(--f-weight-bold);
+    color: var(--ts);
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--b);
+    padding-top: 20px;
+    padding-bottom: 6px;
+    margin-bottom: 4px;
+    position: sticky;
+    top: 0;
+    background: var(--sf);
+    z-index: 10;
+}
 
-    initLgdRong() {
-        const sel = document.getElementById('lgd'); if (!sel) return; sel.innerHTML = ''; 
-        const opt = new Option('Chọn loại giao dịch', ''); opt.disabled = opt.selected = opt.hidden = true; sel.add(opt);
-        this.oT.forEach(o => sel.add(new Option(o, o))); sel.value = '';
-        this.hienGoiYTien();
-    },
+/* Khối đối soát vừa nhập: giãn hết phần còn lại, cuộn nội bộ */
+.quick-history {
+    background: var(--sf);
+    padding: 0 20px 20px;                /* padding-top 0 để tiêu đề sát mép trên */
+    border-radius: var(--r);
+    border: 1px solid var(--b);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+.quick-history::-webkit-scrollbar { width: 4px; }
+.quick-history::-webkit-scrollbar-thumb {
+    background: var(--b);
+    border-radius: 10px;
+}
 
-    sm(m) {
-        this.md = m; const bT = document.getElementById('s-thu'), bC = document.getElementById('s-chi'), sel = document.getElementById('lgd');
-        if (bT && bC) bT.className = bC.className = 'seg-btn'; if (!sel) return; sel.innerHTML = ''; 
-        const opt = new Option('Chọn loại giao dịch', ''); opt.disabled = opt.selected = opt.hidden = true; sel.add(opt);
-        m === 'THU' ? (bT?.classList.add('active', 'thu'), this.oT.forEach(o => sel.add(new Option(o, o)))) : (bC?.classList.add('active', 'chi'), this.oC.forEach(o => sel.add(new Option(o, o))));
-        sel.value = '';
-        this.hienGoiYTien();
-    },
+.history-mini-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--f-size-sm);
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--b);
+    flex-shrink: 0;
+}
+.history-mini-item .thu { color: var(--s); font-weight: var(--f-weight-bold); }
+.history-mini-item .chi { color: var(--d); font-weight: var(--f-weight-bold); }
 
-    subData() {
-        const btnAdd = document.getElementById('btn-add-data'); if (btnAdd && btnAdd.disabled) return;
-        const kh = document.getElementById('kh')?.value?.trim() || "-", gc = document.getElementById('gc')?.value?.trim() || "-", lgd = document.getElementById('lgd')?.value, st = document.getElementById('st')?.value;
+.helper-text {
+    font-size: var(--f-size-xs);
+    color: var(--ts);
+    font-style: italic;
+    line-height: 1.4;
+    margin-top: auto;
+    padding-top: 10px;
+}
 
-        if (!lgd || lgd === "Chọn loại giao dịch") return NotiModule.show("Vui lòng chọn Loại Giao Dịch cụ thể!", "error");
-        if (!st || isNaN(st) || Number(st) <= 0) return NotiModule.show("Vui lòng nhập số tiền hợp lệ lớn hơn 0!", "error");
-        if (btnAdd) { btnAdd.disabled = true; btnAdd.innerText = "ĐANG LƯU..."; btnAdd.style.background = "#9ca3af"; }
+/* Các dòng hóa đơn trong đối soát */
+.ds-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: var(--f-size-sm);
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--b);
+}
 
-        const numSt = Number(st), hoaDon = this.taoHoaDon();
-        const admin = (localStorage.getItem('loggedUser') || (typeof UserModule !== 'undefined' && UserModule.uName) || "ADMIN").trim().toUpperCase();
+.ds-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
 
-        if (typeof G199kModule !== 'undefined' && typeof G199kModule.rRow === 'function') G199kModule.rRow(hoaDon, kh, gc, lgd, numSt, this.md, admin);
-        NotiModule.show(`Đã lưu đơn ${hoaDon}! Đang đồng bộ...`, "success");
+.ds-link {
+    font-weight: var(--f-weight-bold);
+    color: #1e40af;
+    text-decoration: none;
+}
 
-        // Xóa trống các ô nhập liệu sau khi lưu (ô tìm hóa đơn giữ nguyên)
-        ['kh', 'gc', 'st'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = ""; });
+.ds-time {
+    font-size: var(--f-size-xs);
+    color: var(--ts);
+    font-weight: var(--f-weight-normal);
+    opacity: 0.8;
+}
 
-        let queue = JSON.parse(localStorage.getItem('thuchi_queue')) || []; const bY = new Date();
-        const thoiGianTao = bY.toLocaleDateString('vi-VN') + ' ' + bY.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
-        const ngayGiaoDich = bY.getFullYear() + '-' + String(bY.getMonth() + 1).padStart(2, '0') + '-' + String(bY.getDate()).padStart(2, '0');
+.ds-amount { font-weight: var(--f-weight-bold); }
+.ds-amount.thu { color: var(--s); }
+.ds-amount.chi { color: var(--d); }
 
-        queue.push({ hoaDon, khachHang: kh, ghiChu: gc, loaiGd: lgd, soTien: numSt, mode: this.md === 'THU' ? 'THU TIỀN' : 'CHI TIỀN', adminName: admin, thoiGian: thoiGianTao, ngayGiaoDich });
-        localStorage.setItem('thuchi_queue', JSON.stringify(queue)); this.initLgdRong(); this.processQueue();
-    },
+.ds-empty {
+    color: var(--ts);
+    font-size: var(--f-size-label);
+    text-align: center;
+    padding: 15px 0;
+}
 
-    processQueue() {
-        if (this.isSyncing) return; let queue = JSON.parse(localStorage.getItem('thuchi_queue')) || []; 
-        if (queue.length === 0) { this.giaiPhongNutBamLoi(); return; }
-        this.isSyncing = true; const currentItem = queue[0];
-        const cleanUrl = this.FB_URL.replace(/\/$/, '');
-        const url = `${cleanUrl}/thuchi/${currentItem.hoaDon}.json${this.FB_KEY ? '?auth='+this.FB_KEY : ''}`;
+/* ---------- 4. GỢI Ý SỐ TIỀN (NHẠC LẺ) ---------- */
+/* Ô bọc input số tiền làm mốc để danh sách bám đúng dưới ô */
+#p-t .card .gr:has(#st) { position: relative; }
 
-        fetch(url, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(currentItem) })
-        .then(r => r.ok ? r.json() : Promise.reject()).then(res => {
-            if (res) {
-                let uQ = JSON.parse(localStorage.getItem('thuchi_queue')) || []; uQ.shift(); localStorage.setItem('thuchi_queue', JSON.stringify(uQ)); 
-                this.giaiPhongNutBamLoi(); this.totalOrders++;
-                currentItem.mode === 'THU TIỀN' ? (this.totalRevenue += Number(currentItem.soTien || 0)) : (this.totalExpense += Number(currentItem.soTien || 0));
-                this.uSt(); this.duLieuGiaoDichHomNay.push(currentItem); this.capNhatKhoiDoiSoat(this.duLieuGiaoDichHomNay); this.isSyncing = false;
-            } else { this.giaiPhongNutBamLoi(); }
-        })
-        .catch(err => { console.warn(`Đơn ${currentItem.hoaDon} chờ mạng.`, err); this.giaiPhongNutBamLoi(); })
-        .finally(() => { this.isSyncing = false; let cQ = JSON.parse(localStorage.getItem('thuchi_queue')) || []; if (cQ.length > 0) setTimeout(() => this.processQueue(), 500); });
-    },
+#st-goi-y {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    z-index: 50;
+    background: var(--sf);
+    border: 1px solid var(--b);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,.12);
+    overflow: hidden;
+}
 
-    giaiPhongNutBamLoi() { const b = document.getElementById('btn-add-data'); if (b) { b.disabled = false; b.innerText = "NHẬP DỮ LIỆU"; b.style.background = ""; } },
+#st-goi-y .goi-y-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-weight: var(--f-weight-bold);
+}
+#st-goi-y .goi-y-item:hover { background: var(--bg); }
 
-    taiHoatDongHomNay() {
-        if (this.isLoadingData) { console.warn("Safari đang đợi..."); this.isLoadingData = false; } this.isLoadingData = true;
-        this.totalOrders = this.totalRevenue = this.totalExpense = 0; this.duLieuGiaoDichHomNay = []; this.uSt(); this.capNhatKhoiDoiSoat([]);
-        let admin = (localStorage.getItem('loggedUser') || '').trim().toUpperCase(), role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
-        const rSelect = document.getElementById('filter-date-range'), range = rSelect ? rSelect.value : 'today';
-        if (typeof G199kModule !== 'undefined' && document.getElementById('bảng-giao-dịch')) document.getElementById('bảng-giao-dịch').innerHTML = '';
-
-        const cleanUrl = this.FB_URL.replace(/\/$/, '');
-        fetch(`${cleanUrl}/thuchi.json?_nocache=${Date.now()}${this.FB_KEY ? '&auth='+this.FB_KEY : ''}`)
-        .then(r => r.ok ? r.json() : Promise.reject()).then(res => {
-            if (!res) return; let raw = Object.values(res);
-            
-            // Tạo đối tượng ngày hiện tại và đặt về 00:00:00 để tránh lệch múi giờ
-            const hN = new Date(); hN.setHours(0, 0, 0, 0); 
-            const cN = hN.getFullYear() + '-' + String(hN.getMonth() + 1).padStart(2, '0') + '-' + String(hN.getDate()).padStart(2, '0');
-            
-            if (range === 'today') {
-                raw = raw.filter(i => i.ngayGiaoDich === cN);
-            } else if (range === '30days') {
-                // Tạo mốc 30 ngày trước tại thời điểm 00:00:00
-                const mốc = new Date(hN); 
-                mốc.setDate(hN.getDate() - 30);
-                
-                raw = raw.filter(i => {
-                    if (!i.ngayGiaoDich) return false;
-                    // Chuyển chuỗi YYYY-MM-DD thành Date object dạng Local Time thay vì UTC
-                    const [y, m, d] = i.ngayGiaoDich.split('-').map(Number);
-                    const ngayGiaodichObj = new Date(y, m - 1, d);
-                    
-                    // Bao gồm cả ngày mốc (30 ngày trước) và ngày hôm nay
-                    return ngayGiaodichObj >= mốc && ngayGiaodichObj <= hN;
-                });
-            }
-
-            this.duLieuGiaoDichHomNay = raw; this.totalOrders = this.totalRevenue = this.totalExpense = 0;
-            raw.forEach(i => {
-                if (role !== 'MASTER' && (i.adminName || '').trim().toUpperCase() !== admin) return; this.totalOrders++; 
-                const m = ['THU TIỀN', 'THU'].includes(i.mode) ? 'THU' : 'CHI';
-                m === 'THU' ? this.totalRevenue += Number(i.soTien || 0) : this.totalExpense += Number(i.soTien || 0);
-                if (typeof G199kModule !== 'undefined' && typeof G199kModule.rRow === 'function') G199kModule.rRow(i.hoaDon, i.khachHang, i.ghiChu, i.loaiGd, i.soTien, m, admin);
-            });
-            this.capNhatKhoiDoiSoat(raw); this.uSt();
-        }).catch(err => console.error("Lỗi tải:", err)).finally(() => this.isLoadingData = false);
-    },
-
-saoChepMa(maHD) {
-    const xong = () => NotiModule.show(`Đã sao chép: ${maHD}`, 'success');
-    if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(maHD).then(xong).catch(() => NotiModule.show('Không sao chép được!', 'error'));
-    } else {
-        // Dự phòng khi clipboard API bị chặn
-        const t = document.createElement('textarea');
-        t.value = maHD; document.body.appendChild(t); t.select();
-        document.execCommand('copy'); t.remove(); xong();
-    }
-},
-
-    capNhatKhoiDoiSoat(arr) {
-        const box = document.getElementById('mini-rows'); if (!box) return;
-        let admin = (localStorage.getItem('loggedUser') || '').trim().toUpperCase(), role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
-        const filtered = arr.filter(i => role === 'MASTER' || (i.adminName || '').trim().toUpperCase() === admin);
-        
-        // 🌟 SẮP XẾP: Giờ muộn nhất luôn lên đầu bảng (Lựa chọn nào cũng thế)
-        filtered.sort((a, b) => {
-            const quyDoiThoiGian = (str) => {
-                if (!str || str.trim() === "") return 0;
-                const parts = str.split(' ');
-                const datePart = parts[0]; if (!datePart) return 0;
-                const timePart = parts[1] || "00:00";
-                
-                const dArr = datePart.split('/');
-                const tArr = timePart.split(':');
-                
-                const d = parseInt(dArr[0], 10) || 1;
-                const m = parseInt(dArr[1], 10) || 1;
-                const y = parseInt(dArr[2], 10) || 2026;
-                const h = parseInt(tArr[0], 10) || 0;
-                const i = parseInt(tArr[1], 10) || 0;
-                
-                return new Date(y, m - 1, d, h, i).getTime();
-            };
-            return quyDoiThoiGian(b.thoiGian) - quyDoiThoiGian(a.thoiGian);
-        });
-
-        box.innerHTML = filtered.map(i => {
-            const isThu = ['THU TIỀN', 'THU'].includes(i.mode), t = (i.thoiGian && i.thoiGian.trim() !== "") ? i.thoiGian : "--/-- --:--";
-            
-            // Ví dụ: "HD-2WTLZL019-THUCHI" -> "HD-THUCHI"
-            let maHienThi = i.hoaDon;
-            if (maHienThi && maHienThi.startsWith("HD-")) {
-                const parts = maHienThi.split('-');
-                if (parts.length >= 3) {
-                    maHienThi = `${parts[0]}-${parts[2]}`; // Ghép chữ HD và Loại đơn lại với nhau
-                }
-            }
-
-return `<div class="ds-item" onclick="moChiTietHoaDon('${i.hoaDon}')">
-    <div class="ds-info">
-        <a href="javascript:void(0);" class="ds-link" title="Click để sao chép"
-           onclick="event.stopPropagation(); ThuChiModule.saoChepMa('${i.hoaDon}')">${maHienThi}</a>
-        <span class="ds-time">${t}</span>
-    </div>
-    <span class="ds-amount ${isThu ? 'thu' : 'chi'}">${isThu ? '+' : '-'}${Number(i.soTien || 0).toLocaleString('vi-VN')}đ</span>
-</div>`;
-        }).join('') || '<div class="ds-empty">Chưa có dữ liệu.</div>';
-    },
-
-    uSt() {
-        if(document.getElementById('stat-total-orders')) document.getElementById('stat-total-orders').innerText = this.totalOrders;
-        if(document.getElementById('stat-total-revenue')) document.getElementById('stat-total-revenue').innerText = this.totalRevenue.toLocaleString('vi-VN') + 'đ';
-        if(document.getElementById('stat-total-expense')) document.getElementById('stat-total-expense').innerText = this.totalExpense.toLocaleString('vi-VN') + 'đ';
-    }
-};
-ThuChiModule.init();
+.ds-item { cursor: pointer; }
+.ds-link { cursor: copy; }
