@@ -250,4 +250,4 @@
 #st-goi-y .goi-y-item:hover { background: var(--bg); }
 
 .ds-item { cursor: pointer; }
-.ds-link { cursor: copy; }
+.ds-link { cursor: pointer; }
