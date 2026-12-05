@@ -51,11 +51,11 @@ const ThuChiModule = {
 
         this.taiHoatDongHomNay(); 
 
+        // TÌM HÓA ĐƠN (Enter hoặc rời ô nhập)
         const inputIdBox = document.getElementById('gid-thuchi');
         if (inputIdBox) {
-            inputIdBox.addEventListener('change', () => {
-                tựĐộngTìmKiếmKháchHàng(this, 'GID'); 
-            });
+            inputIdBox.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); this.timHoaDon(); } });
+            inputIdBox.addEventListener('change', () => this.timHoaDon());
         }
 
         setInterval(() => this.processQueue(), 5000); 
@@ -65,8 +65,29 @@ const ThuChiModule = {
         const el = document.getElementById('gid-thuchi'); 
         if (el) {
             el.value = "";
-            el.placeholder = "Nhập mã GID để tìm...";
+            el.placeholder = "Nhập mã hóa đơn để tìm...";
         }
+    },
+
+    async timHoaDon() {
+        const el = document.getElementById('gid-thuchi'); if (!el) return;
+        const ma = el.value.trim().toUpperCase(); if (!ma) return;
+
+        // 1. Tìm trong dữ liệu đã tải (khớp một phần mã)
+        let found = this.duLieuGiaoDichHomNay.find(i => (i.hoaDon || '').toUpperCase().includes(ma));
+
+        // 2. Không có thì tìm chính xác trên Firebase
+        if (!found) {
+            try {
+                const cleanUrl = this.FB_URL.replace(/\/$/, '');
+                const r = await fetch(`${cleanUrl}/thuchi/${encodeURIComponent(ma)}.json${this.FB_KEY ? '?auth=' + this.FB_KEY : ''}`);
+                if (r.ok) found = await r.json();
+            } catch (e) { console.warn("Lỗi tìm hóa đơn:", e); }
+        }
+
+        if (!found) return NotiModule.show(`Không tìm thấy hóa đơn "${ma}"`, "error");
+        el.value = "";
+        moChiTietHoaDon(found.hoaDon);
     },
 
     thayDoiBoLocThoiGian() { this.taiHoatDongHomNay(); },
@@ -91,49 +112,30 @@ const ThuChiModule = {
         this.hienGoiYTien();
     },
 
+    subData() {
+        const btnAdd = document.getElementById('btn-add-data'); if (btnAdd && btnAdd.disabled) return;
+        const kh = document.getElementById('kh')?.value?.trim() || "-", gc = document.getElementById('gc')?.value?.trim() || "-", lgd = document.getElementById('lgd')?.value, st = document.getElementById('st')?.value;
 
-    initLgdRong() {
-        const sel = document.getElementById('lgd'); if (!sel) return; sel.innerHTML = ''; 
-        const opt = new Option('Chọn loại giao dịch', ''); opt.disabled = opt.selected = opt.hidden = true; sel.add(opt);
-        this.oT.forEach(o => sel.add(new Option(o, o))); sel.value = '';
+        if (!lgd || lgd === "Chọn loại giao dịch") return NotiModule.show("Vui lòng chọn Loại Giao Dịch cụ thể!", "error");
+        if (!st || isNaN(st) || Number(st) <= 0) return NotiModule.show("Vui lòng nhập số tiền hợp lệ lớn hơn 0!", "error");
+        if (btnAdd) { btnAdd.disabled = true; btnAdd.innerText = "ĐANG LƯU..."; btnAdd.style.background = "#9ca3af"; }
+
+        const numSt = Number(st), hoaDon = this.taoHoaDon();
+        const admin = (localStorage.getItem('loggedUser') || (typeof UserModule !== 'undefined' && UserModule.uName) || "ADMIN").trim().toUpperCase();
+
+        if (typeof G199kModule !== 'undefined' && typeof G199kModule.rRow === 'function') G199kModule.rRow(hoaDon, kh, gc, lgd, numSt, this.md, admin);
+        NotiModule.show(`Đã lưu đơn ${hoaDon}! Đang đồng bộ...`, "success");
+
+        // Xóa trống các ô nhập liệu sau khi lưu (ô tìm hóa đơn giữ nguyên)
+        ['kh', 'gc', 'st'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = ""; });
+
+        let queue = JSON.parse(localStorage.getItem('thuchi_queue')) || []; const bY = new Date();
+        const thoiGianTao = bY.toLocaleDateString('vi-VN') + ' ' + bY.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
+        const ngayGiaoDich = bY.getFullYear() + '-' + String(bY.getMonth() + 1).padStart(2, '0') + '-' + String(bY.getDate()).padStart(2, '0');
+
+        queue.push({ hoaDon, khachHang: kh, ghiChu: gc, loaiGd: lgd, soTien: numSt, mode: this.md === 'THU' ? 'THU TIỀN' : 'CHI TIỀN', adminName: admin, thoiGian: thoiGianTao, ngayGiaoDich });
+        localStorage.setItem('thuchi_queue', JSON.stringify(queue)); this.initLgdRong(); this.processQueue();
     },
-
-    sm(m) {
-        this.md = m; const bT = document.getElementById('s-thu'), bC = document.getElementById('s-chi'), sel = document.getElementById('lgd');
-        if (bT && bC) bT.className = bC.className = 'seg-btn'; if (!sel) return; sel.innerHTML = ''; 
-        const opt = new Option('Chọn loại giao dịch', ''); opt.disabled = opt.selected = opt.hidden = true; sel.add(opt);
-        m === 'THU' ? (bT?.classList.add('active', 'thu'), this.oT.forEach(o => sel.add(new Option(o, o)))) : (bC?.classList.add('active', 'chi'), this.oC.forEach(o => sel.add(new Option(o, o))));
-        sel.value = '';
-    },
-
-subData() {
-    const btnAdd = document.getElementById('btn-add-data'); if (btnAdd && btnAdd.disabled) return;
-    const kh = document.getElementById('kh')?.value?.trim() || "-", gc = document.getElementById('gc')?.value?.trim() || "-", lgd = document.getElementById('lgd')?.value, st = document.getElementById('st')?.value;
-    
-    // 🌟 ĐÃ CẬP NHẬT: Lấy chính xác giá trị từ ô input có id="gid-thuchi"
-    const gid = document.getElementById('gid-thuchi')?.value?.trim() || "-"; 
-
-    if (!lgd || lgd === "Chọn loại giao dịch") return NotiModule.show("Vui lòng chọn Loại Giao Dịch cụ thể!", "error");
-    if (!st || isNaN(st) || Number(st) <= 0) return NotiModule.show("Vui lòng nhập số tiền hợp lệ lớn hơn 0!", "error");
-    if (btnAdd) { btnAdd.disabled = true; btnAdd.innerText = "ĐANG LƯU..."; btnAdd.style.background = "#9ca3af"; }
-
-    const numSt = Number(st), hoaDon = this.taoHoaDon();
-    const admin = (localStorage.getItem('loggedUser') || (typeof UserModule !== 'undefined' && UserModule.uName) || "ADMIN").trim().toUpperCase();
-    
-    if (typeof G199kModule !== 'undefined' && typeof G199kModule.rRow === 'function') G199kModule.rRow(hoaDon, kh, gc, lgd, numSt, this.md, admin, gid);
-    NotiModule.show(`Đã lưu đơn ${hoaDon}! Đang đồng bộ...`, "success");
-    
-    // 🌟 ĐÃ CẬP NHẬT: Tự động xóa trống ô nhập liệu GID sau khi lưu thành công đơn hàng
-    ['kh', 'gc', 'st', 'gid-thuchi'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = ""; }); this.iId();
-
-    let queue = JSON.parse(localStorage.getItem('thuchi_queue')) || []; const bY = new Date();
-    const thoiGianTao = bY.toLocaleDateString('vi-VN') + ' ' + bY.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
-    const ngayGiaoDich = bY.getFullYear() + '-' + String(bY.getMonth() + 1).padStart(2, '0') + '-' + String(bY.getDate()).padStart(2, '0');
-
-    queue.push({ hoaDon, khachHang: kh, ghiChu: gc, loaiGd: lgd, soTien: numSt, mode: this.md === 'THU' ? 'THU TIỀN' : 'CHI TIỀN', adminName: admin, thoiGian: thoiGianTao, ngayGiaoDich, gid: gid });
-    localStorage.setItem('thuchi_queue', JSON.stringify(queue)); this.initLgdRong(); this.processQueue();
-},
-
 
     processQueue() {
         if (this.isSyncing) return; let queue = JSON.parse(localStorage.getItem('thuchi_queue')) || []; 
@@ -202,7 +204,6 @@ subData() {
         }).catch(err => console.error("Lỗi tải:", err)).finally(() => this.isLoadingData = false);
     },
 
-
     capNhatKhoiDoiSoat(arr) {
         const box = document.getElementById('mini-rows'); if (!box) return;
         let admin = (localStorage.getItem('loggedUser') || '').trim().toUpperCase(), role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
@@ -251,8 +252,6 @@ subData() {
             </div>`;
         }).join('') || '<div class="ds-empty">Chưa có dữ liệu.</div>';
     },
-
-
 
     uSt() {
         if(document.getElementById('stat-total-orders')) document.getElementById('stat-total-orders').innerText = this.totalOrders;
