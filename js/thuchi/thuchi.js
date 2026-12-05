@@ -8,24 +8,49 @@ const ThuChiModule = {
      totalOrders: 0, totalRevenue: 0, totalExpense: 0, isSyncing: false, isLoadingData: false, duLieuGiaoDichHomNay: [],
     oT: ['NHẠC LẺ', 'PACK NHẠC 199K', 'DOANH THU KHÁC'], oC: ['THANH TOÁN LƯƠNG', 'CHI PHÍ VẬN HÀNH'],
 
+    hienGoiYTien() {
+        const sel = document.getElementById('lgd'), inp = document.getElementById('st');
+        if (!sel || !inp) return;
+        let box = document.getElementById('st-goi-y');
+        if (!box) {
+            box = document.createElement('div');
+            box.id = 'st-goi-y';
+            inp.parentElement.appendChild(box);
+            inp.addEventListener('focus', () => this.hienGoiYTien());
+            inp.addEventListener('blur', () => setTimeout(() => { box.style.display = 'none'; }, 150));
+        }
+        const hien = this.md === 'THU' && sel.value === 'NHẠC LẺ' && document.activeElement === inp;
+        if (!hien) { box.style.display = 'none'; return; }
+
+        box.innerHTML = [100000, 200000, 300000].map(v =>
+            `<div class="goi-y-item" data-v="${v}">${v.toLocaleString('vi-VN')}đ</div>`
+        ).join('');
+        box.querySelectorAll('.goi-y-item').forEach(d => d.onmousedown = e => {
+            e.preventDefault();
+            inp.value = d.dataset.v;
+            box.style.display = 'none';
+        });
+        box.style.display = 'block';
+    },
+
     init() { 
         this.iId(); 
         this.initLgdRong(); 
 
-        // TỰ ĐỘNG ĐIỀN SỐ TIỀN PACK NHẠC 199K
+        // TỰ ĐỘNG ĐIỀN SỐ TIỀN PACK NHẠC 199K + HIỆN GỢI Ý NHẠC LẺ
         const selectLGD = document.getElementById('lgd');
         if (selectLGD) {
             selectLGD.addEventListener('change', () => {
-        if (selectLGD.value === 'PACK NHẠC 199K') {
-            const inputST = document.getElementById('st');
-            if (inputST) inputST.value = 199000;
-        }
-        });
+                if (selectLGD.value === 'PACK NHẠC 199K') {
+                    const inputST = document.getElementById('st');
+                    if (inputST) inputST.value = 199000;
+                }
+                this.hienGoiYTien();
+            });
         }
 
         this.taiHoatDongHomNay(); 
 
-        // 🌟 SỬA TẠI ĐÂY: Đổi 'id' thành 'gid-thuchi'
         const inputIdBox = document.getElementById('gid-thuchi');
         if (inputIdBox) {
             inputIdBox.addEventListener('change', () => {
@@ -36,20 +61,35 @@ const ThuChiModule = {
         setInterval(() => this.processQueue(), 5000); 
     },
 
-
     iId() { 
-        // Thay đổi sang ID mới bảo mật chống lỗi admin
         const el = document.getElementById('gid-thuchi'); 
         if (el) {
-            el.value = ""; // Xóa sạch chữ admin cứng đầu
-            el.placeholder = "Nhập mã GID để tìm..."; // 🌟 Nạp chữ gợi ý thuần tại đây bằng JS
+            el.value = "";
+            el.placeholder = "Nhập mã GID để tìm...";
         }
     },
 
     thayDoiBoLocThoiGian() { this.taiHoatDongHomNay(); },
+
     taoHoaDon() { 
-    return IdHoaDonModule.sinhMaDuyNhat(); 
-},
+        return IdHoaDonModule.sinhMaDuyNhat(); 
+    },
+
+    initLgdRong() {
+        const sel = document.getElementById('lgd'); if (!sel) return; sel.innerHTML = ''; 
+        const opt = new Option('Chọn loại giao dịch', ''); opt.disabled = opt.selected = opt.hidden = true; sel.add(opt);
+        this.oT.forEach(o => sel.add(new Option(o, o))); sel.value = '';
+        this.hienGoiYTien();
+    },
+
+    sm(m) {
+        this.md = m; const bT = document.getElementById('s-thu'), bC = document.getElementById('s-chi'), sel = document.getElementById('lgd');
+        if (bT && bC) bT.className = bC.className = 'seg-btn'; if (!sel) return; sel.innerHTML = ''; 
+        const opt = new Option('Chọn loại giao dịch', ''); opt.disabled = opt.selected = opt.hidden = true; sel.add(opt);
+        m === 'THU' ? (bT?.classList.add('active', 'thu'), this.oT.forEach(o => sel.add(new Option(o, o)))) : (bC?.classList.add('active', 'chi'), this.oC.forEach(o => sel.add(new Option(o, o))));
+        sel.value = '';
+        this.hienGoiYTien();
+    },
 
 
     initLgdRong() {
