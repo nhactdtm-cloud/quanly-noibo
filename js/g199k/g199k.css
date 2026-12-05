@@ -1,10 +1,133 @@
 /* ==========================================================================
-   TRANG G_199K - BẢN ĐÃ LÀM SẠCH
-   Thứ tự: 1) Khung chính  2) Form trái  3) Ô nhập liệu  4) Sidebar phải
-           5) Bộ lọc & select  6) Icon kính lúp  7) Responsive PC
+   g199k.css — FORM DÙNG CHUNG (R199 + THU CHI) + TRANG R199
+   1) Form dùng chung  2) Trang R199: khung & form  3) Sidebar phải
+   4) Bộ lọc  5) Gói đăng ký + ưu đãi  6) Responsive
    ========================================================================== */
 
-/* ---------- 1. KHUNG CHÍNH ---------- */
+/* ---------- 1. FORM DÙNG CHUNG (#p-g và #p-t) ---------- */
+
+/* Số đo gốc: sửa ở đây thì cả hai trang đổi theo */
+#p-g, #p-t {
+    --form-input-h: 34px;
+    --form-tab-h: 42px;
+    --form-field-mb: 14px;
+}
+#p-g { --form-btn-h: 36px; }
+#p-t { --form-btn-h: 34px; } /* bằng ô "Số tiền" nằm cạnh nút */
+
+.d-none { display: none !important; }
+
+.gr {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    position: relative;      /* điểm neo cho icon kính lúp */
+    text-align: left;
+}
+
+:is(#p-g, #p-t) .gr { margin-bottom: var(--form-field-mb); }
+
+:is(#p-g, #p-t) .gr label {
+    font-size: var(--f-size-xs);
+    font-weight: var(--f-weight-semibold);
+    color: var(--ts);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-bottom: 2px !important;
+}
+
+:is(#p-g, #p-t) .gr input,
+:is(#p-g, #p-t) .gr select {
+    width: 100%;
+    height: var(--form-input-h) !important;
+    padding: 4px 10px;
+    border: 1px solid var(--b);
+    border-radius: 6px;
+    background: var(--input-bg);
+    font-size: var(--f-size-sm);
+    font-weight: var(--f-weight-medium);
+    color: var(--t);
+    outline: none;
+    box-sizing: border-box;
+}
+
+:is(#p-g, #p-t) .gr input[readonly] {
+    background: var(--bg);
+    color: var(--ts);
+    cursor: not-allowed;
+}
+
+/* Ô nhập mở khóa: chừa chỗ bên trái (icon kính lúp / đồng bộ chữ) */
+:is(#p-g, #p-t) .gr:has(input:not([readonly])) input {
+    padding-left: 32px !important;
+}
+
+/* Select chưa chọn -> chữ mờ; danh sách mở -> đồng bộ theme */
+#r-goi:invalid, #lgd:invalid { color: var(--ts) !important; }
+#r-goi option, #lgd option {
+    color: var(--t) !important;
+    background-color: var(--sf) !important;
+}
+
+/* Thanh tab */
+:is(#p-g, #p-t) .card .seg > :is(button, div, a, .seg-btn) {
+    width: 100%;
+    height: var(--form-tab-h);
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    font-size: var(--f-size-sm);
+    font-weight: var(--f-weight-bold);
+    letter-spacing: 0.3px;
+    box-sizing: border-box;
+}
+
+/* Nút nhập liệu */
+:is(#p-g, #p-t) .card .btn-sm {
+    width: 100%;
+    height: var(--form-btn-h) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--f-size-sm) !important;
+    font-weight: var(--f-weight-bold);
+    margin: 0 !important;
+    box-sizing: border-box;
+}
+
+/* Icon kính lúp: ẩn khi ô readonly */
+.gr:has(input[readonly]) .r-gid-icon-emoji,
+.gr:has(input[readonly]) .ui-emoji-container,
+.gr:has(input[readonly]) .ui-emoji-img,
+.gr:has(input[readonly]) [data-emoji="tim-kiem"] {
+    display: none !important;
+}
+
+/* Icon kính lúp: hiện ở góc trái ô nhập (cùng 1 vị trí cho cả hai trang) */
+.gr:has(input:not([readonly])) .r-gid-icon-emoji,
+.gr:has(input:not([readonly])) [data-emoji="tim-kiem"],
+.gr .input-icon-emoji {
+    display: flex !important;
+    position: absolute;
+    left: 12px;
+    bottom: 11px;            /* chỉnh ±1px nếu icon lệch tâm */
+    z-index: 5;
+    pointer-events: none;
+    align-items: center;
+}
+
+.gr .r-gid-icon-emoji .ui-emoji-img,
+.gr .input-icon-emoji .ui-emoji-img,
+.gr [data-emoji="tim-kiem"] .ui-emoji-img {
+    display: block !important;
+    width: 14px !important;
+    height: 14px !important;
+    object-fit: contain;
+}
+
+/* ---------- 2. TRANG R199: KHUNG & FORM ---------- */
 .r199k-workspace {
     display: grid;
     grid-template-columns: 2fr 1fr;
@@ -16,11 +139,6 @@
     box-sizing: border-box;
 }
 
-.d-none {
-    display: none !important;
-}
-
-/* ---------- 2. FORM BÊN TRÁI ---------- */
 #p-g .card {
     background: var(--sf);
     border: 1px solid var(--b);
@@ -36,7 +154,6 @@
     box-sizing: border-box;
 }
 
-/* Thanh tab điều hướng (gộp từ 2 khối trùng nhau) */
 #p-g .card .seg {
     grid-column: span 2;
     display: grid;
@@ -49,100 +166,17 @@
     box-sizing: border-box;
 }
 
-#p-g .card .seg > button,
-#p-g .card .seg > div,
-#p-g .card .seg > a {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 42px;
-    font-size: var(--f-size-sm);
-    font-weight: var(--f-weight-bold);
-    letter-spacing: 0.3px;
-    box-sizing: border-box;
-}
-
-/* Hàng đầu (GID) đẩy xuống thoáng; hàng nút thêm ép sát */
+/* Hàng đầu (GID) đẩy xuống thoáng; hàng nút ép sát */
 #p-g .card .gr:has(#r-gid) {
     grid-column: span 2;
     margin-top: 14px !important;
 }
-
 #p-g .card .gr:has(#btn-add-r199k) {
     grid-column: span 2;
     margin-top: 4px;
 }
 
-/* Nút bấm nhập liệu */
-#p-g .card .btn-sm {
-    width: 100%;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--f-size-sm);
-    font-weight: var(--f-weight-bold);
-    margin: 0;
-    box-sizing: border-box;
-}
-
-/* ---------- 3. Ô NHẬP LIỆU (.gr) ---------- */
-.gr {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    position: relative; /* điểm neo cho icon kính lúp */
-}
-
-.gr label {
-    font-size: var(--f-size-xs);
-    font-weight: var(--f-weight-semibold);
-    color: var(--ts);
-    text-transform: uppercase;
-    letter-spacing: .4px;
-    margin-bottom: 2px;
-}
-
-.gr input,
-.gr select {
-    width: 100%;
-    height: 34px;
-    padding: 4px 10px;
-    border: 1px solid var(--b);
-    border-radius: 6px;
-    background: var(--input-bg);
-    font-size: var(--f-size-sm);
-    font-weight: var(--f-weight-medium);
-    color: var(--t);
-    outline: none;
-    box-sizing: border-box;
-}
-
-.gr input[readonly] {
-    background: var(--bg);
-    color: var(--ts);
-    cursor: not-allowed;
-}
-
-/* Tab gia hạn/hủy (input mở khóa): chừa chỗ cho icon kính lúp */
-.gr:has(input:not([readonly])) input {
-    padding-left: 32px !important;
-}
-
-/* Select: chưa chọn -> chữ mờ; danh sách mở -> đồng bộ theme */
-#r-goi:invalid,
-#lgd:invalid {
-    color: var(--ts) !important;
-}
-
-#r-goi option,
-#lgd option {
-    color: var(--t) !important;
-    background-color: var(--sf) !important;
-}
-
-/* ---------- 4. SIDEBAR BÊN PHẢI ---------- */
+/* ---------- 3. SIDEBAR PHẢI ---------- */
 .r199k-sidebar {
     background: var(--sf);
     border: 1px solid var(--b);
@@ -188,7 +222,6 @@
     border-radius: 10px;
 }
 
-/* (đã bỏ border-color: var(--b) vì trùng giá trị gốc) */
 .cskh-card:hover,
 .cskh-card-block:hover {
     background-color: var(--hover-bg);
@@ -240,31 +273,16 @@
     font-size: var(--f-size-sm);
 }
 
-.cskh-label {
-    color: var(--ts);
-    font-weight: var(--f-weight-medium);
-}
-
-.cskh-value {
-    font-weight: var(--f-weight-semibold);
-    color: var(--t);
-}
-
-.cskh-value.mono {
-    font-variant-numeric: tabular-nums;
-}
-
+.cskh-label { color: var(--ts); font-weight: var(--f-weight-medium); }
+.cskh-value { font-weight: var(--f-weight-semibold); color: var(--t); }
+.cskh-value.mono { font-variant-numeric: tabular-nums; }
+.cskh-value.success { font-weight: var(--f-weight-bold); color: var(--s); }
 .cskh-value.danger {
     font-weight: var(--f-weight-bold);
     color: var(--d);
     background: var(--danger-light);
     padding: 2px 6px;
     border-radius: 4px;
-}
-
-.cskh-value.success {
-    font-weight: var(--f-weight-bold);
-    color: var(--s);
 }
 
 /* Danh sách thành viên */
@@ -301,11 +319,7 @@
     width: 100%;
     box-sizing: border-box;
 }
-
-.member-container-scroll::-webkit-scrollbar {
-    width: 4px;
-}
-
+.member-container-scroll::-webkit-scrollbar { width: 4px; }
 .member-container-scroll::-webkit-scrollbar-thumb {
     background: var(--b);
     border-radius: 4px;
@@ -324,11 +338,7 @@
     transition: var(--transition);
     box-sizing: border-box;
 }
-
-.member-item:hover {
-    background: #f1f5f9;
-    border-color: var(--b);
-}
+.member-item:hover { background: #f1f5f9; border-color: var(--b); }
 
 .member-item-info {
     display: flex;
@@ -369,108 +379,53 @@
     padding: 20px 0;
 }
 
-/* ---------- 5. BỘ LỌC TRẠNG THÁI ---------- */
-#filterStatus {
-    width: 135px !important;
-    min-width: 135px !important;
-    max-width: 135px !important;
-    box-sizing: border-box !important;
-
+/* ---------- 4. BỘ LỌC (dùng chung #filterStatus và .stat-filter-select) ---------- */
+#filterStatus,
+.stat-filter-select {
     padding: 5px 16px;
     font-size: var(--f-size-label);
     font-weight: var(--f-weight-medium);
     font-family: var(--f-family);
-
     color: var(--t);
     background-color: var(--input-bg);
     border: 1px solid var(--b);
     border-radius: var(--r-sm);
-
     cursor: pointer;
     outline: none;
     transition: var(--transition);
+    box-sizing: border-box;
 
+    /* chữ căn giữa, ẩn mũi tên mặc định */
     text-align: center;
     text-align-last: center;
     -moz-text-align-last: center;
-
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
 }
 
-#filterStatus:hover {
+#filterStatus {
+    width: 135px !important;
+    min-width: 135px !important;
+    max-width: 135px !important;
+}
+
+#filterStatus:hover,
+.stat-filter-select:hover {
     background-color: var(--hover-bg);
     border-color: var(--border-hover);
 }
 
-#filterStatus:focus {
+#filterStatus:focus,
+.stat-filter-select:focus {
     border-color: var(--info);
     box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
 }
 
-/* ---------- 6. ICON KÍNH LÚP ---------- */
-/* Tab đăng ký mới (input readonly): ẩn icon */
-.gr:has(input[readonly]) .r-gid-icon-emoji,
-.gr:has(input[readonly]) .ui-emoji-container,
-.gr:has(input[readonly]) .ui-emoji-img,
-.gr:has(input[readonly]) [data-emoji="tim-kiem"] {
-    display: none !important;
-}
-
-/* Tab gia hạn / hủy (input mở khóa): hiện icon ở góc trái ô nhập */
-.gr:has(input:not([readonly])) .r-gid-icon-emoji,
-.gr:has(input:not([readonly])) [data-emoji="tim-kiem"] {
-    display: flex !important;
-    position: absolute;
-    left: 12px;
-    bottom: 11px; /* chỉnh ±1px nếu icon lệch tâm */
-    z-index: 5;
-    pointer-events: none;
-    align-items: center;
-}
-
-/* Kích thước icon SVG */
-.gr .r-gid-icon-emoji .ui-emoji-img,
-.gr [data-emoji="tim-kiem"] .ui-emoji-img {
-    display: block !important;
-    width: 14px !important;
-    height: 14px !important;
-    object-fit: contain;
-}
-
-/* ---------- 7. PC (>1024px): danh sách khách kéo dài xuống chân ---------- */
-@media screen and (min-width: 1025px) {
-
-    .r199k-sidebar {
-        min-height: 0;
-    }
-
-    #member-list-group {
-        display: flex;
-        flex-direction: column;
-        flex: 1 1 auto;
-        min-height: 0;
-    }
-
-    #member-list-group .member-list-card {
-        flex: 1 1 auto;
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    #member-list-group .member-container-scroll {
-        flex: 1 1 auto;
-        min-height: 0;
-        max-height: none !important;
-        overflow-y: auto;
-    }
-}
-
-/* ===== GÓI ĐĂNG KÝ + ƯU ĐÃI (PC + MOBILE cùng 1 dòng) ===== */
+/* ---------- 5. GÓI ĐĂNG KÝ + ƯU ĐÃI (PC + MOBILE cùng 1 dòng) ---------- */
 .goi-row {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;  /* select co giãn, ưu đãi vừa nội dung */
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     width: 100%;
     min-width: 0;
@@ -479,19 +434,18 @@
 
 #p-g .goi-row select {
     min-width: 0;
-    height: 34px;
+    height: var(--form-input-h);
 }
 
-/* Khung ưu đãi */
 #p-g .gr .promo-box {
     display: flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
     gap: 6px !important;
-    width: auto !important;          /* tự vừa nội dung, không bị cắt chữ */
+    width: auto !important;
     min-width: 110px;
-    height: 34px !important;
+    height: var(--form-input-h) !important;
     min-height: 0 !important;
     margin: 0 !important;
     padding: 0 10px !important;
@@ -532,8 +486,8 @@
 }
 
 #p-g .gr .promo-box input[type="checkbox"]:checked {
-    border-color: #16a34a !important;
-    background-color: #16a34a !important;
+    border-color: var(--s, #16a34a) !important;
+    background-color: var(--s, #16a34a) !important;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") !important;
 }
 
@@ -541,34 +495,53 @@
 
 .gr .promo-box:has(input:checked) {
     border-style: solid;
-    border-color: #16a34a;
+    border-color: var(--s, #16a34a);
     background: rgba(22, 163, 74, 0.08);
-    color: #16a34a;
+    color: var(--s, #16a34a);
 }
 
 .promo-bonus {
     font-size: var(--f-size-xs);
     font-weight: var(--f-weight-bold);
-    color: #16a34a;
+    color: var(--s, #16a34a);
 }
 .promo-bonus:empty { display: none; }
 
-/* Chưa chọn gói hoặc đang hủy: mờ, không bấm được */
-.gr .promo-box.disabled {
-    opacity: 0.5;
-    pointer-events: none;
+.gr .promo-box.disabled { opacity: 0.5; pointer-events: none; }
+
+/* ---------- 6. RESPONSIVE ---------- */
+
+/* PC (>1024px): danh sách khách kéo dài xuống chân */
+@media screen and (min-width: 1025px) {
+    .r199k-sidebar { min-height: 0; }
+
+    #member-list-group {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    #member-list-group .member-list-card {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #member-list-group .member-container-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        max-height: none !important;
+        overflow-y: auto;
+    }
 }
 
-/* ===== MOBILE: vẫn cùng 1 dòng, chỉ tăng chiều cao cho dễ chạm ===== */
+/* Mobile: vẫn cùng 1 dòng, chỉ tăng chiều cao cho dễ chạm */
 @media (max-width: 600px) {
-    .goi-row {
-        gap: 6px;
-    }
+    .goi-row { gap: 6px; }
 
     #p-g .goi-row select,
-    #p-g .gr .promo-box {
-        height: 44px !important;
-    }
+    #p-g .gr .promo-box { height: 44px !important; }
 
     #p-g .gr .promo-box {
         min-width: 0;
@@ -586,7 +559,5 @@
         min-height: 20px !important;
     }
 
-    .promo-bonus {
-        font-size: 12px;
-    }
+    .promo-bonus { font-size: 12px; }
 }
