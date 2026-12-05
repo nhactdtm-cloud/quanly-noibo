@@ -204,6 +204,18 @@ const ThuChiModule = {
         }).catch(err => console.error("Lỗi tải:", err)).finally(() => this.isLoadingData = false);
     },
 
+saoChepMa(maHD) {
+    const xong = () => NotiModule.show(`Đã sao chép: ${maHD}`, 'success');
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(maHD).then(xong).catch(() => NotiModule.show('Không sao chép được!', 'error'));
+    } else {
+        // Dự phòng khi clipboard API bị chặn
+        const t = document.createElement('textarea');
+        t.value = maHD; document.body.appendChild(t); t.select();
+        document.execCommand('copy'); t.remove(); xong();
+    }
+},
+
     capNhatKhoiDoiSoat(arr) {
         const box = document.getElementById('mini-rows'); if (!box) return;
         let admin = (localStorage.getItem('loggedUser') || '').trim().toUpperCase(), role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
@@ -243,13 +255,14 @@ const ThuChiModule = {
                 }
             }
 
-            return `<div class="ds-item">
-                <div class="ds-info">
-                    <a href="javascript:void(0);" onclick="moChiTietHoaDon('${i.hoaDon}')" class="ds-link">${maHienThi}</a>
-                    <span class="ds-time">${t}</span>
-                </div>
-                <span class="ds-amount ${isThu ? 'thu' : 'chi'}">${isThu ? '+' : '-'}${Number(i.soTien || 0).toLocaleString('vi-VN')}đ</span>
-            </div>`;
+return `<div class="ds-item" onclick="moChiTietHoaDon('${i.hoaDon}')">
+    <div class="ds-info">
+        <a href="javascript:void(0);" class="ds-link" title="Click để sao chép"
+           onclick="event.stopPropagation(); ThuChiModule.saoChepMa('${i.hoaDon}')">${maHienThi}</a>
+        <span class="ds-time">${t}</span>
+    </div>
+    <span class="ds-amount ${isThu ? 'thu' : 'chi'}">${isThu ? '+' : '-'}${Number(i.soTien || 0).toLocaleString('vi-VN')}đ</span>
+</div>`;
         }).join('') || '<div class="ds-empty">Chưa có dữ liệu.</div>';
     },
 
