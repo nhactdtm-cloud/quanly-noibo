@@ -169,6 +169,13 @@ const ThuChiModule = {
         this.totalOrders = this.totalRevenue = this.totalExpense = 0; this.duLieuGiaoDichHomNay = []; this.uSt(); this.capNhatKhoiDoiSoat([]);
         let admin = (localStorage.getItem('loggedUser') || '').trim().toUpperCase(), role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
         const rSelect = document.getElementById('filter-date-range'), range = rSelect ? rSelect.value : 'today';
+
+        // Ẩn/hiện ô chọn khoảng ngày
+        const customBox = document.getElementById('custom-date-range');
+        if (customBox) customBox.style.display = (range === 'custom') ? 'flex' : 'none';
+        const fromVal = (document.getElementById('filter-date-from') || {}).value || ''; // YYYY-MM-DD
+        const toVal   = (document.getElementById('filter-date-to') || {}).value || '';
+
         if (typeof G199kModule !== 'undefined' && document.getElementById('bảng-giao-dịch')) document.getElementById('bảng-giao-dịch').innerHTML = '';
 
         const cleanUrl = this.FB_URL.replace(/\/$/, '');
@@ -196,7 +203,16 @@ const ThuChiModule = {
                     // Bao gồm cả ngày mốc (30 ngày trước) và ngày hôm nay
                     return ngayGiaodichObj >= mốc && ngayGiaodichObj <= hN;
                 });
+            } else if (range === 'custom') {
+                // YYYY-MM-DD so sánh chuỗi trực tiếp được, không lo lệch múi giờ
+                raw = raw.filter(i => {
+                    if (!i.ngayGiaoDich) return false;
+                    if (fromVal && i.ngayGiaoDich < fromVal) return false;
+                    if (toVal && i.ngayGiaoDich > toVal) return false;
+                    return true;
+                });
             }
+            // range === 'all' => không lọc, lấy toàn bộ
 
             this.duLieuGiaoDichHomNay = raw; this.totalOrders = this.totalRevenue = this.totalExpense = 0;
             raw.forEach(i => {
