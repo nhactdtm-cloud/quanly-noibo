@@ -536,27 +536,28 @@
 
 /* ---------- 6. RESPONSIVE ---------- */
 
-/* PC (>1024px): danh sách khách kéo dài theo sidebar, quá dài thì cuộn */
+/* PC (>1024px): danh sách khách giãn đúng bằng chiều cao thẻ form.
+   flex-basis 0 -> danh sách không làm sidebar cao thêm; nhiều khách thì cuộn bên trong */
 @media screen and (min-width: 1025px) {
     .r199k-sidebar { min-height: 0; }
 
     #member-list-group {
         display: flex;
         flex-direction: column;
-        flex: 1 1 auto;
+        flex: 1 1 0;
         min-height: 0;
     }
 
     #member-list-group .member-list-card {
-        flex: 1 1 auto;
+        flex: 1 1 0;
         min-height: 0;
         overflow: hidden;
     }
 
     #member-list-group .member-container-scroll {
-        flex: 1 1 auto;
+        flex: 1 1 0;
         min-height: 0;
-        max-height: 260px !important;   /* trước là none; giới hạn để sidebar không kéo dài */
+        max-height: none !important;
         overflow-y: auto;
     }
 }
