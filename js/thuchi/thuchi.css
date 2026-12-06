@@ -12,7 +12,8 @@
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
-    height: calc(100vh - 160px);         /* khóa chiều cao, không cuộn trang ngoài */
+    height: auto;                        /* cao theo nội dung, không khóa theo màn hình */
+    align-items: stretch;                /* 2 cột cao bằng nhau */
     box-sizing: border-box;
 }
 
@@ -28,7 +29,7 @@
     row-gap: 4px !important;
     align-content: start !important;
     align-items: end !important;         /* căn chân ô và nút thẳng hàng */
-    height: 100%;
+    height: auto;                        /* thẻ chỉ cao vừa nội dung (grid tự kéo bằng cột phải) */
     box-sizing: border-box;
 }
 
@@ -58,6 +59,18 @@
 /* Ô trong form THU CHI: bỏ margin trên, chỉ giữ margin dưới (g199k.css) */
 #p-t .card .gr { margin-top: 0 !important; margin-bottom: var(--form-field-mb) !important; }
 
+/* Ô TÌM HÓA ĐƠN trải ngang cả hàng (chiếm chỗ ô Khách hàng cũ).
+   Nhận diện bằng icon kính lúp nằm trong ô; nếu không ăn thì đổi thành :has(#id-ô-tìm) */
+#p-t .card .gr:has([data-emoji="tim-kiem"], .r-gid-icon-emoji, .input-icon-emoji) {
+    grid-column: 1 / -1;
+}
+
+/* Hàng cuối: nút NHẬP DỮ LIỆU trải ngang cả hàng, ngay dưới ô Số tiền */
+#p-t .card > *:has(> .btn-sm) {
+    grid-column: 1 / -1;
+    margin-top: 6px !important;
+}
+
 /* Khung bọc nút: ẩn phần đệm phía trên, chỉ còn đúng cái nút */
 #p-t .card > *:has(> .btn-sm) > :not(.btn-sm) {
     display: none !important;
@@ -68,8 +81,8 @@
     display: flex;
     flex-direction: column;
     gap: 20px;
-    height: 100%;
-    overflow: hidden;
+    height: auto;
+    overflow: visible;                   /* để hộp gợi ý/đổ bóng không bị cắt */
     box-sizing: border-box;
 }
 
@@ -142,7 +155,7 @@
     z-index: 10;
 }
 
-/* Khối đối soát vừa nhập: giãn hết phần còn lại, cuộn nội bộ */
+/* Khối đối soát vừa nhập: giãn theo phần còn lại, nhiều hóa đơn thì cuộn nội bộ */
 .quick-history {
     background: var(--sf);
     padding: 0 20px 20px;                /* padding-top 0 để tiêu đề sát mép trên */
@@ -153,7 +166,8 @@
     gap: 12px;
     box-sizing: border-box;
     flex: 1;
-    min-height: 0;
+    min-height: 200px;
+    max-height: 360px;
     overflow-y: auto;
 }
 .quick-history::-webkit-scrollbar { width: 4px; }
@@ -252,3 +266,9 @@
     font-weight: var(--f-weight-bold);
 }
 .goi-y-item:hover { background: var(--bg); }
+
+/* ---------- 5. RESPONSIVE ---------- */
+@media (max-width: 1024px) {
+    .thuchi-workspace { grid-template-columns: 1fr; }
+    .quick-history { max-height: 300px; }
+}
