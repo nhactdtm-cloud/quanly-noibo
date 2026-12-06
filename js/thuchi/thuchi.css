@@ -1,7 +1,7 @@
 /* ==========================================================================
    thuchi.css — TRANG THU CHI
    Phần form (ô nhập, nhãn, nút, tab, icon) dùng chung ở g199k.css
-   Thứ tự: 1) Khung  2) Form trái  3) Cột phải: hoạt động + đối soát
+   Thứ tự: 1) Khung  2) Form trái  3) Cột phải: hoạt động + đối soát  4) Gợi ý chọn nhanh
    ========================================================================== */
 
 /* ---------- 1. KHUNG CHÍNH ---------- */
@@ -191,6 +191,7 @@
     font-size: var(--f-size-sm);
     padding: 6px 0;
     border-bottom: 1px dashed var(--b);
+    cursor: pointer;
 }
 
 .ds-info {
@@ -203,6 +204,7 @@
     font-weight: var(--f-weight-bold);
     color: #1e40af;
     text-decoration: none;
+    cursor: pointer;
 }
 
 .ds-time {
@@ -223,11 +225,13 @@
     padding: 15px 0;
 }
 
-/* ---------- 4. GỢI Ý SỐ TIỀN (NHẠC LẺ) ---------- */
-/* Ô bọc input số tiền làm mốc để danh sách bám đúng dưới ô */
-#p-t .card .gr:has(#st) { position: relative; }
+/* ---------- 4. GỢI Ý CHỌN NHANH (số tiền NHẠC LẺ, khách hàng, ...) ---------- */
+/* Ô bọc input làm mốc để danh sách bám đúng dưới ô (thêm ô mới: thêm :has(#id-ô)) */
+#p-t .card .gr:has(#st),
+#p-t .card .gr:has(#kh) { position: relative; }
 
-#st-goi-y {
+/* Mọi hộp gợi ý có id dạng "<id ô>-goi-y" (st-goi-y, kh-goi-y, ...) */
+[id$="-goi-y"] {
     display: none;
     position: absolute;
     top: 100%;
@@ -242,12 +246,9 @@
     overflow: hidden;
 }
 
-#st-goi-y .goi-y-item {
+.goi-y-item {
     padding: 10px 14px;
     cursor: pointer;
     font-weight: var(--f-weight-bold);
 }
-#st-goi-y .goi-y-item:hover { background: var(--bg); }
-
-.ds-item { cursor: pointer; }
-.ds-link { cursor: pointer; }
+.goi-y-item:hover { background: var(--bg); }
