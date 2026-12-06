@@ -155,7 +155,8 @@
     z-index: 10;
 }
 
-/* Khối đối soát vừa nhập: giãn theo phần còn lại, nhiều hóa đơn thì cuộn nội bộ */
+/* Khối đối soát vừa nhập: giãn đúng bằng chiều cao thẻ form bên trái (không cao hơn, không ngắn hơn).
+   flex-basis 0 -> khối này không làm cột phải cao thêm; nhiều hóa đơn thì cuộn bên trong */
 .quick-history {
     background: var(--sf);
     padding: 0 20px 20px;                /* padding-top 0 để tiêu đề sát mép trên */
@@ -165,9 +166,8 @@
     flex-direction: column;
     gap: 12px;
     box-sizing: border-box;
-    flex: 1;
-    min-height: 200px;
-    max-height: 360px;
+    flex: 1 1 0;
+    min-height: 120px;
     overflow-y: auto;
 }
 .quick-history::-webkit-scrollbar { width: 4px; }
@@ -270,5 +270,6 @@
 /* ---------- 5. RESPONSIVE ---------- */
 @media (max-width: 1024px) {
     .thuchi-workspace { grid-template-columns: 1fr; }
-    .quick-history { max-height: 300px; }
+    /* 1 cột: khối đối soát cao cố định, nhiều thì cuộn */
+    .quick-history { flex: none; min-height: 200px; max-height: 300px; }
 }
