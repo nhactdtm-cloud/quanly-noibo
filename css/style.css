@@ -208,3 +208,34 @@ h2 {
     height: 100% !important;                    
     box-sizing: border-box !important;
 }
+
+.stat-box-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.custom-date-range {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0 4px;
+    width: 100%;
+    box-sizing: border-box;
+}
+.custom-date-range.is-open { display: flex; }
+
+.custom-date-input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.custom-date-sep {
+    flex: 0 0 auto;
+    color: #888;
+    font-size: 13px;
+}
