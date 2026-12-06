@@ -101,13 +101,23 @@
                         <!-- KHỐI HOẠT ĐỘNG (HÀNG TRÊN) -->
                         <div class="stat-sidebar">
 
-    <div class="stat-box-header">
-        <div class="stat-box-title"><span data-icon="tang-truong"></span>HOẠT ĐỘNG</div>
-        <select id="filter-date-range" onchange="if(typeof ThuChiModule !== 'undefined') { ThuChiModule.isLoadingData = false; } ThuChiModule.thayDoiBoLocThoiGian();" class="stat-filter-select">
-            <option value="today" selected>Hôm nay</option>
-            <option value="30days">30 ngày qua</option>
-        </select>
-    </div>
+<div class="stat-box-header">
+    <div class="stat-box-title"><span data-icon="tang-truong"></span>HOẠT ĐỘNG</div>
+    <select id="filter-date-range" onchange="if(typeof ThuChiModule !== 'undefined') { ThuChiModule.isLoadingData = false; } ThuChiModule.thayDoiBoLocThoiGian();" class="stat-filter-select">
+        <option value="today" selected>Hôm nay</option>
+        <option value="30days">30 ngày qua</option>
+        <option value="all">Tất cả thời gian</option>
+        <option value="custom">Chọn khoảng ngày...</option>
+    </select>
+</div>
+
+<div id="custom-date-range" class="custom-date-range">
+    <input type="date" id="filter-date-from" class="stat-filter-select custom-date-input"
+           onchange="ThuChiModule.isLoadingData = false; ThuChiModule.taiHoatDongHomNay();">
+    <span class="custom-date-sep">→</span>
+    <input type="date" id="filter-date-to" class="stat-filter-select custom-date-input"
+           onchange="ThuChiModule.isLoadingData = false; ThuChiModule.taiHoatDongHomNay();">
+</div>
                    
         
                             <div class="stat-card">
