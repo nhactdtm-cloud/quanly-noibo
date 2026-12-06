@@ -6,10 +6,7 @@
     body { 
         flex-direction: column; 
         height: 100vh; 
-        height: 100dvh; /* [TỐI ƯU] thanh địa chỉ Safari/Chrome mobile không che nội dung */
         overflow: hidden; 
-        -webkit-text-size-adjust: 100%; /* [TỐI ƯU] chặn tự phóng chữ khi xoay ngang */
-        -webkit-tap-highlight-color: transparent;
     }
     .main { 
         position: absolute; 
@@ -17,11 +14,8 @@
         left: 0; 
         width: 100%; 
         height: 100vh; 
-        height: 100dvh; 
-        padding: 16px 16px calc(75px + env(safe-area-inset-bottom)) 16px !important; /* [TỐI ƯU] tránh thanh home iPhone */
+        padding: 16px 16px 75px 16px !important; 
         overflow-y: auto; 
-        -webkit-overflow-scrolling: touch;
-        overscroll-behavior: contain;
         box-sizing: border-box; 
         z-index: 1; 
     }
@@ -35,12 +29,11 @@
         height: auto; 
         flex-direction: row !important; 
         padding: 0; 
-        padding-bottom: env(safe-area-inset-bottom); /* [TỐI ƯU] */
         border: none; 
         position: fixed; 
         bottom: 0; 
         left: 0; 
-        background: var(--sf); /* [SỬA] trước là transparent, vùng safe-area sẽ bị trong suốt */
+        background: transparent; 
         align-items: stretch; 
         justify-content: space-between; 
         z-index: 999; 
@@ -53,7 +46,6 @@
         justify-content: center !important; 
         font-size: var(--f-size-xs-fine) !important; 
         padding: 12px 0 !important; 
-        min-height: 48px; /* [TỐI ƯU] vùng chạm tối thiểu */
         width: 50% !important; 
         border-radius: 0; 
         gap: 4px !important; 
@@ -70,7 +62,6 @@
         border-top: 1px solid var(--b); 
         border-left: 1px solid var(--b); 
         padding: 12px 0 !important; 
-        min-height: 48px;
     }
     .usr-bar { margin-bottom: 10px; font-size: var(--f-size-label); }
     .thuchi-workspace, .r199k-workspace { 
@@ -113,12 +104,11 @@
     #p-t .card .btn-sm, #p-g .card .btn-sm { 
         grid-column: span 1 !important; 
         width: 100% !important; 
-        height: 44px !important; /* [TỐI ƯU] 40 -> 44px cho dễ chạm */
+        height: 40px !important; 
         font-size: var(--f-size-sm) !important; 
         border-radius: 8px !important; 
         margin-top: 4px !important; 
         box-sizing: border-box !important; 
-        touch-action: manipulation; /* [TỐI ƯU] bỏ độ trễ double-tap */
     }
     #p-t .card .gr, #p-g .card .gr, .gr { 
         grid-column: unset !important; 
@@ -148,7 +138,7 @@
         width: 100% !important; 
         max-width: 100% !important; 
         display: block !important; 
-        font-size: max(16px, var(--f-size-sm)) !important; /* [TỐI ƯU] iOS tự zoom nếu < 16px */
+        font-size: var(--f-size-sm) !important; 
         -webkit-text-fill-color: var(--t) !important; 
         opacity: 1 !important; 
         box-sizing: border-box !important; 
@@ -231,9 +221,8 @@
         max-height: 400px; 
         overflow-y: auto !important; 
         -webkit-overflow-scrolling: touch; 
-        overscroll-behavior: contain; /* [TỐI ƯU] cuộn hết danh sách không kéo theo cả trang */
         margin-top: 0 !important; 
-        padding: 0 16px 12px 16px !important;
+        padding: 0 16px 12px 16px !important; /* Đưa padding-top về 0 để chữ dính sát lề */
         box-sizing: border-box !important; 
     }
     
@@ -242,10 +231,10 @@
     .quick-history h3, 
     .quick-history .title {
         margin: 0 !important;
-        padding: 12px 0 8px 0 !important;
+        padding: 12px 0 8px 0 !important; /* Tạo khoảng trống vừa phải bên dưới tiêu đề */
         top: 0;
-        position: sticky;
-        background: var(--sf, #fff); /* [SỬA] dùng biến theme thay vì cứng #fff */
+        position: sticky; /* Giữ tiêu đề cố định ở đầu khối khi cuộn danh sách */
+        background: #fff; /* Đổ nền trắng để đè lên các mã hóa đơn khi cuộn */
         z-index: 10;
     }
 
@@ -262,7 +251,15 @@
         box-sizing: border-box !important; 
     }
 
-    /* --- [5] BỘ LỌC THỜI GIAN: HEADER HOẠT ĐỘNG + CHỌN KHOẢNG NGÀY (MỚI) --- */
+    /* --- TOAST NOTIFICATION & CÁC THÀNH PHẦN KHÁC --- */
+    #toast-container { top: 16px; right: 16px; left: 16px; width: auto; max-width: none; }
+    .toast-item { font-size: var(--f-size-sm); padding: 14px 16px; border-radius: var(--r); animation: mobileSlideIn .4s cubic-bezier(.16,1,.3,1) forwards; }
+    .toast-item.fade-out { animation: mobileSlideOut .35s cubic-bezier(.16,1,.3,1) forwards !important; }
+    #gc::-webkit-calendar-picker-indicator { display: none !important; -webkit-appearance: none !important; appearance: none !important; opacity: 0 !important; width: 0 !important; height: 0 !important; }
+    #gc { -webkit-appearance: none !important; appearance: none !important; }
+}
+
+    /* --- [5] BỘ LỌC THỜI GIAN: HEADER HOẠT ĐỘNG + CHỌN KHOẢNG NGÀY --- */
     .stat-box-header {
         flex-wrap: wrap !important;
         gap: 8px !important;
@@ -276,8 +273,8 @@
     .stat-box-header .stat-filter-select {
         flex: 0 0 auto !important;
         max-width: 100% !important;
-        height: 36px !important;
-        font-size: max(16px, var(--f-size-sm)) !important; /* chống iOS zoom */
+        height: 34px !important;
+        font-size: var(--f-size-sm) !important;
         border-radius: 8px !important;
         box-sizing: border-box !important;
     }
@@ -290,7 +287,7 @@
     .custom-date-input {
         height: 40px !important;
         min-height: 40px !important;
-        font-size: max(16px, var(--f-size-sm)) !important;
+        font-size: var(--f-size-sm) !important;
         text-align: center !important;
         text-align-last: center !important;
         background: var(--input-bg) !important;
@@ -317,20 +314,3 @@
     .custom-date-input::-webkit-calendar-picker-indicator {
         display: none !important;
     }
-
-    /* --- TOAST NOTIFICATION & CÁC THÀNH PHẦN KHÁC --- */
-    #toast-container { top: calc(16px + env(safe-area-inset-top)); right: 16px; left: 16px; width: auto; max-width: none; }
-    .toast-item { font-size: var(--f-size-sm); padding: 14px 16px; border-radius: var(--r); animation: mobileSlideIn .4s cubic-bezier(.16,1,.3,1) forwards; }
-    .toast-item.fade-out { animation: mobileSlideOut .35s cubic-bezier(.16,1,.3,1) forwards !important; }
-    #gc::-webkit-calendar-picker-indicator { display: none !important; -webkit-appearance: none !important; appearance: none !important; opacity: 0 !important; width: 0 !important; height: 0 !important; }
-    #gc { -webkit-appearance: none !important; appearance: none !important; }
-}
-
-/* Màn rất hẹp: xếp dọc 2 ô ngày (đặt NGOÀI khối 768px) */
-@media (max-width: 380px) {
-    .custom-date-range.is-open {
-        flex-direction: column !important;
-        align-items: stretch !important;
-    }
-    .custom-date-sep { display: none !important; }
-}
