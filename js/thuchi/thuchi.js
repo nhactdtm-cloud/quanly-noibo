@@ -8,34 +8,33 @@ const ThuChiModule = {
      totalOrders: 0, totalRevenue: 0, totalExpense: 0, isSyncing: false, isLoadingData: false, duLieuGiaoDichHomNay: [],
     oT: ['NHẠC LẺ', 'PACK NHẠC 199K', 'DOANH THU KHÁC'], oC: ['THANH TOÁN LƯƠNG', 'CHI PHÍ VẬN HÀNH'],
 
-    hienGoiYTien() {
-        const sel = document.getElementById('lgd'), inp = document.getElementById('st');
-        if (!sel || !inp) return;
-        let box = document.getElementById('st-goi-y');
+    // GỢI Ý DÙNG CHUNG: gắn danh sách chọn nhanh vào 1 ô nhập (id ô + hàm trả về danh sách [giá trị, nhãn])
+    goiY(id, layDS) {
+        const inp = document.getElementById(id); if (!inp) return;
+        let box = document.getElementById(id + '-goi-y');
         if (!box) {
-            box = document.createElement('div');
-            box.id = 'st-goi-y';
-            inp.parentElement.appendChild(box);
-            inp.addEventListener('focus', () => this.hienGoiYTien());
+            box = document.createElement('div'); box.id = id + '-goi-y'; inp.parentElement.appendChild(box);
+            ['focus', 'click', 'input'].forEach(ev => inp.addEventListener(ev, () => this.goiY(id, layDS)));
             inp.addEventListener('blur', () => setTimeout(() => { box.style.display = 'none'; }, 150));
         }
-        const hien = this.md === 'THU' && sel.value === 'NHẠC LẺ' && document.activeElement === inp;
-        if (!hien) { box.style.display = 'none'; return; }
-
-        box.innerHTML = [100000, 200000, 300000].map(v =>
-            `<div class="goi-y-item" data-v="${v}">${v.toLocaleString('vi-VN')}đ</div>`
-        ).join('');
-        box.querySelectorAll('.goi-y-item').forEach(d => d.onmousedown = e => {
-            e.preventDefault();
-            inp.value = d.dataset.v;
-            box.style.display = 'none';
-        });
+        const ds = layDS();
+        if (!ds.length || document.activeElement !== inp || inp.value.trim()) { box.style.display = 'none'; return; }
+        box.innerHTML = ds.map(([v, t]) => `<div class="goi-y-item" data-v="${v}">${t}</div>`).join('');
+        box.querySelectorAll('.goi-y-item').forEach(d => d.onmousedown = e => { e.preventDefault(); inp.value = d.dataset.v; box.style.display = 'none'; });
         box.style.display = 'block';
     },
+
+    hienGoiYTien() {
+        this.goiY('st', () => this.md === 'THU' && document.getElementById('lgd')?.value === 'NHẠC LẺ'
+            ? [100000, 200000, 300000].map(v => [v, v.toLocaleString('vi-VN') + 'đ']) : []);
+    },
+
+    hienGoiYKhach() { this.goiY('kh', () => ['Khách Vãng Lai', 'Mua Online'].map(v => [v, v])); },
 
     init() { 
         this.iId(); 
         this.initLgdRong(); 
+        this.hienGoiYKhach();
 
         // TỰ ĐỘNG ĐIỀN SỐ TIỀN PACK NHẠC 199K + HIỆN GỢI Ý NHẠC LẺ
         const selectLGD = document.getElementById('lgd');
@@ -114,8 +113,14 @@ const ThuChiModule = {
 
     subData() {
         const btnAdd = document.getElementById('btn-add-data'); if (btnAdd && btnAdd.disabled) return;
-        const kh = document.getElementById('kh')?.value?.trim() || "-", gc = document.getElementById('gc')?.value?.trim() || "-", lgd = document.getElementById('lgd')?.value, st = document.getElementById('st')?.value;
+        const khRaw = document.getElementById('kh')?.value?.trim() || "";
+        const kh = khRaw || "-", gc = document.getElementById('gc')?.value?.trim() || "-", lgd = document.getElementById('lgd')?.value, st = document.getElementById('st')?.value;
 
+        // BẮT BUỘC NHẬP TÊN KHÁCH HÀNG
+        if (!khRaw || khRaw === "-") {
+            document.getElementById('kh')?.focus();
+            return NotiModule.show("Vui lòng nhập Tên Khách Hàng!", "error");
+        }
         if (!lgd || lgd === "Chọn loại giao dịch") return NotiModule.show("Vui lòng chọn Loại Giao Dịch cụ thể!", "error");
         if (!st || isNaN(st) || Number(st) <= 0) return NotiModule.show("Vui lòng nhập số tiền hợp lệ lớn hơn 0!", "error");
         if (btnAdd) { btnAdd.disabled = true; btnAdd.innerText = "ĐANG LƯU..."; btnAdd.style.background = "#9ca3af"; }
