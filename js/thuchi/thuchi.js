@@ -29,7 +29,7 @@ const ThuChiModule = {
             ? [100000, 200000, 300000].map(v => [v, v.toLocaleString('vi-VN') + 'đ']) : []);
     },
 
-    hienGoiYKhach() { this.goiY('kh', () => ['Khách Vãng Lai', 'Mua Online'].map(v => [v, v])); },
+    hienGoiYKhach() { this.goiY('kh', () => ['Không Tên', 'Offline'].map(v => [v, v])); },
 
     init() { 
         this.iId(); 
