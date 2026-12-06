@@ -8,12 +8,12 @@
 
 /* Số đo gốc: sửa ở đây thì cả hai trang đổi theo */
 #p-g, #p-t {
-    --form-input-h: 34px;
-    --form-tab-h: 42px;
-    --form-field-mb: 14px;
+    --form-input-h: 46px;
+    --form-tab-h: 50px;
+    --form-field-mb: 16px;
 }
-#p-g { --form-btn-h: 36px; }
-#p-t { --form-btn-h: 34px; } /* bằng ô "Số tiền" nằm cạnh nút */
+#p-g { --form-btn-h: 48px; }
+#p-t { --form-btn-h: 46px; } /* bằng ô "Số tiền" nằm cạnh nút */
 
 .d-none { display: none !important; }
 
@@ -60,6 +60,30 @@
 /* Ô nhập mở khóa: chừa chỗ bên trái (icon kính lúp / đồng bộ chữ) */
 :is(#p-g, #p-t) .gr:has(input:not([readonly])) input {
     padding-left: 32px !important;
+}
+
+/* Ô ngày: chữ thẳng hàng với các ô khác, icon lịch nằm gọn bên phải */
+:is(#p-g, #p-t) .gr input[type="date"] {
+    padding-right: 10px;
+    line-height: normal;
+}
+:is(#p-g, #p-t) .gr input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    margin: 0;
+}
+
+/* Select thụt chữ bằng các ô input để chữ thẳng hàng */
+:is(#p-g, #p-t) .gr select { padding-left: 32px; }
+
+/* Ẩn mũi tên tăng/giảm trong ô số (Số tiền) */
+:is(#p-g, #p-t) .gr input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+:is(#p-g, #p-t) .gr input[type="number"]::-webkit-outer-spin-button,
+:is(#p-g, #p-t) .gr input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
 }
 
 /* Select chưa chọn -> chữ mờ; danh sách mở -> đồng bộ theme */
@@ -112,7 +136,7 @@
     display: flex !important;
     position: absolute;
     left: 12px;
-    bottom: 11px;            /* chỉnh ±1px nếu icon lệch tâm */
+    bottom: 16px;            /* = (chiều cao ô - 14px icon) / 2; chỉnh ±1px nếu lệch tâm */
     z-index: 5;
     pointer-events: none;
     align-items: center;
@@ -134,8 +158,9 @@
     gap: 24px;
     width: 100%;
     max-width: 1200px;
-    margin: auto;
-    height: calc(100vh - 160px);
+    margin: 0 auto;
+    height: auto;                  /* cao theo nội dung, không khóa theo màn hình */
+    align-items: stretch;          /* form và sidebar cao bằng nhau */
     box-sizing: border-box;
 }
 
@@ -150,7 +175,7 @@
     row-gap: 4px !important;
     align-content: start;
     align-items: end;
-    height: 100% !important;
+    height: auto !important;
     box-sizing: border-box;
 }
 
@@ -173,7 +198,7 @@
 }
 #p-g .card .gr:has(#btn-add-r199k) {
     grid-column: span 2;
-    margin-top: 4px;
+    margin-top: 0 !important;   /* khoảng cách tới ô trên = đúng 1 nhịp như các hàng khác */
 }
 
 /* ---------- 3. SIDEBAR PHẢI ---------- */
@@ -185,7 +210,7 @@
     display: flex;
     flex-direction: column;
     gap: 6px;
-    height: 100% !important;
+    height: auto !important;
     box-sizing: border-box;
     overflow: hidden;
 }
@@ -511,7 +536,7 @@
 
 /* ---------- 6. RESPONSIVE ---------- */
 
-/* PC (>1024px): danh sách khách kéo dài xuống chân */
+/* PC (>1024px): danh sách khách kéo dài theo sidebar, quá dài thì cuộn */
 @media screen and (min-width: 1025px) {
     .r199k-sidebar { min-height: 0; }
 
@@ -531,9 +556,14 @@
     #member-list-group .member-container-scroll {
         flex: 1 1 auto;
         min-height: 0;
-        max-height: none !important;
+        max-height: 260px !important;   /* trước là none; giới hạn để sidebar không kéo dài */
         overflow-y: auto;
     }
+}
+
+/* Tablet/mobile: xếp 1 cột */
+@media (max-width: 1024px) {
+    .r199k-workspace { grid-template-columns: 1fr; }
 }
 
 /* Mobile: vẫn cùng 1 dòng, chỉ tăng chiều cao cho dễ chạm */
