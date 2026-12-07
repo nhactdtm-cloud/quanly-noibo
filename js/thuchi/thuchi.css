@@ -334,31 +334,3 @@
     }
     .custom-date-sep { display: none !important; }
 }
-
-/* ---------- MOBILE: ô ngắn hơn + tách rõ nhãn / ô ---------- */
-@media (max-width: 768px) {
-
-    /* Khoảng cách giữa các cặp nhãn + ô: dùng row-gap của card
-       (vì .gr đã bị khóa margin: 0 !important ở trên) */
-    #p-t .card, #p-g .card { row-gap: 16px !important; }
-
-    /* Nhãn cách ô của nó rõ hơn (trước 2px) */
-    .gr label {
-        margin-bottom: 6px !important;
-        height: auto !important;
-        line-height: 14px !important;
-    }
-
-    /* Ô ngắn hơn: 40px -> 38px */
-    .gr input, .gr select, .gr input[readonly] {
-        height: 38px !important;
-        line-height: 38px !important;
-    }
-    #r-start { min-height: 38px !important; }
-
-    /* Icon kính lúp canh lại giữa ô 38px: (38 - 14) / 2 */
-    .gr:has(input:not([readonly])) .r-gid-icon-emoji,
-    .gr:has(input:not([readonly])) [data-emoji="tim-kiem"] {
-        bottom: 12px !important;
-    }
-}
