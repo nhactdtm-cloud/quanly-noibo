@@ -337,3 +337,19 @@
     }
     .custom-date-sep { display: none !important; }
 }
+
+/* Mobile: menu đáy chỉ hiện biểu tượng */
+@media (max-width: 768px) {
+    .sb .menu { width: 75%; }
+    .sb .logout-btn { width: 25% !important; }
+    .sb .logout-btn { font-size: 0 !important; }
+    .sb .menu .m-btn {
+        flex: 1;
+        width: auto !important;
+        font-size: 0 !important;   /* ẩn chữ */
+        gap: 0 !important;
+        min-height: 56px;
+    }
+    .sb .menu .m-btn .ui-icon-container { margin: 0; }
+    .sb .menu .m-btn .ui-icon-img { width: 26px; height: 26px; }
+}

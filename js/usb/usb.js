@@ -1,0 +1,296 @@
+// TRANG BÁN USB - tự chèn nút menu và trang vào index.html
+const UsbModule = {
+    // DÁN link Web app của Apps Script (kết thúc bằng /exec)
+    API_URL: 'https://script.google.com/macros/s/AKfycbxQ3itAsEZVb47qlaf8IKYmExhDpia9VhE2SeIROxaxIqLKrZw0yRm5R88sfXfJDolKnQ/exec',
+
+    USE_KEY: false, // true = bật lại mã bí mật
+
+    // Gọi Google Sheets. Mã bí mật chỉ hỏi 1 lần, không ghi trong code
+    async api(data) {
+        const key = this.USE_KEY ? (localStorage.getItem('usbKey') || prompt('Nhập mã bí mật trang USB:') || '') : '';
+        const res = await fetch(this.API_URL, { method: 'POST', body: JSON.stringify({ ...data, key }) });
+        const out = await res.json();
+        if (!out.ok) {
+            if (out.error === 'Sai mã bí mật') localStorage.removeItem('usbKey');
+            throw new Error(out.error);
+        }
+        localStorage.setItem('usbKey', key);
+        return out;
+    },
+
+    init() {
+        const menu = document.querySelector('.sb .menu');
+        const main = document.querySelector('.main');
+
+        menu.insertAdjacentHTML('beforeend',
+            '<button class="m-btn" id="btn-u" title="Bán USB" aria-label="Bán USB"><span data-icon="usb"></span>BÁN USB</button>');
+            if (typeof renderIcons === 'function') renderIcons();
+
+        main.insertAdjacentHTML('beforeend', `
+        <div id="p-u" class="page">
+            <h2>Đơn Hàng USB</h2>
+            <div class="thuchi-workspace">
+                <div class="usb-card">
+                    <div class="gr usb-full" style="position: relative;"><label>🔎 Tìm Đơn Hàng</label><span class="input-icon-emoji" data-emoji="tim-kiem"></span><input type="text" id="u-search" name="u-search-x" readonly onfocus="this.removeAttribute('readonly')" autocomplete="off" style="padding-left: 35px !important;" placeholder="Nhập mã đơn, tên hoặc SĐT để tìm..."></div>
+                    <div class="gr"><label>Tên Khách Hàng</label><input id="u-name" name="u-name-x" readonly onfocus="this.removeAttribute('readonly')" type="text" autocomplete="off" placeholder="Nhập họ và tên..."></div>
+                    <div class="gr"><label>Số Điện Thoại</label><input id="u-phone" type="tel" autocomplete="off" placeholder="09xxxxxxxx"></div>
+                    <div class="gr usb-full"><label>Địa Chỉ</label><input id="u-address" type="text" autocomplete="off" placeholder="Số nhà, đường, xã/phường, tỉnh/thành..."></div>
+                    <div class="gr"><label>Số Lượng</label><input id="u-qty" type="number" inputmode="numeric" min="1" value="1"></div>
+                    <div class="gr"><label>Sản Phẩm</label><input id="u-product" type="text" placeholder="Vd: USB 32GB"></div>
+                    <div class="gr"><label>Tổng Tiền (VND)</label><input id="u-total" type="number" inputmode="numeric" placeholder="0"></div>
+                    <div class="gr"><label>Khối Lượng (gram)</label><input id="u-weight" type="number" inputmode="numeric" placeholder="0"></div>
+                    <button class="btn-sm usb-full" id="u-save">TẠO ĐƠN HÀNG</button>
+                    <button class="ui-btn-print usb-full" id="u-cancel" type="button" style="display: none !important;">✖ HỦY SỬA</button>
+                </div>
+                <div class="thuchi-workspace-right">
+                    <div class="quick-history">
+                        <div class="stat-box-title">DANH SÁCH ĐƠN HÀNG</div>
+                        <div id="u-rows"></div>
+                        <div class="helper-text">Bấm mã để sao chép, bấm vào đơn để xem chi tiết.</div>
+                    </div>
+                </div>
+            </div>
+        </div>`);
+
+        // Chuyển trang
+        menu.parentElement.addEventListener('click', (e) => {
+            const btn = e.target.closest('.m-btn');
+            if (!btn || btn.id === 'btn-logout') return;
+            if (btn.id === 'btn-u') {
+                document.querySelectorAll('.page, .menu .m-btn').forEach(el => el.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById('p-u').classList.add('active');
+                this.load();
+            } else {
+                document.getElementById('p-u').classList.remove('active');
+                document.getElementById('btn-u').classList.remove('active');
+            }
+        });
+
+        document.getElementById('u-save').onclick = () => this.save();
+
+        // Gõ tới đâu lọc tới đó, Enter mở đơn đầu tiên tìm thấy
+        const search = document.getElementById('u-search');
+        search.addEventListener('input', () => {
+            this.render();
+            const code = search.value.trim().toUpperCase();
+            const exact = this.orders.find(o => o.id.toUpperCase() === code);
+            if (exact) this.edit(exact);            // đủ mã đơn: nạp vào form
+            else if (this.editing) this.clearForm(); // đổi/xóa mã: thoát chế độ sửa
+        });
+        document.getElementById('u-cancel').onclick = () => { this.clearForm(); search.value = ''; this.render(); };
+        search.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' || !search.value.trim()) return;
+            const found = this.filter()[0];
+            if (this.filter().length === 1) this.edit(found);
+            else if (found) this.notify('Có nhiều đơn, hãy bấm chọn trong danh sách', 'error');
+            else this.notify('Không tìm thấy đơn hàng', 'error');
+        });
+    },
+
+    editing: null, // đơn đang sửa (null = tạo mới)
+    fields: ['name', 'phone', 'address', 'product', 'qty', 'total', 'weight'],
+
+    setMode(order) {
+        this.editing = order;
+        document.getElementById('u-save').textContent = order ? '💾 CẬP NHẬT ĐƠN ' + order.id : 'TẠO ĐƠN HÀNG';
+        document.getElementById('u-cancel').style.setProperty('display', order ? 'inline-flex' : 'none', 'important');
+    },
+
+    edit(o) {
+        this.fields.forEach(f => document.getElementById('u-' + f).value = o[f]);
+        this.setMode(o);
+    },
+
+    clearForm() {
+        this.fields.forEach(f => document.getElementById('u-' + f).value = f === 'qty' ? 1 : '');
+        this.setMode(null);
+    },
+
+    val(id) { return document.getElementById(id).value.trim(); },
+
+    message(text) {
+        document.getElementById('u-rows').textContent = text;
+    },
+
+    async save() {
+        const order = {
+            name: this.val('u-name'),
+            phone: this.val('u-phone').replace(/[\s.\-]/g, ''),
+            address: this.val('u-address'),
+            product: this.val('u-product'),
+            qty: Number(this.val('u-qty')),
+            total: Number(this.val('u-total')),
+            weight: Number(this.val('u-weight')),
+            // đang sửa thì giữ nguyên mã và thời gian cũ
+            time: this.editing ? this.editing.time : Date.now(),
+            id: this.editing ? this.editing.id : 'USB' + Date.now().toString(36).toUpperCase()
+        };
+        if (!order.name || !order.address || !order.product) return alert('Vui lòng nhập đủ tên, địa chỉ và sản phẩm.');
+        if (!/^0\d{9}$/.test(order.phone)) return alert('Số điện thoại phải gồm 10 số, bắt đầu bằng 0.');
+        if (!(order.qty >= 1) || !(order.total > 0)) return alert('Kiểm tra lại số lượng và tổng tiền.');
+        if (!(order.weight > 0)) return alert('Vui lòng nhập khối lượng.');
+        if (!this.API_URL) return alert('Chưa dán link vào API_URL trong usb.js');
+
+        const btn = document.getElementById('u-save');
+        btn.disabled = true; // chống bấm 2 lần
+        try {
+            const isEdit = !!this.editing;
+            const out = await this.api({ action: isEdit ? 'update' : 'add', order });
+            if (isEdit && !out.updated) throw new Error('Apps Script chưa triển khai phiên bản mới');
+            this.clearForm();
+            document.getElementById('u-search').value = '';
+            this.notify((isEdit ? 'Đã cập nhật đơn ' : 'Đã tạo đơn ') + order.id, 'success');
+            await this.load();
+        } catch (err) {
+            alert('Không lưu được đơn (lỗi ' + err.message + ').');
+        } finally {
+            btn.disabled = false;
+        }
+    },
+
+    // Bảng chi tiết: dùng chung giao diện detail.css và UIButton của trang THU CHI
+    rows(o) {
+        return [['Mã Đơn', o.id], ['Thời Gian', new Date(o.time).toLocaleString('vi-VN')],
+            ['Khách Hàng', o.name], ['Số Điện Thoại', o.phone], ['Địa Chỉ', o.address],
+            ['Sản Phẩm', o.product], ['Số Lượng', o.qty], ['Khối Lượng', o.weight + 'g'],
+            ['Số Tiền', o.total.toLocaleString('vi-VN') + 'đ']];
+    },
+
+    // Chặn mã lạ trong dữ liệu khách nhập
+    safe(v) {
+        const d = document.createElement('div');
+        d.textContent = v;
+        return d.innerHTML;
+    },
+
+    rowsHTML(o) {
+        return this.rows(o).map(([label, value]) =>
+            `<div class="detail-row"><span class="detail-label">${label}:</span><span class="detail-value">${this.safe(value)}</span></div>`).join('');
+    },
+
+    notify(text, type) {
+        if (typeof NotiModule !== 'undefined') NotiModule.show(text, type);
+        else alert(text);
+    },
+
+    detail(o) {
+        document.getElementById('usbModal')?.remove();
+        const modal = document.createElement('div');
+        modal.id = 'usbModal';
+        modal.className = 'detail-modal active';
+        modal.innerHTML = `<div class="detail-content">
+            ${UIButton.closeModal('usbModalClose')}
+            <h3>Chi Tiết Đơn Hàng</h3>
+            <div>${this.rowsHTML(o)}</div>
+            <div class="detail-actions-area">
+                <button class="ui-btn-print" id="usb-edit">✏️ SỬA</button>
+                <button class="ui-btn-print" id="usb-copy">📋 SAO CHÉP</button>
+                <button class="ui-btn-print" id="usb-print"><span data-emoji="may-in"></span> IN HÓA ĐƠN</button>
+                ${UIButton.deleteCircle('usb-del', 'Xóa đơn')}
+            </div>
+        </div>`;
+        document.body.appendChild(modal);
+        const modalCode = modal.querySelector('.detail-value');
+        modalCode.classList.add('usb-code');
+        modalCode.title = 'Bấm để sao chép mã';
+        modalCode.onclick = () => ThuChiModule.saoChepMa(o.id);
+        UIButton.setupCloseEvent('usbModalClose', 'usbModal');
+        UIButton.setupDeleteEvent('usb-del', () => this.remove(o));
+        document.getElementById('usb-edit').onclick = () => {
+            modal.remove();
+            document.getElementById('u-search').value = o.id;
+            this.render();
+            this.edit(o);
+        };
+        document.getElementById('usb-print').onclick = () => this.print(o);
+        document.getElementById('usb-copy').onclick = async () => {
+            await navigator.clipboard.writeText(`${o.name} - ${o.phone}\n${o.address}\n${o.product} x${o.qty}: ${o.total.toLocaleString('vi-VN')}đ - ${o.weight}g`);
+            this.notify('Đã sao chép thông tin gửi hàng', 'success');
+        };
+    },
+
+    async remove(o) {
+        const role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
+        if (role !== 'MASTER' && role !== 'MANAGER') return this.notify('Tài khoản STAFF không có quyền XÓA!', 'error');
+        if (!confirm(`Bạn có chắc chắn muốn xóa đơn ${o.id}?`)) return;
+        try {
+            await this.api({ action: 'delete', id: o.id });
+            document.getElementById('usbModal')?.remove();
+            this.notify('Đã xóa đơn ' + o.id, 'success');
+            if (this.editing?.id === o.id) {
+                this.clearForm();
+                document.getElementById('u-search').value = '';
+            }
+            this.load();
+        } catch (err) {
+            this.notify('Không xóa được: ' + err.message, 'error');
+        }
+    },
+
+    print(o) {
+        const w = window.open('', '_blank', 'width=800,height=600');
+        if (!w) return this.notify('Trình duyệt đang chặn cửa sổ in', 'error');
+        w.document.write(`<html><head><title>${this.safe(o.id)}</title><style>
+            body { font-family: Arial, sans-serif; max-width: 500px; margin: 30px auto; }
+            h3 { text-align: center; }
+            .detail-row { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-bottom: 1px dashed #ccc; font-size: 14px; }
+            .detail-value { font-weight: bold; text-align: right; }
+        </style></head><body><h3>HÓA ĐƠN BÁN HÀNG</h3>${this.rowsHTML(o)}</body></html>`);
+        w.document.close();
+        w.focus();
+        w.print();
+    },
+
+    orders: [],
+
+    // Bỏ dấu tiếng Việt để gõ "huyen" vẫn ra "Huyền"
+    plain(v) {
+        return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    },
+
+    filter() {
+        const q = this.plain(this.val('u-search'));
+        return this.orders.filter(o => this.plain(`${o.id} ${o.name} ${o.phone}`).includes(q));
+    },
+
+    async load() {
+        if (!this.API_URL) return this.message('Chưa cấu hình API_URL.');
+        try {
+            this.orders = (await this.api({ action: 'list' })).orders;
+            this.render();
+        } catch (err) {
+            this.message('Không tải được đơn hàng (lỗi ' + err.message + ').');
+        }
+    },
+
+    render() {
+            const list = this.filter().slice(0, 50);
+            if (!list.length) return this.message(this.orders.length ? '🔍 Không tìm thấy đơn phù hợp.' : '📭 Chưa có đơn hàng.');
+
+            const box = document.getElementById('u-rows');
+            box.textContent = '';
+            list.forEach(o => {
+                const lines = [
+                    `${o.name} - ${o.phone}`,
+                    o.address,
+                    `${o.product} x${o.qty}: ${o.total.toLocaleString('vi-VN')}đ - ${o.weight}g`
+                ];
+                const item = document.createElement('div');
+                item.className = 'usb-item';
+                [o.id, ...lines, new Date(o.time).toLocaleString('vi-VN')].forEach(t => {
+                    const row = document.createElement('div');
+                    row.textContent = t; // textContent: an toàn, không chạy mã lạ
+                    item.appendChild(row);
+                });
+                item.onclick = () => this.detail(o);
+                const code = item.firstChild;
+                code.className = 'usb-code';
+                code.title = 'Bấm để sao chép mã';
+                code.onclick = e => { e.stopPropagation(); ThuChiModule.saoChepMa(o.id); };
+                box.appendChild(item);
+            });
+    }
+};
+
+UsbModule.init();

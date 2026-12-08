@@ -1,0 +1,35 @@
+.usb-ico { display: inline-block; width: 24px; margin-right: 20px; text-align: center; }
+.usb-item { padding: 10px 0; border-bottom: 1px dashed #ddd; cursor: pointer; overflow-wrap: anywhere; }
+.usb-item div:first-child { font-weight: 700; color: #1e40af; }
+.usb-item div:nth-child(2) { font-weight: 600; }
+.usb-item div:last-child { font-size: 11px; opacity: .6; }
+#u-rows { max-height: 420px; overflow-y: auto; font-size: 13px; }
+#p-u .usb-card { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; align-content: start;
+    background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 24px; }
+#p-u .usb-card .gr { margin: 0; min-width: 0; }
+#p-u .usb-card input { width: 100%; box-sizing: border-box; }
+#p-u .usb-full { grid-column: 1 / -1; }
+@media (max-width: 600px) { #p-u .usb-card { grid-template-columns: 1fr; padding: 16px; } }
+#usbModal .detail-content { max-height: 90vh; overflow-y: auto; box-sizing: border-box; }
+#usbModal .detail-row { gap: 16px; }
+#usbModal .detail-value { text-align: right; overflow-wrap: anywhere; }
+#usbModal { padding: 12px; box-sizing: border-box; }
+#usbModal .detail-content { overflow-x: hidden; }
+#usbModal .detail-actions-area { gap: 8px !important; flex-wrap: wrap !important; }
+#usbModal .ui-btn-print { min-width: 0 !important; padding: 0 14px !important; white-space: nowrap; }
+.usb-code { cursor: pointer; }
+.usb-code:hover { text-decoration: underline; }
+#usbModal .usb-code { color: #1e40af; font-weight: 700; }
+
+/* ===== MOBILE ===== */
+@media (max-width: 768px) {
+    /* Icon menu BÁN USB cao bằng các icon khác */
+    #btn-u .usb-ico { display: flex; align-items: center; justify-content: center;
+        width: 24px; height: 24px; margin: 0 auto; font-size: 20px; line-height: 1; }
+
+    /* Bảng chi tiết: 4 nút nằm gọn 1 hàng */
+    #usbModal .detail-content { padding: 20px 16px; max-height: 85vh; }
+    #usbModal .detail-row { padding: 8px 0; }
+    #usbModal .detail-actions-area { gap: 6px !important; }
+    #usbModal .ui-btn-print { padding: 0 8px !important; font-size: 12px !important; gap: 4px !important; }
+}
