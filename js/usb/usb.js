@@ -31,7 +31,7 @@ const UsbModule = {
             <h2>Đơn Hàng USB</h2>
             <div class="thuchi-workspace">
                 <div class="usb-card">
-                    <div class="gr usb-full" style="position: relative;"><label>🔎 Tìm Đơn Hàng</label><span class="input-icon-emoji" data-emoji="tim-kiem"></span><input type="text" id="u-search" name="u-search-x" readonly onfocus="this.removeAttribute('readonly')" autocomplete="off" style="padding-left: 35px !important;" placeholder="Nhập mã đơn, tên hoặc SĐT để tìm..."></div>
+                    <div class="gr usb-full" style="position: relative;"><label>Tìm Đơn Hàng</label><span class="input-icon-emoji" data-emoji="tim-kiem"></span><input type="search" id="u-search" name="u-search-x" autocomplete="off" style="padding-left: 35px !important;" placeholder="Nhập mã đơn, tên hoặc SĐT để tìm..."></div>
                     <div class="gr"><label>Tên Khách Hàng</label><input id="u-name" name="u-name-x" readonly onfocus="this.removeAttribute('readonly')" type="text" autocomplete="off" placeholder="Nhập họ và tên..."></div>
                     <div class="gr"><label>Số Điện Thoại</label><input id="u-phone" type="tel" autocomplete="off" placeholder="09xxxxxxxx"></div>
                     <div class="gr usb-full"><label>Địa Chỉ</label><input id="u-address" type="text" autocomplete="off" placeholder="Số nhà, đường, xã/phường, tỉnh/thành..."></div>
