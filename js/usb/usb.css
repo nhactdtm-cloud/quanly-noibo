@@ -88,14 +88,22 @@
     #p-u .usb-card > button {
         grid-column: 1 / -1 !important;
     }
-    /* Số Lượng 1/3 + Sản Phẩm 2/3 */
+    /* Hàng 1/3 + 2/3: Số Lượng + Sản Phẩm, Tổng Tiền + Khối Lượng */
     #p-u .usb-card > .gr.usb-w1 { grid-column: span 2 !important; }
     #p-u .usb-card > .gr.usb-w2 { grid-column: span 4 !important; }
-    /* Tổng Tiền + Khối Lượng chia đôi */
-    #p-u .usb-card > .gr.usb-half { grid-column: span 3 !important; }
 
     /* Không bị cắt chữ */
     #p-u .usb-card .gr input { padding-left: 10px !important; padding-right: 10px !important; }
     #p-u .usb-card .gr.usb-full input[type="search"] { padding-left: 35px !important; }
-    #p-u .usb-w1 input { text-align: center; }
+
+    /* Chỉ ô Số Lượng căn giữa */
+    #p-u #u-qty { text-align: center; }
+
+    /* Nhãn cao bằng nhau để 2 ô cùng hàng thẳng nhau */
+    #p-u .usb-card > .gr.usb-w1 label,
+    #p-u .usb-card > .gr.usb-w2 label {
+        min-height: 2.4em;
+        display: flex;
+        align-items: flex-end;
+    }
 }
