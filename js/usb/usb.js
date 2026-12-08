@@ -41,8 +41,8 @@ const UsbModule = {
                     <div class="gr"><label>Tên Khách Hàng</label><input id="u-name" name="u-name-x" readonly onfocus="this.removeAttribute('readonly')" type="text" autocomplete="off" placeholder="Nhập họ và tên..."></div>
                     <div class="gr"><label>Số Điện Thoại</label><input id="u-phone" type="tel" autocomplete="off" placeholder="09xxxxxxxx"></div>
                     <div class="gr usb-full"><label>Địa Chỉ</label><input id="u-address" type="text" autocomplete="off" placeholder="Số nhà, đường, xã/phường, tỉnh/thành..."></div>
-                    <div class="gr"><label>Số Lượng</label><input id="u-qty" type="number" inputmode="numeric" min="1" value="1"></div>
-                    <div class="gr"><label>Sản Phẩm</label><input id="u-product" type="text" placeholder="Vd: USB 32GB"></div>
+                    <div class="gr usb-w1"><label>Số Lượng</label><input id="u-qty" type="number" inputmode="numeric" min="1" value="1"></div>
+                    <div class="gr usb-w2"><label>Sản Phẩm</label><input id="u-product" type="text" placeholder="Vd: USB 32GB"></div>
                     <div class="gr"><label>Tổng Tiền (VND)</label><input id="u-total" type="number" inputmode="numeric" placeholder="0"></div>
                     <div class="gr"><label>Khối Lượng (gram)</label><input id="u-weight" type="number" inputmode="numeric" placeholder="0"></div>
                     <button class="btn-sm usb-full" id="u-save">TẠO ĐƠN HÀNG</button>
