@@ -1,21 +1,27 @@
 // TRANG BÁN USB - tự chèn nút menu và trang vào index.html
 const UsbModule = {
-    // DÁN link Web app của Apps Script (kết thúc bằng /exec)
-    API_URL: 'https://script.google.com/macros/s/AKfycbxQ3itAsEZVb47qlaf8IKYmExhDpia9VhE2SeIROxaxIqLKrZw0yRm5R88sfXfJDolKnQ/exec',
+    // Link Firebase Realtime Database (không có dấu / ở cuối)
+    API_URL: 'https://noibo-nhactdtm-default-rtdb.asia-southeast1.firebasedatabase.app/',
 
-    USE_KEY: false, // true = bật lại mã bí mật
-
-    // Gọi Google Sheets. Mã bí mật chỉ hỏi 1 lần, không ghi trong code
+    // Lưu / sửa / xóa / tải đơn trên Firebase, nhánh usb_orders
     async api(data) {
-        const key = this.USE_KEY ? (localStorage.getItem('usbKey') || prompt('Nhập mã bí mật trang USB:') || '') : '';
-        const res = await fetch(this.API_URL, { method: 'POST', body: JSON.stringify({ ...data, key }) });
-        const out = await res.json();
-        if (!out.ok) {
-            if (out.error === 'Sai mã bí mật') localStorage.removeItem('usbKey');
-            throw new Error(out.error);
+        const send = async (path, options) => {
+            const res = await fetch(`${this.API_URL}/${path}.json`, options);
+            if (!res.ok) throw new Error(res.status);
+            return res.json();
+        };
+
+        if (data.action === 'list') {
+            const all = await send('usb_orders');
+            return { orders: Object.values(all || {}).sort((a, b) => b.time - a.time) };
         }
-        localStorage.setItem('usbKey', key);
-        return out;
+        if (data.action === 'delete') {
+            await send(`usb_orders/${data.id}`, { method: 'DELETE' });
+            return {};
+        }
+        // add và update: ghi theo mã đơn, trùng mã thì ghi đè
+        await send(`usb_orders/${data.order.id}`, { method: 'PUT', body: JSON.stringify(data.order) });
+        return { updated: true };
     },
 
     init() {
