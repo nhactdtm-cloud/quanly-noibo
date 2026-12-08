@@ -38,24 +38,30 @@
 /* ===== ĐỒNG BỘ KÍCH THƯỚC NÚT VỚI g199k.css ===== */
 #p-u {
     --form-input-h: 46px;
-    --form-btn-h: 48px;   /* bằng nút ở #p-g */
+    --form-btn-h: 48px;
+    --form-field-mb: 16px;   /* = R199 */
 }
 
-#p-u .usb-card .btn-sm {
-    width: 100%;
-    height: var(--form-btn-h) !important;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: var(--f-size-sm) !important;
-    font-weight: var(--f-weight-bold);
-    margin: 0 !important;
-    box-sizing: border-box;
+#p-u .usb-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 20px;
+    row-gap: 4px;                 /* = card R199 */
+    align-content: start;
+    align-items: end;             /* input cùng hàng luôn thẳng đáy */
+    background: #fff; border: 1px solid #e5e5e5; border-radius: 16px;
+    padding: 16px 24px;           /* = card R199 */
 }
+#p-u .usb-card .gr { margin: 0 0 var(--form-field-mb); min-width: 0; }
 
-#p-u .usb-card .gr input,
-#p-u .usb-card .gr select {
-    height: var(--form-input-h) !important;
+/* Nhãn giống R199 */
+#p-u .usb-card .gr label {
+    font-size: var(--f-size-xs);
+    font-weight: var(--f-weight-semibold);
+    color: var(--ts);
+    text-transform: uppercase;
+    letter-spacing: .4px;
+    margin-bottom: 2px !important;
 }
 
 @media (max-width: 768px) {
@@ -79,7 +85,8 @@
 @media (max-width: 600px) {
     #p-u .usb-card {
         grid-template-columns: repeat(6, 1fr) !important;
-        gap: 14px 12px;
+        column-gap: 12px;
+        row-gap: 4px;
         padding: 16px;
     }
     /* Mặc định mỗi ô chiếm cả dòng */
@@ -98,12 +105,41 @@
 
     /* Chỉ ô Số Lượng căn giữa */
     #p-u #u-qty { text-align: center; }
+}
 
-    /* Nhãn cao bằng nhau để 2 ô cùng hàng thẳng nhau */
-    #p-u .usb-card > .gr.usb-w1 label,
-    #p-u .usb-card > .gr.usb-w2 label {
-        min-height: 2.4em;
-        display: flex;
-        align-items: flex-end;
-    }
+/* ===== ĐỒNG BỘ CHIỀU CAO #p-u = R199 (đặt cuối file) ===== */
+#p-u {
+    --form-input-h: 46px;
+    --form-btn-h: 48px;
+    --form-field-mb: 16px;
+}
+
+/* Ô nhập + select: 46px */
+#p-u .usb-card .gr input,
+#p-u .usb-card .gr select {
+    height: var(--form-input-h, 46px) !important;
+    min-height: var(--form-input-h, 46px) !important;
+    box-sizing: border-box;
+    padding-top: 4px;
+    padding-bottom: 4px;
+    border: 1px solid var(--b);
+    border-radius: 6px;
+    background: var(--input-bg);
+    font-size: var(--f-size-sm);
+    font-weight: var(--f-weight-medium);
+    color: var(--t);
+}
+
+/* Nút TẠO ĐƠN HÀNG: 48px */
+#p-u .usb-card .btn-sm {
+    height: var(--form-btn-h, 48px) !important;
+    min-height: var(--form-btn-h, 48px) !important;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 !important;
+    box-sizing: border-box;
+    font-size: var(--f-size-sm) !important;
+    font-weight: var(--f-weight-bold);
 }
