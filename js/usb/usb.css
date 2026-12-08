@@ -33,3 +33,43 @@
     #usbModal .detail-actions-area { gap: 6px !important; }
     #usbModal .ui-btn-print { padding: 0 8px !important; font-size: 12px !important; gap: 4px !important; }
 }
+
+/* ===== ĐỒNG BỘ KÍCH THƯỚC NÚT VỚI g199k.css ===== */
+#p-u {
+    --form-input-h: 46px;
+    --form-btn-h: 48px;   /* bằng nút ở #p-g */
+}
+
+#p-u .usb-card .btn-sm {
+    width: 100%;
+    height: var(--form-btn-h) !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--f-size-sm) !important;
+    font-weight: var(--f-weight-bold);
+    margin: 0 !important;
+    box-sizing: border-box;
+}
+
+#p-u .usb-card .gr input,
+#p-u .usb-card .gr select {
+    height: var(--form-input-h) !important;
+}
+
+@media (max-width: 768px) {
+    /* Nút trong form: giữ nguyên 48px như trang R199 */
+    #p-u .usb-card .btn-sm {
+        height: 48px !important;
+        font-size: var(--f-size-sm) !important;
+    }
+
+    /* 4 nút trong bảng chi tiết: cùng chiều cao 48px, vẫn nằm 1 hàng */
+    #usbModal .ui-btn-print {
+        height: 48px !important;
+        font-size: 12px !important;
+        font-weight: var(--f-weight-bold);
+        padding: 0 8px !important;
+        gap: 4px !important;
+    }
+}
