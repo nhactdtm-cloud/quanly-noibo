@@ -309,31 +309,42 @@ const UsbModule = {
     },
 
     render() {
-            const list = this.filter().slice(0, 50);
-            if (!list.length) return this.message(this.orders.length ? '🔍 Không tìm thấy đơn phù hợp.' : '📭 Chưa có đơn hàng.');
+        const all = this.filter();             // toàn bộ đơn trong khoảng thời gian đang chọn
+        const list = all.slice(0, 50);
+        document.querySelector('#p-u .helper-text').textContent =
+            `Tổng ${all.length} đơn, đang hiện ${list.length}. Bấm mã để sao chép, bấm vào đơn để xem chi tiết.`;
+        if (!list.length) return this.message(this.orders.length ? '🔍 Không tìm thấy đơn phù hợp.' : '📭 Chưa có đơn hàng.');
 
-            const box = document.getElementById('u-rows');
-            box.textContent = '';
-            list.forEach(o => {
-                const lines = [
-                    `${o.name} - ${o.phone}`,
-                    o.address,
-                    `${o.product} x${o.qty}: ${o.total.toLocaleString('vi-VN')}đ - ${o.weight}g`
-                ];
-                const item = document.createElement('div');
-                item.className = 'usb-item';
-                [o.id, ...lines, new Date(o.time).toLocaleString('vi-VN')].forEach(t => {
-                    const row = document.createElement('div');
-                    row.textContent = t; // textContent: an toàn, không chạy mã lạ
-                    item.appendChild(row);
-                });
-                item.onclick = () => this.detail(o);
-                const code = item.firstChild;
-                code.className = 'usb-code';
-                code.title = 'Bấm để sao chép mã';
-                code.onclick = e => { e.stopPropagation(); ThuChiModule.saoChepMa(o.id); };
-                box.appendChild(item);
+        const box = document.getElementById('u-rows');
+        box.textContent = '';
+        list.forEach((o, i) => {
+            const lines = [
+                `${o.name} - ${o.phone}`,
+                o.address,
+                `${o.product} x${o.qty}: ${o.total.toLocaleString('vi-VN')}đ - ${o.weight}g`
+            ];
+            const item = document.createElement('div');
+            item.className = 'usb-item';
+            [o.id, ...lines, new Date(o.time).toLocaleString('vi-VN')].forEach(t => {
+                const row = document.createElement('div');
+                row.textContent = t; // textContent: an toàn, không chạy mã lạ
+                item.appendChild(row);
             });
+            item.onclick = () => this.detail(o);
+
+            const code = item.firstChild;
+            code.className = 'usb-code';
+            code.title = 'Bấm để sao chép mã';
+            code.onclick = e => { e.stopPropagation(); ThuChiModule.saoChepMa(o.id); };
+
+            // Số thứ tự trong khoảng đang chọn: đơn mới nhất = tổng số đơn của khoảng đó
+            const no = document.createElement('span');
+            no.className = 'usb-no';
+            no.textContent = '#' + (all.length - i);
+            code.prepend(no);
+
+            box.appendChild(item);
+        });
     }
 };
 

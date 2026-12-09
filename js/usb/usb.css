@@ -69,3 +69,6 @@
     width: 16px;
     height: 16px;
 }
+
+/* Số thứ tự đứng trước mã đơn */
+.usb-no { display: inline-block; min-width: 34px; margin-right: 6px; color: var(--ts); font-weight: 600; }
