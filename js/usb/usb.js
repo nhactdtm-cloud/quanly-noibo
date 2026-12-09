@@ -211,13 +211,14 @@ const UsbModule = {
             <h3>Chi Tiết Đơn Hàng</h3>
             <div>${this.rowsHTML(o)}</div>
             <div class="detail-actions-area">
-                <button class="ui-btn-print" id="usb-edit">✏️ SỬA</button>
-                <button class="ui-btn-print" id="usb-copy">📋 SAO CHÉP</button>
+                <button class="ui-btn-print" id="usb-edit" title="Sửa đơn"><span data-icon="chinh-sua"></span></button>
+                <button class="ui-btn-print" id="usb-copy" title="Sao chép thông tin gửi hàng"><span data-icon="sao-chep"></span></button>
                 <button class="ui-btn-print" id="usb-print"><span data-emoji="may-in"></span> IN HÓA ĐƠN</button>
                 ${UIButton.deleteCircle('usb-del', 'Xóa đơn')}
             </div>
         </div>`;
         document.body.appendChild(modal);
+        if (typeof renderIcons === 'function') renderIcons();
         const modalCode = modal.querySelector('.detail-value');
         modalCode.classList.add('usb-code');
         modalCode.title = 'Bấm để sao chép mã';
