@@ -99,3 +99,95 @@
 .role-staff{
     background: var(--s);
 }
+
+/* ==========================================
+   HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT
+   ========================================== */
+.lo-ov {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;                 /* cao hơn #lg-sc (999) */
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, .45);
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+}
+.lo-ov.show { display: flex; animation: lo-fade .15s ease; }
+
+.lo-bx {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    padding: 28px 24px 22px;
+    background: var(--sf);
+    border: 1px solid var(--b);
+    border-radius: var(--r);
+    box-shadow: var(--shadow-sm), 0 12px 32px rgba(0, 0, 0, .18);
+    text-align: center;
+    animation: lo-pop .18s ease;
+}
+
+/* Vị trí nút X trong hộp thoại (chỉnh số này nếu thấy lệch) */
+.lo-bx .ui-close-btn { position: absolute; top: 8px; right: 12px; }
+
+.lo-ic {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(239, 68, 68, .1);
+    color: var(--d);
+    font-size: 24px;
+}
+
+.lo-title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: var(--f-weight-bold);
+}
+.lo-msg {
+    margin: 0 0 20px;
+    font-size: var(--f-size-sm);
+    font-weight: var(--f-weight-medium);
+    color: var(--ts);
+}
+
+.lo-act { display: flex; gap: 10px; }
+.lo-btn {
+    flex: 1;
+    min-height: 44px;              /* đủ lớn để bấm trên mobile */
+    padding: 0 12px;
+    border-radius: var(--r-sm);
+    font-size: var(--f-size-sm);
+    font-weight: var(--f-weight-bold);
+    cursor: pointer;
+    transition: var(--transition);
+    -webkit-tap-highlight-color: transparent;
+}
+.lo-no  { background: var(--bg); color: var(--ts); border: 1px solid var(--b); }
+.lo-no:hover { filter: brightness(.96); }
+.lo-yes { background: var(--d); color: var(--white); border: 1px solid var(--d); }
+.lo-yes:hover { filter: brightness(.92); }
+
+@keyframes lo-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lo-pop  { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+
+/* MOBILE: dạng bottom-sheet, nút xếp dọc, "Đăng xuất" nằm trên */
+@media (max-width: 600px) {
+    .lo-ov { align-items: flex-end; padding: 0; }
+    .lo-bx {
+        max-width: 100%;
+        border-radius: 16px 16px 0 0;
+        padding: 26px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+        animation: lo-up .22s ease;
+    }
+    .lo-act { flex-direction: column-reverse; }
+    .lo-btn { min-height: 48px; }
+}
+@keyframes lo-up { from { transform: translateY(100%); } to { transform: translateY(0); } }

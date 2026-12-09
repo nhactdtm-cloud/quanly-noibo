@@ -88,8 +88,41 @@ const UserModule = {
     },
 
 
-    // 6. Logic Xử lý Đăng xuất và dọn dẹp bộ nhớ màn hình
+    // 6. Bấm "Đăng xuất" -> chỉ mở hộp thoại hỏi lại
     handleLogout: function() {
+        const ov = document.getElementById('lo-ov');
+        if (!ov) { if (confirm('Bạn có chắc muốn đăng xuất?')) this.confirmLogout(); return; } // dự phòng
+        ov.classList.add('show'); ov.setAttribute('aria-hidden', 'false');
+        if (typeof renderIcons === 'function') renderIcons();
+
+        // Nút X + bấm nền mờ để đóng (dùng chung UIButton)
+        UIButton.setupCloseEvent('lo-close', 'lo-ov');
+
+        // Phím Esc để đóng (gán 1 lần, chỉ chạy khi hộp thoại đang mở)
+        if (!this._loKey) {
+            this._loKey = (e) => {
+                const o = document.getElementById('lo-ov');
+                if (e.key === 'Escape' && o && o.classList.contains('show')) this.closeLogoutConfirm();
+            };
+            document.addEventListener('keydown', this._loKey);
+        }
+        // Focus sẵn vào nút Đăng xuất: bấm Enter là đăng xuất luôn
+        setTimeout(() => { const b = document.getElementById('lo-yes'); if (b) b.focus(); }, 50);
+    },
+
+    closeLogoutConfirm: function() {
+        const ov = document.getElementById('lo-ov');
+        if (ov) { ov.classList.remove('show'); ov.setAttribute('aria-hidden', 'true'); }
+    },
+
+    // Bấm "Đăng xuất" (Yes) trong hộp thoại -> mới thực sự đăng xuất
+    confirmLogout: function() {
+        this.closeLogoutConfirm();
+        this.doLogout();
+    },
+
+    // Logic đăng xuất thật (giữ nguyên code cũ của bạn)
+    doLogout: function() {
         if (typeof ThuChiModule !== 'undefined') { ThuChiModule.totalOrders = ThuChiModule.totalRevenue = ThuChiModule.totalExpense = 0; ThuChiModule.duLieuGiaoDichHomNay = []; ThuChiModule.uSt(); ThuChiModule.capNhatKhoiDoiSoat([]); }
         localStorage.removeItem('r199k_members_cache'); localStorage.removeItem('r199k_members_cache_time');
         if (typeof RenewalModule !== 'undefined') RenewalModule.lichSuCache = {};

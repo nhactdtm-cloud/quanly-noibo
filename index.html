@@ -272,7 +272,19 @@
     </div>
 </div>
 
-
+    <!-- HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT -->
+    <div id="lo-ov" class="lo-ov" aria-hidden="true">
+        <div class="lo-bx" role="dialog" aria-modal="true" aria-labelledby="lo-title">
+            <span id="lo-close" class="ui-close-btn">&times;</span>
+            <div class="lo-ic"><span data-icon="log-out"></span></div>
+            <h3 id="lo-title" class="lo-title">Đăng xuất tài khoản?</h3>
+            <p class="lo-msg">Bạn có chắc muốn đăng xuất khỏi hệ thống không?</p>
+            <div class="lo-act">
+                <button type="button" class="lo-btn lo-no" onclick="UserModule.closeLogoutConfirm()">Hủy</button>
+                <button type="button" class="lo-btn lo-yes" id="lo-yes" onclick="UserModule.confirmLogout()">Đăng xuất</button>
+            </div>
+        </div>
+    </div>
 
     <script src="js/notification/notification.js"></script>
     <script src="js/user/user.js"></script>
