@@ -100,13 +100,14 @@
     background: var(--s);
 }
 
+
 /* ==========================================
    HỘP THOẠI XÁC NHẬN ĐĂNG XUẤT
    ========================================== */
 .lo-ov {
     position: fixed;
     inset: 0;
-    z-index: 1000;                 /* cao hơn #lg-sc (999) */
+    z-index: 99999;
     display: none;
     align-items: center;
     justify-content: center;
@@ -130,7 +131,7 @@
     animation: lo-pop .18s ease;
 }
 
-/* Vị trí nút X trong hộp thoại (chỉnh số này nếu thấy lệch) */
+/* Vị trí nút X (chỉnh số nếu thấy lệch) */
 .lo-bx .ui-close-btn { position: absolute; top: 8px; right: 12px; }
 
 .lo-ic {
@@ -158,10 +159,10 @@
     color: var(--ts);
 }
 
-.lo-act { display: flex; gap: 10px; }
+.lo-act { display: flex; }
 .lo-btn {
     flex: 1;
-    min-height: 44px;              /* đủ lớn để bấm trên mobile */
+    min-height: 44px;
     padding: 0 12px;
     border-radius: var(--r-sm);
     font-size: var(--f-size-sm);
@@ -170,15 +171,13 @@
     transition: var(--transition);
     -webkit-tap-highlight-color: transparent;
 }
-.lo-no  { background: var(--bg); color: var(--ts); border: 1px solid var(--b); }
-.lo-no:hover { filter: brightness(.96); }
 .lo-yes { background: var(--d); color: var(--white); border: 1px solid var(--d); }
 .lo-yes:hover { filter: brightness(.92); }
 
 @keyframes lo-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes lo-pop  { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
 
-/* MOBILE: dạng bottom-sheet, nút xếp dọc, "Đăng xuất" nằm trên */
+/* MOBILE: dạng bottom-sheet */
 @media (max-width: 600px) {
     .lo-ov { align-items: flex-end; padding: 0; }
     .lo-bx {
@@ -187,12 +186,9 @@
         padding: 26px 20px calc(20px + env(safe-area-inset-bottom, 0px));
         animation: lo-up .22s ease;
     }
-    .lo-act { flex-direction: column-reverse; }
     .lo-btn { min-height: 48px; }
-}
-@keyframes lo-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
-/* Ẩn thanh menu dưới (mobile) khi hộp thoại đăng xuất đang mở */
-@media (max-width: 600px) {
+    /* Ẩn thanh menu dưới khi hộp thoại đang mở để không bị che */
     body:has(.lo-ov.show) .sb { display: none !important; }
 }
+@keyframes lo-up { from { transform: translateY(100%); } to { transform: translateY(0); } }

@@ -98,7 +98,7 @@ const UserModule = {
         // Nút X + bấm nền mờ để đóng (dùng chung UIButton)
         UIButton.setupCloseEvent('lo-close', 'lo-ov');
 
-        // Phím Esc để đóng (gán 1 lần, chỉ chạy khi hộp thoại đang mở)
+        // Phím Esc để đóng (gán 1 lần)
         if (!this._loKey) {
             this._loKey = (e) => {
                 const o = document.getElementById('lo-ov');
@@ -106,7 +106,7 @@ const UserModule = {
             };
             document.addEventListener('keydown', this._loKey);
         }
-        // Focus sẵn vào nút Đăng xuất: bấm Enter là đăng xuất luôn
+        // Focus sẵn nút Đăng xuất: bấm Enter là đăng xuất
         setTimeout(() => { const b = document.getElementById('lo-yes'); if (b) b.focus(); }, 50);
     },
 
@@ -115,13 +115,13 @@ const UserModule = {
         if (ov) { ov.classList.remove('show'); ov.setAttribute('aria-hidden', 'true'); }
     },
 
-    // Bấm "Đăng xuất" (Yes) trong hộp thoại -> mới thực sự đăng xuất
+    // Bấm "Đăng xuất" trong hộp thoại -> mới thực sự đăng xuất
     confirmLogout: function() {
         this.closeLogoutConfirm();
         this.doLogout();
     },
 
-    // Logic đăng xuất thật (giữ nguyên code cũ của bạn)
+    // Logic đăng xuất thật (giữ nguyên code cũ)
     doLogout: function() {
         if (typeof ThuChiModule !== 'undefined') { ThuChiModule.totalOrders = ThuChiModule.totalRevenue = ThuChiModule.totalExpense = 0; ThuChiModule.duLieuGiaoDichHomNay = []; ThuChiModule.uSt(); ThuChiModule.capNhatKhoiDoiSoat([]); }
         localStorage.removeItem('r199k_members_cache'); localStorage.removeItem('r199k_members_cache_time');
