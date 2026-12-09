@@ -51,7 +51,7 @@ const UsbModule = {
                 <div class="thuchi-workspace-right">
                     <div class="quick-history">
 <div class="stat-box-header">
-    <div class="stat-box-title">DANH SÁCH ĐƠN HÀNG</div>
+    <div class="stat-box-title"><span data-icon="hang-hoa"></span><span class="usb-hide-m">DANH SÁCH </span>ĐƠN HÀNG</div>
     <select id="u-range" class="stat-filter-select">
         <option value="today" selected>Hôm nay</option>
         <option value="30days">30 ngày qua</option>

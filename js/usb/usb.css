@@ -39,3 +39,11 @@
 
 /* Cuộn cả khối như THU CHI (thanh kéo lấy từ .quick-history trong thuchi.css), tiêu đề + bộ lọc đứng yên */
 .quick-history > .stat-box-header { position: sticky; top: 0; z-index: 10; background: var(--sf); margin-bottom: 0; }
+
+/* Mobile: tiêu đề chỉ còn "ĐƠN HÀNG" và ô chọn thời gian nằm cùng hàng */
+@media (max-width: 768px) {
+    .usb-hide-m { display: none; }
+    .quick-history > .stat-box-header { flex-wrap: nowrap !important; align-items: center; gap: 8px !important; }
+    .quick-history > .stat-box-header .stat-box-title { white-space: nowrap; flex: 0 0 auto; }
+    .quick-history > .stat-box-header .stat-filter-select { flex: 0 0 auto !important; width: auto; max-width: 55%; }
+}
