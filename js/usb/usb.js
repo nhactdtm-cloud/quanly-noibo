@@ -50,7 +50,20 @@ const UsbModule = {
                 </div>
                 <div class="thuchi-workspace-right">
                     <div class="quick-history">
-                        <div class="stat-box-title">DANH SÁCH ĐƠN HÀNG</div>
+<div class="stat-box-header">
+    <div class="stat-box-title">DANH SÁCH ĐƠN HÀNG</div>
+    <select id="u-range" class="stat-filter-select">
+        <option value="today" selected>Hôm nay</option>
+        <option value="30days">30 ngày qua</option>
+        <option value="all">Tất cả thời gian</option>
+        <option value="custom">Chọn khoảng ngày...</option>
+    </select>
+</div>
+<div id="u-custom" class="custom-date-range">
+    <input type="date" id="u-from" class="stat-filter-select custom-date-input">
+    <span class="custom-date-sep">→</span>
+    <input type="date" id="u-to" class="stat-filter-select custom-date-input">
+</div>
                         <div id="u-rows"></div>
                         <div class="helper-text">Bấm mã để sao chép, bấm vào đơn để xem chi tiết.</div>
                     </div>
@@ -74,6 +87,14 @@ const UsbModule = {
         });
 
         document.getElementById('u-save').onclick = () => this.save();
+
+
+        // Bộ lọc thời gian của danh sách
+        const refresh = () => {
+            document.getElementById('u-custom').classList.toggle('is-open', this.val('u-range') === 'custom');
+            this.render();
+        };
+        ['u-range', 'u-from', 'u-to'].forEach(id => document.getElementById(id).addEventListener('change', refresh));
 
         // Gõ tới đâu lọc tới đó, Enter mở đơn đầu tiên tìm thấy
         const search = document.getElementById('u-search');
@@ -257,7 +278,23 @@ const UsbModule = {
 
     filter() {
         const q = this.plain(this.val('u-search'));
-        return this.orders.filter(o => this.plain(`${o.id} ${o.name} ${o.phone}`).includes(q));
+        // Đang tìm kiếm: tìm trong tất cả đơn, không bị giới hạn theo ngày
+        if (q) return this.orders.filter(o => this.plain(`${o.id} ${o.name} ${o.phone}`).includes(q));
+
+        const range = this.val('u-range');
+        if (range === 'all') return this.orders;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        let from = 0, to = Infinity;
+        if (range === 'today') from = today.getTime();
+        else if (range === '30days') from = today.getTime() - 30 * 86400000;
+        else {
+            const f = this.val('u-from'), t = this.val('u-to');
+            if (f) from = new Date(f + 'T00:00:00').getTime();
+            if (t) to = new Date(t + 'T23:59:59.999').getTime();
+        }
+        return this.orders.filter(o => o.time >= from && o.time <= to);
     },
 
     async load() {
