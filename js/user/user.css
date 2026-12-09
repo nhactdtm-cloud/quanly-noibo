@@ -106,7 +106,7 @@
 .lo-ov {
     position: fixed;
     inset: 0;
-    z-index: 1000;                 /* cao hơn #lg-sc (999) */
+    z-index: 99999;               /* cao hơn #lg-sc (999) */
     display: none;
     align-items: center;
     justify-content: center;
