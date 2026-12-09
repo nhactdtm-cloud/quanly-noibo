@@ -135,16 +135,29 @@
 .lo-bx .ui-close-btn { position: absolute; top: 8px; right: 12px; }
 
 .lo-ic {
-    width: 52px;
-    height: 52px;
+    width: 64px;
+    height: 64px;
     margin: 0 auto 12px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background: rgba(239, 68, 68, .1);
+    background: none;              /* bỏ nền đỏ */
     color: var(--d);
-    font-size: 24px;
+}
+.lo-ic > span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    line-height: 1;
+}
+.lo-ic svg,
+.lo-ic img {
+    width: 48px;                   /* chỉnh to/nhỏ ở đây */
+    height: 48px;
+    display: block;
+    margin: 0 auto;
 }
 
 .lo-title {
@@ -152,11 +165,14 @@
     font-size: 17px;
     font-weight: var(--f-weight-bold);
 }
+
 .lo-msg {
-    margin: 0 0 20px;
+    margin: 0 0 24px;
     font-size: var(--f-size-sm);
     font-weight: var(--f-weight-medium);
+    line-height: 1.5;
     color: var(--ts);
+    text-wrap: balance;
 }
 
 .lo-act { display: flex; }
