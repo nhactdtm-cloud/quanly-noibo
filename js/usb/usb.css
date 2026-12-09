@@ -47,3 +47,25 @@
     .quick-history > .stat-box-header .stat-box-title { white-space: nowrap; flex: 0 0 auto; }
     .quick-history > .stat-box-header .stat-filter-select { flex: 0 0 auto !important; width: auto; max-width: 55%; }
 }
+
+/* Nút SỬA / SAO CHÉP: chỉ có icon, bọc tròn đều 34x34 như nút xóa */
+#usbModal #usb-edit,
+#usbModal #usb-copy {
+    width: 34px;
+    min-width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    flex: 0 0 34px;
+}
+#usbModal #usb-edit .ui-icon-container,
+#usbModal #usb-copy .ui-icon-container {
+    display: flex;
+    margin-right: 0;
+    line-height: 0;
+}
+#usbModal #usb-edit .ui-icon-img,
+#usbModal #usb-copy .ui-icon-img {
+    width: 16px;
+    height: 16px;
+}
