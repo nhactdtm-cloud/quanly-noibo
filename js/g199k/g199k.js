@@ -646,6 +646,135 @@ document.addEventListener("DOMContentLoaded", () => {
     R199kModule.init();
 });
 
+
+
+    // Bộ lọc nâng cao: Lọc danh sách thành viên theo trạng thái và thời gian gia hạn
+
+(function () {
+    const $ = id => document.getElementById(id);
+
+    const parseVN = s => {
+        const p = String(s || '').match(/\d+/g);
+        if (!p || p.length < 3) return null;
+        const d = new Date(+p[2], +p[1] - 1, +p[0]);
+        return isNaN(d.getTime()) ? null : d;
+    };
+
+    // Lấy hóa đơn CUỐI CÙNG của 1 khách: ngày bắt đầu mới nhất, bằng nhau thì ngày kết thúc mới nhất
+    function layHoaDonCuoi(invs) {
+        let best = null, bs = -1, be = -1;
+        invs.forEach(inv => {
+            if (!inv || !inv.gid) return;
+            const s = parseVN(inv.start), e = parseVN(inv.end);
+            const sv = s ? s.getTime() : 0;
+            const ev = e ? e.getTime() : 0;
+            if (!best || sv > bs || (sv === bs && ev > be)) { best = inv; bs = sv; be = ev; }
+        });
+        return best;
+    }
+
+    // Map gid -> hóa đơn cuối cùng
+    function taoBanDo() {
+        const map = {};
+        const raw = R199kModule.rawFbMembers;
+        if (raw && Object.keys(raw).length) {
+            Object.keys(raw).forEach(gid => {
+                const last = layHoaDonCuoi(Object.values(raw[gid] || {}));
+                if (last) map[gid] = last;
+            });
+        } else {
+            // Dự phòng (khi đang hiện kết quả tìm kiếm 1 khách)
+            (R199kModule.cachedMembers || []).forEach(i => { map[i.gid] = i; });
+        }
+        return map;
+    }
+
+    function apply() {
+        if (typeof R199kModule === 'undefined') return;
+        const container = $('r199k-member-container');
+        if (!container) return;
+
+        const type = document.querySelector('input[name="advType"]:checked').value;
+        const time = $('advTime').value;
+
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const from30 = new Date(today); from30.setDate(from30.getDate() - 29);
+
+        let custom = null;
+        if (time === 'CUSTOM' && $('advDate').value) {
+            const [y, m, d] = $('advDate').value.split('-').map(Number);
+            custom = new Date(y, m - 1, d);
+        }
+
+        const map = taoBanDo();
+
+        let shown = 0;
+        container.querySelectorAll('.member-item').forEach(el => {
+            const inv = map[el.dataset.gid];
+            let ok = true;
+
+            if (inv) {
+                const end = parseVN(inv.end);
+                const start = parseVN(inv.start);
+
+                // Số ngày còn lại tính từ ngày kết thúc của hóa đơn cuối. 0 ngày trở xuống = hết hạn
+                const ngayConLai = end ? Math.round((end - today) / 86400000) : 0;
+                const isExpired = String(inv.goi || '').includes('HẾT HẠN') || !end || ngayConLai <= 0;
+                const isNew = inv.action === 'NEW';
+
+                if (type === 'NEW' && !isNew) ok = false;
+                if (type === 'EXPIRED' && !isExpired) ok = false;
+
+                if (ok && time !== 'ALL') {
+                    // Hết hạn: theo ngày kết thúc. Còn lại: theo ngày bắt đầu
+                    const ref = (type === 'EXPIRED' && end) ? end : start;
+                    if (!ref) ok = false;
+                    else if (time === 'TODAY') ok = ref.getTime() === today.getTime();
+                    else if (time === 'LAST30') ok = ref >= from30 && ref <= today;
+                    else if (time === 'CUSTOM' && custom) ok = ref.getTime() === custom.getTime();
+                }
+            }
+
+            el.style.display = ok ? '' : 'none';
+            if (ok) shown++;
+        });
+
+        const countSpan = $('customerCount');
+        if (countSpan) countSpan.textContent = `${shown} Thành viên`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        if (typeof renderIcons === 'function') renderIcons();
+        const btn = $('advFilterBtn'), panel = $('advFilterPanel');
+        if (!btn || !panel) return;
+
+        btn.addEventListener('click', e => { e.stopPropagation(); panel.hidden = !panel.hidden; });
+        panel.addEventListener('click', e => e.stopPropagation());
+        document.addEventListener('click', () => { panel.hidden = true; });
+
+        document.querySelectorAll('input[name="advType"]').forEach(r =>
+            r.addEventListener('change', () => {
+                const st = $('filterStatus');
+                if (r.value === 'EXPIRED' && r.checked && st && st.value === 'REGISTERED') {
+                    st.value = 'ALL';
+                    st.dispatchEvent(new Event('change'));
+                }
+                apply();
+            }));
+
+        $('advTime').addEventListener('change', () => {
+            const isCustom = $('advTime').value === 'CUSTOM';
+            $('advDate').hidden = !isCustom;
+            if (isCustom && !$('advDate').value) $('advDate').value = new Date().toISOString().split('T')[0];
+            apply();
+        });
+        $('advDate').addEventListener('change', apply);
+
+        const container = $('r199k-member-container');
+        if (container) new MutationObserver(apply).observe(container, { childList: true });
+    });
+})();
+
 (function () {
     function copyText(text) {
         if (navigator.clipboard && window.isSecureContext) {
