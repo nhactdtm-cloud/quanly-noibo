@@ -620,55 +620,54 @@
 #advFilterBtn:hover { background: #f5f5f5; }
 #advFilterBtn .ui-icon-img { width: 16px; height: 16px; display: block; }
 
-/* ---------- Cụm lọc: cùng chiều cao, sát nhau, tối ưu mobile ---------- */
+/* ---------- Cụm lọc: cùng chiều cao, sát nhau ---------- */
 .member-list-header {
-    --flt-h: 32px;              /* chiều cao chung của ô trạng thái + nút bộ lọc */
+    --flt-h: 32px;
     gap: 4px;
 }
 
 #customerCount {
-    margin-right: auto;         /* đẩy cả cụm lọc sang phải */
+    margin-right: auto;
     white-space: nowrap;
 }
 
-#filterStatus {
-    height: var(--flt-h);
-    padding-top: 0;
-    padding-bottom: 0;
-    margin: 0;                  /* bỏ margin auto cũ, ô nằm sát nút bộ lọc */
+#filterStatus,
+#advFilterBtn {
+    height: var(--flt-h) !important;
+    min-height: var(--flt-h) !important;
+    margin: 0;
     flex: 0 0 auto;
+}
+
+#filterStatus {
+    padding: 0 10px !important;
+    line-height: normal;
 }
 
 #advFilterBtn {
     width: var(--flt-h);
-    height: var(--flt-h);
-    flex: 0 0 auto;
+    padding: 0;
 }
 
-/* Bảng bộ lọc: không tràn khỏi màn hình nhỏ */
 .adv-filter-panel {
     max-width: calc(100vw - 32px);
     flex-wrap: wrap;
     white-space: normal;
 }
 
-/* Mobile: cao hơn cho dễ chạm, ô trạng thái gọn lại */
 @media (max-width: 600px) {
-    .member-list-header { --flt-h: 38px; }
+    .member-list-header { --flt-h: 40px; }
 
     #filterStatus {
-        width: 118px !important;
-        min-width: 118px !important;
-        max-width: 118px !important;
-        padding-left: 8px;
-        padding-right: 8px;
-        font-size: 14px;
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        flex: 1 1 auto;
+        font-size: 13px;
     }
 
+    #customerCount { font-size: 12px; margin-right: 0; flex: 0 0 auto; }
     #advFilterBtn .ui-icon-img { width: 18px; height: 18px; }
-
     .adv-col select,
     .adv-col input[type="date"] { min-height: 38px; font-size: 14px; }
-
-    .adv-col label { min-height: 32px; }
 }
