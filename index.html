@@ -253,6 +253,27 @@
         <option value="CANCELLED">Ngừng hoạt động</option>
         <option value="ALL">Xem tất cả</option>
     </select>
+
+<div class="adv-filter" id="advFilter">
+    <button type="button" id="advFilterBtn" data-icon="bo-loc" title="Bộ lọc"></button>
+    <div class="adv-filter-panel" id="advFilterPanel" hidden>
+        <div class="adv-col">
+            <label><input type="radio" name="advType" value="ALL" checked> Tất cả</label>
+            <label><input type="radio" name="advType" value="NEW"> Đăng ký mới</label>
+            <label><input type="radio" name="advType" value="EXPIRED"> Hết hạn đăng ký</label>
+        </div>
+        <div class="adv-col">
+            <select id="advTime">
+                <option value="ALL">Tất cả thời gian</option>
+                <option value="TODAY">Hôm nay</option>
+                <option value="LAST30">30 ngày qua</option>
+                <option value="CUSTOM">Chọn ngày</option>
+            </select>
+            <input type="date" id="advDate" hidden>
+        </div>
+    </div>
+</div>
+
 </div>
 
 

@@ -3,6 +3,7 @@ const ICON_LIBRARY = {
     "log-out": "log-out.svg",
 
     "g-199k": "manage-g199.svg",
+    "bo-loc": "bo-loc.svg",
     "thu-chi": "money.svg",
     "usb": "usb.svg",
     "hang-hoa": "hang-hoa.svg",

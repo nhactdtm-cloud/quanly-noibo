@@ -645,3 +645,41 @@ const R199kModule = {
 document.addEventListener("DOMContentLoaded", () => {
     R199kModule.init();
 });
+
+(function () {
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        }
+        // Dự phòng khi trình duyệt không cho dùng clipboard API
+        return new Promise((resolve, reject) => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy') ? resolve() : reject(); }
+            catch (e) { reject(e); }
+            finally { document.body.removeChild(ta); }
+        });
+    }
+
+    // Bắt ở pha capture để chạy trước onclick cũ (cái điền GID vào ô tìm kiếm)
+    document.addEventListener('click', (e) => {
+        const el = e.target.closest('.member-item-gid');
+        if (!el) return;
+
+        e.stopPropagation();
+        const gid = (el.dataset.gid || el.textContent || '').trim();
+        if (!gid) return;
+
+        copyText(gid).then(() => {
+            if (typeof NotiModule !== 'undefined') NotiModule.show('Đã copy mã GID: ' + gid, 'success');
+            el.classList.add('gid-copied');
+            setTimeout(() => el.classList.remove('gid-copied'), 800);
+        }).catch(() => {
+            if (typeof NotiModule !== 'undefined') NotiModule.show('Không copy được, hãy thử lại!', 'error');
+        });
+    }, true);
+})();
