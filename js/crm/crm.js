@@ -331,7 +331,7 @@
     root = document.createElement('div');
     root.id = 'crm-root';
     root.innerHTML = '<div class="crm-book"><div class="crm-wrap"></div>' +
-      '<div class="crm-cover"><b>CRM</b><small>CHĂM SÓC KHÁCH HÀNG</small></div>' +
+      '<div class="crm-cover"><b>R199</b><small>QUẢN LÝ KHÁCH HÀNG</small></div>' +
       closeBtnHTML() + '</div>';
     document.body.appendChild(root);
     const x = $('crm-close');
