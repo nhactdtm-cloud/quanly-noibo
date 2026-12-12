@@ -47,7 +47,9 @@
   const SENT = [['pending', 'Chưa hoàn thành'], ['done', '✓ HOÀN THÀNH']];   // chỉ 2 trạng thái
   const ROUNDS = [1, 2, 3];
   // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 1.  {name} = tên khách, {gid} = mã GID  (sửa câu chữ ở đây)
-  const MSG_L1 = 'Kính chào khách hàng {name} ID {gid}. Quý khách đã tới hạn thanh toán, vui lòng cập nhật thanh toán bên em tiếp tục gia hạn nhóm cho mình em cảm ơn';
+  const MSG_L1 = 'Kính chào khách hàng {name} ID {gid}. Quý khách đã tới hạn thanh toán, vui lòng cập nhật thanh toán bên em tiếp tục gia hạn nhóm cho mình. Bêm em để thời gian chờ là 3 ngày, hết 3 ngày nếu không còn nhu cầu quan tâm nhóm bên em sẽ thông báo & rời nhóm ạ. em cảm ơn';
+    // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 2
+  const MSG_L2 = 'Đã hết thời gian chờ, bên em xin rời nhóm để bảo toàn quyền lợi cho hoạt động khách hàng nhóm ạ. Cảm ơn anh chị đã dành sự ưu ái cho bên em';
   const KQ_TEXT = { RENEW: 'GIA HẠN MỚI', CANCEL: 'HỦY ĐĂNG KÍ' };
 
   // ---------------- tiện ích ----------------
@@ -280,7 +282,7 @@
       <div class="crm-tblwrap"><table class="crm-tbl">
         <thead><tr><th rowspan="2">STT</th><th rowspan="2">GID</th><th rowspan="2">TÊN KHÁCH HÀNG</th><th rowspan="2">GÓI ĐĂNG KÍ</th><th rowspan="2">HẾT HẠN NGÀY</th><th colspan="2">ĐÃ GỬI THÔNG BÁO</th><th rowspan="2">TRẠNG THÁI</th></tr>
           <tr><th class="sub2">LẦN 1</th><th class="sub2">LẦN 2</th></tr></thead>
-        <tbody>${body || `<tr><td colspan="8" class="crm-empty">${searching ? 'Không tìm thấy khách hàng nào khớp.' : fSent === 'done' ? 'Chưa có khách nào hoàn thành theo bộ lọc này.' : 'Không có khách nào chưa hoàn thành theo bộ lọc này 🎉'}</td></tr>`}</tbody>
+        <tbody>${body || `<tr><td colspan="8" class="crm-empty">${searching ? 'Không tìm thấy khách hàng nào khớp.' : fSent === 'done' ? 'Chưa có khách nào hoàn thành theo bộ lọc này.' : 'Không có khách nào chưa hoàn thành theo bộ lọc này '}</td></tr>`}</tbody>
       </table></div>` +
       (rows.length > LIMIT ? `<div class="crm-empty">Đang hiện ${LIMIT}/${rows.length} khách. Hãy tìm kiếm hoặc lọc để thu hẹp.</div>` : '');
   }
@@ -432,9 +434,10 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
         note(`Lần ${k} do ${r0['b' + k]} ghi nhận, bạn không thể sửa`, 'error');
         return;
       }
-      if (k === 1 && on)                                              // tích LẦN 1 -> tự sao chép tin nhắn nhắc thanh toán
-        copyText(MSG_L1.replace('{name}', c.name).replace('{gid}', c.gid))
-          .catch(() => note('Không sao chép được tin nhắn, hãy thử lại!', 'error'));
+      if (on) {                                   // tích LẦN 1 / LẦN 2 -> sao chép tin tương ứng
+        const msg = (k === 1 ? MSG_L1 : MSG_L2).replace('{name}', c.name).replace('{gid}', c.gid);
+        copyText(msg).catch(() => note('Không sao chép được tin nhắn, hãy thử lại!', 'error'));
+      }
       return saveRound(c, k, on);
     }
     if (el.dataset.dec !== undefined) {             // chọn GIA HẠN MỚI / HỦY ĐĂNG KÍ: luôn cho chọn, chọn xong = gắn nhãn HOÀN THÀNH
@@ -493,7 +496,7 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
         fetch(fbUrl('crm/fin/' + c.id), { method: 'DELETE' }).catch(() => {});
       }
     }
-    if (on && k < 3) note(`${c.name}: HOÀN THÀNH lần ${k}.${k === 1 ? ' Đã sao chép tin nhắn gửi khách.' : ''} Tự quay lại "Chưa hoàn thành" vào ${vn(hen)} để ${k === 2 ? 'chốt hủy / gia hạn' : 'gửi lần 2'}`, 'success');
+    if (on && k < 3) note(`${c.name}: HOÀN THÀNH lần ${k}. Đã sao chép tin nhắn gửi khách. Tự quay lại "Chưa hoàn thành" vào ${vn(hen)} để ${k === 2 ? 'chốt hủy / gia hạn' : 'gửi lần 2'}`, 'success');
 
     return guard.then(() => { const pr = send(); if (on && onOk) onOk(); return pr; })
       .then(r => { if (!r.ok) throw 0; })
