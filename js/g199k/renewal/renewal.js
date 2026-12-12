@@ -7,6 +7,53 @@ const RenewalModule = {
         };
     },
 
+    // ======================================================================
+    // ĐỒNG BỘ CRM: xóa hóa đơn -> xóa luôn nội dung CRM đã tạo cho hóa đơn đó
+    //   crm/care/{gid} = các lần tích thông báo + lựa chọn GIA HẠN MỚI / HỦY ĐĂNG KÍ
+    //   crm/fin/{gid}  = bản chụp lúc chốt (để dòng vẫn hiện ở HOÀN THÀNH sau khi nhập R199)
+    // Chỉ xóa khi LIÊN QUAN tới hóa đơn bị xóa:
+    //   (1) hóa đơn có ngày kết thúc trùng chu kỳ CRM đang lưu (care/fin.endDate), hoặc
+    //   (2) hóa đơn được nhập ngay sau khi chốt (ngày bắt đầu nằm trong 7 ngày kể từ ngày chốt)
+    //       -> chính là hóa đơn tạo ra từ lựa chọn GIA HẠN MỚI / HỦY ĐĂNG KÍ trong CRM.
+    // Hóa đơn cũ không liên quan thì giữ nguyên nội dung CRM.
+    // ======================================================================
+    _ymd(s) {
+        const t = String(s || '').trim(); let m;
+        if ((m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+        if ((m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/))) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        return '';   // "HỦY NGAY" hoặc rỗng
+    },
+
+    _ngayTs(ts) { const d = new Date(ts); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; },
+
+    xoaTatCaCRM(gid) {
+        if (!gid) return Promise.resolve();
+        const cfg = this.getFBConfig(), q = cfg.key ? '?auth=' + cfg.key : '';
+        return Promise.all(['care', 'fin'].map(n => fetch(`${cfg.url}/crm/${n}/${gid}.json${q}`, { method: "DELETE" })));
+    },
+
+    donCRMKhiXoaHoaDon(gid, inv) {
+        if (!gid) return Promise.resolve(false);
+        const cfg = this.getFBConfig(), q = cfg.key ? '?auth=' + cfg.key : '';
+        const get = p => fetch(`${cfg.url}/${p}.json${q}`).then(r => r.ok ? r.json() : null);
+        const iEnd = this._ymd(inv && inv.end), iStart = this._ymd(inv && inv.start);
+
+        return Promise.all([get(`crm/care/${gid}`), get(`crm/fin/${gid}`)]).then(([care, fin]) => {
+            if (!care && !fin) return false;                                   // khách chưa có nội dung CRM
+
+            const trungChuKy = !!iEnd && ((care && care.endDate === iEnd) || (fin && fin.endDate === iEnd));
+            const mocChot = (fin && fin.at) || (care && care.l3);              // thời điểm chốt GIA HẠN / HỦY
+            let nhapSauChot = false;
+            if (mocChot && iStart) {
+                const diff = (new Date(iStart + 'T00:00:00') - new Date(this._ngayTs(mocChot) + 'T00:00:00')) / 864e5;
+                nhapSauChot = diff >= 0 && diff <= 7;
+            }
+            if (!trungChuKy && !nhapSauChot) return false;                      // không liên quan CRM -> giữ nguyên
+
+            return this.xoaTatCaCRM(gid).then(() => true);
+        }).catch(e => { console.error("Lỗi dọn CRM:", e); return false; });
+    },
+
 hienThiLichSuGiaHan(gid) {
         if (!gid) return; this.khoiTaoKhungGiaoDien();
         const hC = document.getElementById('renewal-history-list'), tC = document.getElementById('renewal-history-title');
@@ -80,7 +127,8 @@ hienThiLichSuGiaHan(gid) {
                 hC.appendChild(rowDiv);
 
                 UIButton.setupDeleteEvent(`btn-del-ls-${item.hoaDon}`, () => {
-                    this.xoaGiaoDichLoiByHoaDon(item.hoaDon, item.soLanGiaHanThucTe, rowDiv, item.adminName);
+                    // truyền cả hóa đơn (item) để biết ngày bắt đầu / kết thúc -> dọn CRM liên quan
+                    this.xoaGiaoDichLoiByHoaDon(item.hoaDon, item.soLanGiaHanThucTe, rowDiv, item.adminName, item);
                 });
             });
         }).catch(err => { console.error("Lỗi:", err); tC.innerText = `📜 Lịch Sử Gia Hạn: ${gid}`; hC.innerHTML = '<div class="renewal-empty"><div data-emoji="warning"></div>Không thể kết nối dữ liệu.</div>'; });
@@ -89,7 +137,7 @@ hienThiLichSuGiaHan(gid) {
 
 
 
-    xoaGiaoDichLoiByHoaDon(hoaDon, lanGiaHan, elementDiv, adminName) {
+    xoaGiaoDichLoiByHoaDon(hoaDon, lanGiaHan, elementDiv, adminName, inv) {
         const role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
         if (role !== "MASTER" && role !== "MANAGER") return typeof NotiModule !== 'undefined' ? NotiModule.show("Từ chối quyền xóa!", "error") : alert("Từ chối quyền xóa!");
         if (!hoaDon) return alert("Giao dịch không có mã hóa đơn!");
@@ -108,6 +156,11 @@ hienThiLichSuGiaHan(gid) {
             if (typeof ThuChiModule !== "undefined" && typeof ThuChiModule.taiHoatDongHomNay === 'function') ThuChiModule.taiHoatDongHomNay();
             if (typeof R199kModule !== "undefined" && typeof R199kModule.refreshRenewList === 'function') R199kModule.refreshRenewList();
             NotiModule.show("Đã xóa giao dịch rác thành công!", "success"); elementDiv.remove();
+
+            // 🌟 ĐỒNG BỘ CRM: hóa đơn này liên quan CRM thì xóa luôn nội dung CRM đã tạo (tích thông báo, GIA HẠN MỚI / HỦY ĐĂNG KÍ)
+            this.donCRMKhiXoaHoaDon(gid, inv).then(daXoa => {
+                if (daXoa && typeof NotiModule !== 'undefined') NotiModule.show("Đã xóa luôn nội dung CRM liên quan!", "success");
+            });
             
             const container = document.getElementById('renewal-history-list');
             if (container && container.children.length === 0) container.innerHTML = '<div class="renewal-empty"><div data-emoji="warning"></div>Không còn lịch sử gia hạn nào.</div>';
@@ -128,6 +181,8 @@ hienThiLichSuGiaHan(gid) {
                 // Nếu trên Firebase không còn hóa đơn nào -> Xóa trắng node GID trên Server
                 fetch(`${cfg.url}/r199k_members/${gid}.json${cfg.key ? '?auth='+cfg.key : ''}`, { method: "DELETE" })
                 .then(() => {
+                    // Khách không còn hóa đơn nào -> xóa luôn toàn bộ nội dung CRM của khách này
+                    this.xoaTatCaCRM(gid);
                     // Đồng thời xóa sổ khách hàng này khỏi bộ nhớ lưu ngầm LocalStorage
                     localData = localData.filter(item => item.gid !== gid);
                     localStorage.setItem(cacheKey, JSON.stringify(localData));
@@ -135,8 +190,10 @@ hienThiLichSuGiaHan(gid) {
                 });
             } else if (res[hoaDon]) {
                 // Nếu vẫn còn các lần gia hạn cũ -> Chỉ xóa hóa đơn lỗi hiện tại trên Server
+                const hdXoa = res[hoaDon];
                 fetch(`${cfg.url}/r199k_members/${gid}/${hoaDon}.json${cfg.key ? '?auth='+cfg.key : ''}`, { method: "DELETE" })
                 .then(() => {
+                    this.donCRMKhiXoaHoaDon(gid, hdXoa);                 // hóa đơn liên quan CRM thì dọn luôn CRM
                     // Cập nhật lại thông tin gói lưu ngầm trong máy bằng dữ liệu của hóa đơn còn lại mới nhất
                     let invoices = Object.values(res).filter(inv => inv && inv.hoaDon !== hoaDon);
                     invoices.sort((a, b) => (b.hoaDon || '').localeCompare(a.hoaDon || ''));
@@ -165,5 +222,3 @@ hienThiLichSuGiaHan(gid) {
     dongPopup() { const p = document.getElementById('renewal-history-popup'); if (p) p.classList.remove('show'); },
     dinhDangNgay(dStr) { if (!dStr) return '--/--/----'; if (dStr.includes('/')) return dStr; const [y, m, d] = dStr.split('-'); return y && m && d ? `${d}/${m}/${y}` : dStr; }
 };
-
-
