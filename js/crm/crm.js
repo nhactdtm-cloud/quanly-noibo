@@ -321,6 +321,65 @@
     document.head.appendChild(l);
   }
 
+  // Nút CRM trên MOBILE: ô vuông trắng chỉ có icon (icon svg màu đen nên nền phải sáng), không dấu chấm / mũi nhọn.
+  // Làm 2 lớp để chắc chắn thắng mọi CSS khác (crm.css, mobile.css...):
+  //  1) <style> dùng selector có #id (độ ưu tiên cao) cho phần hiện/ẩn, mũi nhọn ::before/::after, kích thước icon
+  //  2) fitBubble(): gắn style INLINE !important cho phần kích thước / màu / vị trí (inline luôn thắng CSS ngoài)
+  function injectMobileFix() {
+    if ($('crm-css-mobile')) return;
+    const st = document.createElement('style');
+    st.id = 'crm-css-mobile';
+    st.textContent = `
+html body #crm-btn.m-sub::before,html body #crm-btn.m-sub::after{content:none!important;display:none!important}   /* bỏ dấu chấm / mũi nhọn */
+html body #crm-btn.m-sub .ui-icon-container{margin:0!important}
+html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
+@media(max-width:768px){
+  html body #crm-btn.m-sub{opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+    transform:translateY(18px) scale(.85)!important;transform-origin:bottom left!important;z-index:9000!important;
+    transition:transform .28s cubic-bezier(.2,1.3,.4,1),opacity .2s ease,visibility 0s linear .28s!important}
+  html body #crm-btn.m-sub.pop{opacity:1!important;visibility:visible!important;pointer-events:auto!important;transform:none!important;
+    transition:transform .28s cubic-bezier(.2,1.3,.4,1),opacity .2s ease,visibility 0s!important}
+  html body #crm-btn.m-sub .ui-icon-img,html body #crm-btn.m-sub svg{width:26px!important;height:26px!important;display:block}
+}`;
+    document.head.appendChild(st);
+  }
+
+  // Gắn / gỡ style inline cho nút CRM theo kích thước màn hình (mobile: ô vuông 54px; PC: trả về kiểu menu bình thường)
+  function fitBubble(btn) {
+    if (!btn || !btn.classList.contains('m-sub')) return;
+    const mq = window.matchMedia('(max-width:768px)');
+    const P = {
+      'position': 'fixed', 'left': 'var(--crm-pop-left,calc(18.75vw - 27px))', 'bottom': 'var(--crm-pop-bottom,72px)', 'top': 'auto', 'right': 'auto',
+      'width': '54px', 'height': '54px', 'min-width': '0', 'min-height': '0', 'max-width': '54px',
+      'padding': '0', 'margin': '0', 'gap': '0', 'flex': 'none',
+      'display': 'flex', 'flex-direction': 'row', 'align-items': 'center', 'justify-content': 'center',
+      'border-radius': '14px', 'background': '#fff', 'color': '#111',
+      'border': '1px solid var(--b,#e4e4e7)', 'box-shadow': '0 6px 18px rgba(0,0,0,.18)',
+      'font-size': '0', 'line-height': '0', 'overflow': 'visible'
+    };
+    const apply = () => Object.keys(P).forEach(k => mq.matches ? btn.style.setProperty(k, P[k], 'important') : btn.style.removeProperty(k));
+    apply();
+    if (mq.addEventListener) mq.addEventListener('change', apply); else if (mq.addListener) mq.addListener(apply);
+  }
+
+  // Bảo đảm nút CRM luôn có icon: nếu thư viện icon chưa vẽ / thiếu file công-việc.svg thì dùng icon dự phòng
+  const FALLBACK_ICON = '<span class="ui-icon-container"><svg viewBox="0 0 24 24" fill="#000"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></span>';
+  function ensureIcon(btn) {
+    if (!btn || !btn.classList.contains('m-sub')) return;
+    const swap = () => {
+      Array.from(btn.querySelectorAll('.ui-icon-container, [data-icon], img')).forEach(n => n.remove());
+      btn.insertAdjacentHTML('afterbegin', FALLBACK_ICON);
+    };
+    const check = () => {
+      const img = btn.querySelector('img');
+      if (btn.querySelector('svg')) return;
+      if (!img) return swap();                                        // chưa có icon nào
+      if (img.complete && img.naturalWidth === 0) swap();             // file icon bị lỗi / không tồn tại
+      else img.addEventListener('error', swap, { once: true });
+    };
+    setTimeout(check, 800);
+  }
+
   function closeBtnHTML() {
     return (typeof UIButton !== 'undefined' && UIButton.closeModal)
       ? UIButton.closeModal('crm-close')
@@ -518,6 +577,7 @@
 
   function init() {
     injectCSS();
+    injectMobileFix();
     buildRoot();
 
     let btn = $('crm-btn');
@@ -526,6 +586,8 @@
       btn.id = 'crm-btn'; btn.className = 'crm-float'; btn.textContent = 'CRM';
       document.body.appendChild(btn);
     }
+    fitBubble(btn);        // mobile: ô vuông trắng (style inline !important)
+    ensureIcon(btn);       // luôn có icon
     btn.addEventListener('click', () => {
       setOrigin(btn.getBoundingClientRect());   // lấy vị trí TRƯỚC khi nút mobile thụt xuống
       closePop(); openCRM();
