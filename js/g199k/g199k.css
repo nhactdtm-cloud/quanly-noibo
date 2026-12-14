@@ -671,3 +671,21 @@
     .adv-col select,
     .adv-col input[type="date"] { min-height: 38px; font-size: 14px; }
 }
+
+/* ---------- 7. MOBILE/TABLET: chữ mờ trong ô nhập giống PC ---------- */
+@media (max-width: 1024px) {
+    /* Ô khóa (readonly / disabled) và select chưa chọn */
+    :is(#p-g, #p-t) .gr input:is([readonly], :disabled),
+    :is(#p-g, #p-t) .gr select:is(:invalid, :disabled) {
+        color: var(--ts) !important;
+        -webkit-text-fill-color: var(--ts) !important;  /* iOS Safari */
+        opacity: 1;
+    }
+
+    /* Chữ gợi ý (placeholder) */
+    :is(#p-g, #p-t) .gr input::placeholder {
+        color: var(--ts) !important;
+        -webkit-text-fill-color: var(--ts) !important;
+        opacity: .7;
+    }
+}
