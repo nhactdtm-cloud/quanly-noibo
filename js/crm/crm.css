@@ -90,8 +90,25 @@
 .crm-tbl td.t-gid:hover{color:var(--info);text-decoration:underline}
 .crm-tbl td.t-gid.gid-copied{color:var(--s);font-weight:var(--f-weight-bold)}
 .crm-tbl .sub{color:var(--ts);font-size:var(--f-size-xs);margin-top:2px}
-.crm-chk{width:22px;height:22px;accent-color:var(--s);cursor:pointer}
-.crm-chk:disabled{opacity:.3;cursor:not-allowed}
+/* ---------- Ô TÍCH HIỆN ĐẠI (XÁM) ---------- */
+.crm-chk{-webkit-appearance:none;appearance:none;position:relative;display:inline-block;vertical-align:middle;
+  width:24px;height:24px;margin:0;padding:0;box-sizing:border-box;cursor:pointer;
+  border:2px solid var(--border-hover);border-radius:8px;background:var(--sf);
+  transition:background .2s,border-color .2s,box-shadow .2s,transform .15s}
+/* dấu tích */
+.crm-chk::after{content:"";position:absolute;left:35%;top:16%;width:30%;height:56%;box-sizing:border-box;
+  border:solid var(--white);border-width:0 2.5px 2.5px 0;
+  opacity:0;transform:rotate(45deg) scale(.4);
+  transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+.crm-chk:checked{background:var(--ts);border-color:var(--ts);box-shadow:0 3px 8px color-mix(in srgb,var(--ts) 30%,transparent)}
+.crm-chk:checked::after{opacity:1;transform:rotate(45deg) scale(1)}
+/* rê chuột / bấm / chọn bằng bàn phím */
+.crm-chk:not(:disabled):hover{border-color:var(--ts);box-shadow:0 0 0 4px color-mix(in srgb,var(--ts) 15%,transparent)}
+.crm-chk:not(:disabled):active{transform:scale(.88)}
+.crm-chk:focus-visible{outline:2px solid var(--ts);outline-offset:3px}
+/* bị khóa */
+.crm-chk:disabled{cursor:not-allowed;opacity:.55}
+.crm-chk:disabled:not(:checked){border-style:dashed;background:var(--input-bg)}
 .crm-tbl th.sub2{font-size:var(--f-size-xs-fine);background:var(--crm-head-2);border-radius:0;padding:6px 4px;text-align:center}
 .crm-tbl th[colspan]{text-align:center;border-radius:0}
 

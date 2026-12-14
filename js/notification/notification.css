@@ -1,196 +1,56 @@
-/* ==========================================================================
-   TOAST NOTIFICATION - MODERN GLOBAL THEME (PC & GENERAL)
-   ========================================================================== */
+/* ========== TOAST - DYNAMIC ISLAND ========== */
+#toast-container{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);
+  z-index:10000;display:flex;flex-direction:column;align-items:center;gap:10px;
+  width:max-content;max-width:calc(100vw - 24px);pointer-events:none;font-family:var(--f-family)}
 
-#toast-container {
-    position: fixed;
-    top: 24px;
-    right: 24px;
-    z-index: 10000;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    max-width: 380px;
-    width: calc(100% - 48px);
-    pointer-events: none;
-    font-family: var(--f-family);
+.toast-item{--tone:#60a5fa;position:relative;display:flex;align-items:center;gap:12px;overflow:hidden;box-sizing:border-box;
+  min-width:260px;max-width:min(460px,calc(100vw - 24px));padding:10px 14px 10px 10px;pointer-events:auto;
+  color:#fff;background:rgba(24,24,27,.88);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);
+  border:1px solid rgba(255,255,255,.1);border-radius:28px;box-shadow:0 16px 40px rgba(0,0,0,.28);
+  animation:toastIn .55s cubic-bezier(.2,1.4,.4,1) both}
+.toast-item.success{--tone:#4ade80}
+.toast-item.error{--tone:#f87171}
+
+.toast-icon{flex-shrink:0;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;
+  color:var(--tone);background:color-mix(in srgb,var(--tone) 18%,transparent)}
+.toast-icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:40;animation:toastDraw .6s ease .2s both}
+
+.toast-body{flex:1;min-width:0}
+.toast-title{margin:0;font-size:var(--f-size-sm);font-weight:var(--f-weight-bold);line-height:1.35}
+.toast-message{margin-top:1px;font-size:var(--f-size-label);color:rgba(255,255,255,.68);line-height:1.4;word-break:break-word}
+
+/* nút đóng */
+.toast-item [class*="close"]{position:static!important;flex-shrink:0;color:rgba(255,255,255,.45)!important;background:none!important;border:0!important;cursor:pointer}
+.toast-item [class*="close"]:hover{color:#fff!important}
+
+/* vạch thời gian */
+.toast-progress{position:absolute;left:28px;right:28px;bottom:0;height:2px;border-radius:2px;background:var(--tone);opacity:.7;
+  animation:toastTime 4s linear forwards}
+.toast-item:hover .toast-progress{animation-play-state:paused}
+
+.toast-item.fade-out{animation:toastOut .35s ease forwards}
+
+@keyframes toastIn{from{opacity:0;transform:translateY(-30px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(-20px) scale(.85)}}
+@keyframes toastDraw{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+@keyframes toastTime{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+
+/* ========== TOAST - MOBILE ========== */
+@media (max-width:768px){
+  #toast-container{top:calc(8px + env(safe-area-inset-top,0px));left:10px;right:10px;transform:none;
+    width:auto;max-width:none;gap:8px;align-items:stretch}
+  .toast-item{width:100%;min-width:0;max-width:none;gap:10px;padding:10px 8px 11px 10px;border-radius:20px;
+    box-shadow:0 10px 28px rgba(0,0,0,.25)}
+  .toast-icon{width:34px;height:34px}
+  .toast-title{font-size:14px}
+  .toast-message{font-size:13px;display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .toast-item [class*="close"]{display:flex!important;align-items:center;justify-content:center;
+    width:36px;height:36px;margin:0!important;padding:0!important;font-size:20px}
+  .toast-progress{left:20px;right:20px}
 }
 
-.toast-item {
-    pointer-events: auto;
-    
-    /* Nền pha lê trong suốt mượt mà */
-    background: rgba(255, 255, 255, 0.75); 
-    backdrop-filter: blur(3px);
-    -webkit-backdrop-filter: blur(3px);
-
-    color: var(--t);
-    padding: 16px;
-    border-radius: var(--r); /* Bo góc theo hệ thống */
-    border: 1px solid var(--b); /* Viền mờ cố định ban đầu */
-    box-shadow: var(--shadow-toast);
-    
-    display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    box-sizing: border-box;
-    position: relative;
-    overflow: hidden;
-    transition: var(--transition);
-
-    /* Hiệu ứng hiển thị mượt mà */
-    animation: euroSlideIn .45s cubic-bezier(.25, 1, .5, 1) forwards;
-}
-
-/* 🌟 FIX TẠI ĐÂY: Tạo thẻ giả lập viền chạy bao quanh bằng SVG */
-.toast-item::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1px;
-    background: var(--border-color, var(--b));
-    
-    /* Tạo hiệu ứng vẽ viền bằng cơ chế gạch nét (dash) của SVG */
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E");
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E");
-    
-    pointer-events: none;
-    z-index: 2;
-}
-
-/* 🌟 FIX TẠI ĐÂY: Thanh đếm ngược chạy bao quanh hộp thông báo thông qua clip-path hình học */
-.toast-item::after {
-    content: '';
-    position: absolute;
-    /* Giãn khít đè lên viền 1px */
-    top: -1px;
-    left: -1px;
-    right: -1px;
-    bottom: -1px;
-    border-radius: inherit;
-    border: 2px solid var(--progress-color, #ccc);
-    pointer-events: none;
-    z-index: 3;
-    /* Animation đếm ngược xoay vòng quanh 4 cạnh vuông */
-    animation: toastBorderProgress 3s linear forwards;
-}
-
-/* ==========================================================================
-   STATUS & MODERN GLOW EFFECTS (ĐỒNG BỘ MÀU VIỀN XOAY)
-   ========================================================================== */
-
-/* Trạng thái Thành Công (Success) */
-.toast-item.success {
-    background: linear-gradient(to right, rgba(22, 163, 74, 0.05), rgba(255, 255, 255, 0.78) 40%);
-    --progress-color: var(--s); /* Gán màu viền chạy thành màu Success */
-}
-.toast-item.success .toast-icon { color: var(--s); }
-
-/* Trạng thái Thất Bại (Error) */
-.toast-item.error {
-    background: linear-gradient(to right, rgba(220, 38, 38, 0.05), rgba(255, 255, 255, 0.78) 40%);
-    --progress-color: var(--d); /* Gán màu viền chạy thành màu Error */
-}
-.toast-item.error .toast-icon { color: var(--d); }
-
-/* Trạng thái Thông Tin (Info) */
-.toast-item.info {
-    background: linear-gradient(to right, rgba(37, 99, 235, 0.05), rgba(255, 255, 255, 0.78) 40%);
-    --progress-color: var(--info); /* Gán màu viền chạy thành màu Info */
-}
-.toast-item.info .toast-icon { color: var(--info); }
-
-
-/* ==========================================================================
-   INNER COMPONENTS (Icon, Body, Text, Close Button)
-   ========================================================================== */
-
-.toast-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 28px;
-    height: 28px;
-    margin-top: 1px;
-}
-
-.toast-icon .ui-emoji-img {
-    width: 28px;
-    height: 28px;
-    object-fit: contain;
-}
-
-.toast-body {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    padding-right: 20px;
-}
-
-.toast-title {
-    font-size: var(--f-size-base); 
-    font-weight: var(--f-weight-semibold); 
-    color: var(--t);
-    margin: 0;
-    line-height: 1.4;
-}
-
-.toast-message {
-    font-size: var(--f-size-sm); 
-    font-weight: var(--f-weight-medium); 
-    color: var(--ts); 
-    line-height: 1.45;
-    word-break: break-word;
-}
-
-/* ==========================================================================
-   ANIMATIONS
-   ========================================================================== */
-
-.toast-item.fade-out {
-    animation: euroSlideOut .35s cubic-bezier(.25, 1, .5, 1) forwards !important;
-}
-
-@keyframes euroSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-12px) scale(0.97);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-@keyframes euroSlideOut {
-    from {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-    }
-    to {
-        opacity: 0;
-        transform: translateX(80px);
-    }
-}
-
-/* 🌟 KEYFRAMES XOAY QUANH: Cắt đa giác giúp viền thu nhỏ dần theo chiều kim đồng hồ từ góc trên bên trái */
-@keyframes toastBorderProgress {
-    0% {
-        clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0);
-    }
-    25% {
-        clip-path: polygon(100% 0, 100% 0, 100% 100%, 0 100%, 0 0);
-    }
-    50% {
-        clip-path: polygon(100% 100%, 100% 100%, 100% 100%, 0 100%, 0 0);
-    }
-    75% {
-        clip-path: polygon(0 100%, 0 100%, 0 100%, 0 100%, 0 0);
-    }
-    100% {
-        clip-path: polygon(0 0, 0 0, 0 0, 0 0, 0 0);
-    }
+/* màn hình cảm ứng: không tạm dừng khi chạm */
+@media (hover:none){
+  .toast-item:hover .toast-progress{animation-play-state:running}
 }

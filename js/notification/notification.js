@@ -1,5 +1,14 @@
 const NotiModule = {
+    icons: {
+        success: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+        error: '<path d="M7 7l10 10M17 7L7 17"/>',
+        info: '<path d="M12 11v7M12 6.5v.01"/>'
+    },
+    titles: { success: 'Thành công', error: 'Lỗi hệ thống', info: 'Thông báo' },
+
     show: function(message, type = 'info') {
+        if (!this.icons[type]) type = 'info';
+
         let container = document.getElementById('toast-container');
         if (!container) {
             container = document.createElement('div');
@@ -9,35 +18,22 @@ const NotiModule = {
 
         const toast = document.createElement('div');
         toast.className = `toast-item ${type}`;
-        
-        const titles = { 'success': 'Thành công', 'error': 'Lỗi hệ thống', 'info': 'Thông báo' };
-        const currentTitle = titles[type] || 'Thông báo';
-
-        // 🌟 GỌI HÀM: Chèn nút đóng được xuất từ UIButton.closeToast()
         toast.innerHTML = `
-            <div class="toast-icon" data-emoji="${type}"></div>
+            <div class="toast-icon"><svg viewBox="0 0 24 24">${this.icons[type]}</svg></div>
             <div class="toast-body">
-                <div class="toast-title">${currentTitle}</div>
+                <div class="toast-title">${this.titles[type]}</div>
                 <div class="toast-message">${message}</div>
             </div>
-            ${UIButton.closeToast()} 
+            ${UIButton.closeToast()}
+            <div class="toast-progress"></div>
         `;
-        
         container.appendChild(toast);
-
-        if (typeof renderEmojis === "function") {
-            renderEmojis();
-        }
-
-        // 🌟 GỌI HÀM: Kích hoạt sự kiện bấm nút đóng thông báo từ UIButton
         UIButton.setupToastCloseEvent(toast);
 
-        // Tự động đóng sau 3 giây nếu người dùng không tự tay bấm (X)
-        setTimeout(() => {
-            if (toast && toast.parentNode && !toast.classList.contains('fade-out')) {
-                toast.classList.add('fade-out');
-                setTimeout(() => { if (toast.parentNode) toast.remove(); }, 350);
-            }
-        }, 3000); 
+        // Thanh thời gian chạy hết thì tự đóng (rê chuột vào sẽ tạm dừng)
+        toast.querySelector('.toast-progress').addEventListener('animationend', () => {
+            toast.classList.add('fade-out');
+            setTimeout(() => toast.remove(), 350);
+        });
     }
 };

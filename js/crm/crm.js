@@ -244,7 +244,7 @@
         const jd = daysLeft(job.due); jobDue = jd <= 0;
         const jb = jd < 0 ? `<span class="crm-badge late">Việc cũ · trễ ${-jd} ngày</span>`
           : jd === 0 ? '<span class="crm-badge today">Việc hôm nay</span>' : `<span class="crm-badge soon">Còn ${jd} ngày</span>`;
-        jobHtml = `<div class="sub job">📌 ${job.n === 3 ? 'Chốt: hủy đăng kí / gia hạn mới' : 'Gửi thông báo lần ' + job.n} · hẹn ${vn(job.due)} ${jb}</div>`;
+        jobHtml = `<div class="sub job">${job.n === 3 ? 'Chốt: hủy đăng kí / gia hạn mới' : 'Gửi thông báo lần ' + job.n} · hẹn ${vn(job.due)} ${jb}</div>`;
       }
       const cells = [1, 2].map(n => {
         const by = r['b' + n];
