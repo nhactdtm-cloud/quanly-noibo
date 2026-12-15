@@ -303,7 +303,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
         ${LINK_URL ? `<a class="crm-fb" target="_blank" rel="noopener" href="${esc(LINK_URL)}">${esc(LINK_LABEL)}</a>` : ''}</div>
       <div class="crm-card">
         <div class="crm-bar">
-          <div><label>TÌM KHÁCH HÀNG</label><input id="crm-cq" value="${esc(fQuery)}" placeholder="Tên, Gmail, GID, SĐT..." autocomplete="off"></div>
+          <div><label>TÌM KHÁCH HÀNG</label><input id="crm-cq" value="${esc(fQuery)}" placeholder="Tên, Gmail, GID..." autocomplete="off"></div>
           <div><label>HẾT HẠN</label><select id="crm-cfilter">
             ${FILTERS.map(f => `<option value="${f[0]}" ${fFilter === f[0] ? 'selected' : ''}>${f[1]}</option>`).join('')}
           </select></div>
