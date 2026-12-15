@@ -47,9 +47,17 @@
   const SENT = [['pending', 'Chưa hoàn thành'], ['done', '✓ HOÀN THÀNH']];   // chỉ 2 trạng thái
   const ROUNDS = [1, 2, 3];
   // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 1.  {name} = tên khách, {gid} = mã GID  (sửa câu chữ ở đây)
-  const MSG_L1 = 'Kính chào khách hàng {name} ID {gid}. Quý khách đã tới hạn thanh toán, vui lòng cập nhật thanh toán bên em tiếp tục gia hạn nhóm cho mình. Bêm em để thời gian chờ là 3 ngày, hết 3 ngày nếu không còn nhu cầu quan tâm nhóm bên em sẽ thông báo & rời nhóm ạ. em cảm ơn';
-    // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 2
-  const MSG_L2 = 'Đã hết thời gian chờ, bên em xin rời nhóm để bảo toàn quyền lợi cho hoạt động khách hàng nhóm ạ. Cảm ơn anh chị đã dành sự ưu ái cho bên em';
+  const MSG_L1 = `Kính chào khách hàng {name}
+ID {gid}
+
+Quý khách đã tới hạn thanh toán, vui lòng cập nhật thanh toán bên em tiếp tục gia hạn nhóm cho mình.
+Bên em để thời gian chờ là 3 ngày, hết 3 ngày nếu không còn nhu cầu quan tâm nhóm bên em sẽ thông báo & rời nhóm ạ.
+
+Em cảm ơn`;
+
+  // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 2
+  const MSG_L2 = `Đã hết thời gian chờ, bên em xin rời nhóm để bảo toàn quyền lợi cho hoạt động khách hàng nhóm ạ.
+Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
   const KQ_TEXT = { RENEW: 'GIA HẠN MỚI', CANCEL: 'HỦY ĐĂNG KÍ' };
 
   // ---------------- tiện ích ----------------
