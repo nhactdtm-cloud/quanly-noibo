@@ -1,6 +1,6 @@
 const R199kModule = {
-    FB_URL: "https://noibo-nhactdtm-default-rtdb.asia-southeast1.firebasedatabase.app/",
-    FB_KEY: "",
+    FB_URL: FirebaseConfig.URL,
+    FB_KEY: FirebaseConfig.KEY,
     mode: 'NEW', searchId: 0, isSubmitting: false, isAutofilling: false, isSubmittingMembers: false, currentGhiChu: "",
 
     // Số tháng tặng thêm khi tick "Ưu đãi" (1 THÁNG +1, 3 THÁNG +2)

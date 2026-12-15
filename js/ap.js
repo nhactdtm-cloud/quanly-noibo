@@ -1,3 +1,8 @@
+const FirebaseConfig = {
+    URL: "https://noibo-nhactdtm-default-rtdb.asia-southeast1.firebasedatabase.app",
+    KEY: ""
+};
+
 function st(t) {
     document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.m-btn').forEach(b => b.classList.remove('active'));
@@ -18,33 +23,21 @@ window.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-login-submit').addEventListener('click', () => UserModule.handleLogin());
     document.getElementById('btn-logout').addEventListener('click', () => UserModule.handleLogout());
-    
+
     document.getElementById('btn-g').addEventListener('click', () => st('g'));
     document.getElementById('btn-t').addEventListener('click', () => st('t'));
     document.getElementById('s-thu').addEventListener('click', () => ThuChiModule.sm('THU'));
     document.getElementById('s-chi').addEventListener('click', () => ThuChiModule.sm('CHI'));
     document.getElementById('btn-add-data').addEventListener('click', () => ThuChiModule.subData());
+
+    // Trình giám sát emoji (đặt trong DOMContentLoaded vì renderEmojis nạp sau ap.js)
+    if (typeof renderEmojis === 'function') {
+        const emojiObserver = new MutationObserver(() => {
+            if (document.querySelector('[data-emoji]:not(.ui-emoji-container)')) renderEmojis();
+        });
+        emojiObserver.observe(document.body, { childList: true, subtree: true });
+    }
 });
-
-// ==========================================================================
-// TỰ ĐỘNG KHỞI CHẠY EMOJI CHO MỌI GIAO DIỆN ĐỘNG (DÁN VÀO CUỐI APP.JS)
-// ==========================================================================
-if (typeof renderEmojis === 'function') {
-    const emojiObserver = new MutationObserver((mutations) => {
-        // Kiểm tra xem trên trang có xuất hiện thẻ data-emoji chưa được render hay không
-        const hasNewEmoji = document.querySelector('[data-emoji]:not(.ui-emoji-container)');
-        if (hasNewEmoji) {
-            renderEmojis();
-        }
-    });
-
-    // Cấu hình camera giám sát toàn bộ sự thay đổi của các thẻ HTML trên trang web
-    emojiObserver.observe(document.body, {
-        childList: true,
-        subtree: true
-    });
-}
-
 
 const IdHoaDonModule = {
     sinhMaDuyNhat() {

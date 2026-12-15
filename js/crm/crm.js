@@ -17,9 +17,8 @@
   const SELF = document.currentScript;   // để biết đường dẫn crm.js -> nạp crm.css cùng thư mục
 
   // Dùng REST + EventSource giống R199kModule (không cần thư viện firebase SDK)
-  const FB_URL = String((typeof R199kModule !== 'undefined' && R199kModule.FB_URL) ||
-    'https://noibo-nhactdtm-default-rtdb.asia-southeast1.firebasedatabase.app/').replace(/\/$/, '');
-  const FB_KEY = (typeof R199kModule !== 'undefined' && R199kModule.FB_KEY) || '';
+  const FB_URL = String(FirebaseConfig.URL).replace(/\/$/, '');
+  const FB_KEY = FirebaseConfig.KEY || '';
   const fbUrl = path => FB_URL + '/' + path + '.json' + (FB_KEY ? '?auth=' + FB_KEY : '');
   const fbGet = path => fetch(fbUrl(path)).then(r => r.ok ? r.json()
     : Promise.reject(new Error('HTTP ' + r.status + (r.status === 401 || r.status === 403 ? ' (không có quyền đọc, kiểm tra Firebase Rules)' : ''))));

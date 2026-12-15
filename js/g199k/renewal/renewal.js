@@ -2,8 +2,8 @@
 const RenewalModule = {
     getFBConfig() {
         return {
-            url: (typeof R199kModule !== 'undefined' ? R199kModule.FB_URL : "https://firebasedatabase.app").replace(/\/$/, ''),
-            key: typeof R199kModule !== 'undefined' ? R199kModule.FB_KEY : ""
+           url: String(FirebaseConfig.URL).replace(/\/$/, ''),
+           key: FirebaseConfig.KEY
         };
     },
 

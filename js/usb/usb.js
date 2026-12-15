@@ -1,7 +1,7 @@
 // TRANG BÁN USB - tự chèn nút menu và trang vào index.html
 const UsbModule = {
     // Link Firebase Realtime Database (không có dấu / ở cuối)
-    API_URL: 'https://noibo-nhactdtm-default-rtdb.asia-southeast1.firebasedatabase.app/',
+    API_URL: FirebaseConfig.URL,
 
     // Lưu / sửa / xóa / tải đơn trên Firebase, nhánh usb_orders
     async api(data) {

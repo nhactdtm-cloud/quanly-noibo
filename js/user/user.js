@@ -1,6 +1,6 @@
 const UserModule = {
     // 🌟 LINK FIREBASE CỐ ĐỊNH CỦA BẠN
-    FB_URL: "https://noibo-nhactdtm-default-rtdb.asia-southeast1.firebasedatabase.app",
+    FB_URL: FirebaseConfig.URL,
     uName: 'ADMIN', uRole: 'STAFF',
 
     // 1. Kiểm tra trạng thái đăng nhập khi tải lại trang (F5)
