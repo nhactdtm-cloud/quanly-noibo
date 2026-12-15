@@ -29,7 +29,7 @@ const UsbModule = {
         const main = document.querySelector('.main');
 
         menu.insertAdjacentHTML('beforeend',
-            '<button class="m-btn" id="btn-u" title="Bán USB" aria-label="Bán USB"><span data-icon="usb"></span>BÁN USB</button>');
+            '<button class="m-btn" id="btn-u" title="Bán USB" aria-label="Bán USB"><span data-icon="usb"></span>BÁN HÀNG</button>');
             if (typeof renderIcons === 'function') renderIcons();
 
         main.insertAdjacentHTML('beforeend', `
@@ -313,7 +313,7 @@ const UsbModule = {
         const list = all.slice(0, 50);
         document.querySelector('#p-u .helper-text').textContent =
             `Tổng ${all.length} đơn, đang hiện ${list.length}. Bấm mã để sao chép, bấm vào đơn để xem chi tiết.`;
-        if (!list.length) return this.message(this.orders.length ? '🔍 Không tìm thấy đơn phù hợp.' : '📭 Chưa có đơn hàng.');
+        if (!list.length) return this.message(this.orders.length ? ' Không tìm thấy đơn phù hợp.' : '📭 Chưa có đơn hàng.');
 
         const box = document.getElementById('u-rows');
         box.textContent = '';
