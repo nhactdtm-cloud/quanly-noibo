@@ -11,6 +11,11 @@
      Xóa hóa đơn ở R199 -> RenewalModule tự xóa luôn crm/care + crm/fin liên quan
    Khách gia hạn (ngày hết hạn đổi) -> tự quay về "chưa gửi".
    Ai tích lần nào thì lần đó được GHI TÊN người tích; người khác không sửa / bỏ tích được.
+
+   Bộ lọc THÔNG BÁO có 3 mục:
+     - Chưa hoàn thành : cần làm việc (chưa tích, hoặc việc kế tiếp đã tới hạn, hoặc chờ nhập R199)
+     - ✓ HOÀN THÀNH   : đã tích và việc kế tiếp chưa tới hạn, hoặc đã chốt + nhập R199
+     - Đã hủy đăng kí  : khách đã chốt HỦY (lọc theo NGÀY HỦY)
    ===================================================================== */
 (function () {
   'use strict';
@@ -43,7 +48,7 @@
   };
   const FILTERS = [['today', 'Hôm nay'], ['3', '3 ngày tới'], ['7', '7 ngày tới'],
                    ['late', 'Đã quá hạn'], ['date', 'Chọn ngày...'], ['all', 'Tất cả']];
-  const SENT = [['pending', 'Chưa hoàn thành'], ['done', '✓ HOÀN THÀNH']];   // chỉ 2 trạng thái
+  const SENT = [['pending', 'Chưa hoàn thành'], ['done', '✓ HOÀN THÀNH'], ['cancel', 'Đã hủy đăng kí']];
   const ROUNDS = [1, 2, 3];
   // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 1.  {name} = tên khách, {gid} = mã GID  (sửa câu chữ ở đây)
   const MSG_L1 = `Kính chào khách hàng {name}
@@ -161,10 +166,11 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
     for (const n of [2, 3]) if (r['l' + (n - 1)] && !r['l' + n] && r['d' + n]) return { n, due: r['d' + n] };
     return null;
   }
-  // Chỉ có 2 trạng thái:
+  // 3 mục lọc THÔNG BÁO:
   //  HOÀN THÀNH     = (a) đã tích ít nhất lần 1/2 và việc kế tiếp chưa tới ngày hẹn, hoặc
   //                   (b) đã CHỐT gia hạn mới / hủy đăng kí VÀ nhân viên đã bấm NHẬP DỮ LIỆU BẢNG ở R199 (dòng archived)
   //  CHƯA HOÀN THÀNH = chưa tích lần nào, việc kế tiếp đã tới hạn, hoặc đã CHỌN gia hạn / hủy nhưng CHƯA nhập R199 ("⏳ CHỜ NHẬP R199")
+  //  ĐÃ GỬI THÔNG BÁO = mọi khách đã tích lần 1 hoặc lần 2 (không phụ thuộc việc kế tiếp đã tới hạn hay chưa)
   const isComplete = c => !!c.archived || c.cancelled || (!rounds(c).l3 && ROUNDS.some(n => rounds(c)['l' + n]) && !(nextJob(c) && daysLeft(nextJob(c).due) <= 0));
 
   // sắp xếp theo mốc gần nhất: ngày hết hạn hoặc ngày hẹn việc
@@ -191,7 +197,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
 
   // Khách đã CHỐT (GIA HẠN MỚI / HỦY ĐĂNG KÍ) rồi nhân viên đã NHẬP DỮ LIỆU BẢNG ở R199 -> dữ liệu khách đổi (hạn mới / đã hủy)
   // nhưng bản ghi chốt vẫn được GIỮ và hiện ở mục HOÀN THÀNH (không bị ẩn). Dùng bản chụp crm/fin lúc chốt.
-  function archivedRows() {
+  function archivedRows(all) {   // all = true: bỏ qua bộ lọc hạn (dùng cho mục Đã hủy đăng kí)
     const q = slug(fQuery), live = {};
     customers.forEach(c => { live[c.id] = c; });
     return Object.keys(fin).map(id => fin[id]).filter(f => f && f.gid).map(f => ({
@@ -201,6 +207,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
     })).filter(a => {
       const lv = live[a.id];
       if (lv && lv.end === a.end) return false;                       // chưa nhập R199: dòng khách đang hiện bình thường
+      if (all) return true;
       if (q) return slug([a.name, a.gmail, a.gid, a.phone].join(' ')).includes(q);
       if (fFilter === 'all') return true;
       const f = fin[a.id], dd = daysLeft(ymd(new Date(f.at)));        // 0 = chốt hôm nay, -2 = chốt 2 ngày trước
@@ -236,12 +243,31 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
     const arch = archivedRows();
     const doneList = base.filter(isComplete).concat(arch).sort((a, b) => key(a).localeCompare(key(b)));
     const pendingList = base.filter(c => !isComplete(c));
+    // Đã hủy đăng kí = các lần CHỐT 'HỦY ĐĂNG KÍ' (đã nhập R199) + khách có hóa đơn cuối là HỦY; mới hủy nằm trên cùng
+    const finCancel = archivedRows(true).filter(a => a.rr.k3 === 'CANCEL');
+    const idsFin = new Set(finCancel.map(a => a.id));
+    // Mục này lọc theo NGÀY HỦY (ngày bấm chốt): Hôm nay = hủy hôm nay, 3 / 7 ngày = hủy trong 3 / 7 ngày qua, Tất cả = toàn bộ
+    const cancelHit = c => {
+      if (fFilter === 'all') return true;
+      const t = rounds(c).l3; if (!t) return false;                  // khách hủy từ trước, không có ngày chốt -> chỉ hiện ở "Tất cả"
+      const day = ymd(new Date(t)), dd = daysLeft(day);              // 0 = hôm nay, -2 = 2 ngày trước
+      if (fFilter === 'today') return dd === 0;
+      if (fFilter === '3') return dd >= -3 && dd <= 0;
+      if (fFilter === '7') return dd >= -7 && dd <= 0;
+      if (fFilter === 'late') return dd < 0;
+      if (fFilter === 'date') return !!fDate && day === fDate;
+      return true;
+    };
+    const cancelList = finCancel.concat(customers.filter(c => c.cancelled && !idsFin.has(c.id))).filter(cancelHit)
+      .sort((a, b) => (rounds(b).l3 || 0) - (rounds(a).l3 || 0));
     const searching = !!slug(fQuery);
-    const rows = searching ? base.concat(arch) : (fSent === 'done' ? doneList : pendingList);   // tìm kiếm: hiện hết, bỏ qua lọc trạng thái
+    const rows = searching ? base.concat(arch)                       // tìm kiếm: hiện hết, bỏ qua lọc trạng thái
+      : (fSent === 'done' ? doneList : fSent === 'cancel' ? cancelList : pendingList);
+    const cnt = { pending: pendingList.length, done: doneList.length, cancel: cancelList.length };
+    const lf = $('crm-lbl-f'); if (lf) lf.textContent = fSent === 'cancel' ? 'NGÀY HỦY' : 'HẾT HẠN';
     const sel = $('crm-csent');
     if (sel) Array.from(sel.options).forEach(o => {
-      const n = o.value === 'done' ? doneList.length : pendingList.length;
-      o.textContent = SENT.find(f => f[0] === o.value)[1] + ' (' + n + ')';
+      o.textContent = SENT.find(f => f[0] === o.value)[1] + ' (' + cnt[o.value] + ')';
     });
     const LIMIT = 300;
     const body = rows.slice(0, LIMIT).map((c, i) => {
@@ -287,12 +313,12 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
         ${cells}${decCell}
       </tr>`;
     }).join('');
-    const nPending = base.filter(c => !isComplete(c)).length;
+    const nPending = pendingList.length;
     box.innerHTML = `<div class="crm-sum">${searching ? `Tìm thấy ${rows.length} khách (tìm trong tất cả khách, kể cả đã hủy đăng kí) · ` : `Hiển thị ${rows.length} khách · `}chưa hoàn thành: ${nPending} · hoàn thành: ${doneList.length}</div>
       <div class="crm-tblwrap"><table class="crm-tbl">
         <thead><tr><th rowspan="2">STT</th><th rowspan="2">GID</th><th rowspan="2">TÊN KHÁCH HÀNG</th><th rowspan="2">GÓI ĐĂNG KÍ</th><th rowspan="2">HẾT HẠN NGÀY</th><th colspan="2">ĐÃ GỬI THÔNG BÁO</th><th rowspan="2">TRẠNG THÁI</th></tr>
           <tr><th class="sub2">LẦN 1</th><th class="sub2">LẦN 2</th></tr></thead>
-        <tbody>${body || `<tr><td colspan="8" class="crm-empty">${searching ? 'Không tìm thấy khách hàng nào khớp.' : fSent === 'done' ? 'Chưa có khách nào hoàn thành theo bộ lọc này.' : 'Không có khách nào chưa hoàn thành theo bộ lọc này '}</td></tr>`}</tbody>
+        <tbody>${body || `<tr><td colspan="8" class="crm-empty">${searching ? 'Không tìm thấy khách hàng nào khớp.' : fSent !== 'pending' ? (fSent === 'cancel' ? 'Chưa có khách nào hủy đăng kí.' : 'Chưa có khách nào khớp bộ lọc này.') : 'Không có khách nào chưa hoàn thành theo bộ lọc này '}</td></tr>`}</tbody>
       </table></div>` +
       (rows.length > LIMIT ? `<div class="crm-empty">Đang hiện ${LIMIT}/${rows.length} khách. Hãy tìm kiếm hoặc lọc để thu hẹp.</div>` : '');
   }
@@ -303,8 +329,8 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
         ${LINK_URL ? `<a class="crm-fb" target="_blank" rel="noopener" href="${esc(LINK_URL)}">${esc(LINK_LABEL)}</a>` : ''}</div>
       <div class="crm-card">
         <div class="crm-bar">
-          <div><label>TÌM KHÁCH HÀNG</label><input id="crm-cq" value="${esc(fQuery)}" placeholder="Tên, Gmail, GID..." autocomplete="off"></div>
-          <div><label>HẾT HẠN</label><select id="crm-cfilter">
+          <div><label>TÌM KHÁCH HÀNG</label><input id="crm-cq" value="${esc(fQuery)}" placeholder="Tên, Gmail, GID, SĐT..." autocomplete="off"></div>
+          <div><label id="crm-lbl-f">HẾT HẠN</label><select id="crm-cfilter">
             ${FILTERS.map(f => `<option value="${f[0]}" ${fFilter === f[0] ? 'selected' : ''}>${f[1]}</option>`).join('')}
           </select></div>
           ${fFilter === 'date' ? `<div><label>NGÀY HẾT HẠN</label><input type="date" id="crm-cdate" value="${fDate}"></div>` : ''}
