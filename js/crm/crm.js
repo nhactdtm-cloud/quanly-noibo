@@ -47,7 +47,7 @@
     }
   };
   const FILTERS = [['today', 'Hôm nay'], ['3', '3 ngày tới'], ['7', '7 ngày tới'],
-                   ['late', 'Đã quá hạn'], ['date', 'Chọn ngày...'], ['all', 'Tất cả']];
+                   ['date', 'Chọn ngày...'], ['all', 'Tất cả']];
   const SENT = [['pending', 'Chưa hoàn thành'], ['done', '✓ HOÀN THÀNH'], ['cancel', 'Đã hủy đăng kí']];
   const ROUNDS = [1, 2, 3];
   // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 1.  {name} = tên khách, {gid} = mã GID  (sửa câu chữ ở đây)
@@ -189,7 +189,6 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       if (fFilter === 'today') return d === 0 || (jd !== null && jd <= 0);          // hạn hôm nay + việc hôm nay + việc cũ
       if (fFilter === '3') return (d !== null && d >= 0 && d <= 3) || (jd !== null && jd <= 3);
       if (fFilter === '7') return (d !== null && d >= 0 && d <= 7) || (jd !== null && jd <= 7);
-      if (fFilter === 'late') return d !== null && d < 0;
       if (fFilter === 'date') return !!fDate && (c.end === fDate || (job && job.due === fDate));
       return true;
     }).sort((a, b) => key(a).localeCompare(key(b)));
@@ -215,7 +214,6 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       if (fFilter === 'today') return d === 0 || dd === 0;
       if (fFilter === '3') return (d !== null && d >= 0 && d <= 3) || (dd >= -3 && dd <= 0);
       if (fFilter === '7') return (d !== null && d >= 0 && d <= 7) || (dd >= -7 && dd <= 0);
-      if (fFilter === 'late') return d !== null && d < 0;
       if (fFilter === 'date') return !!fDate && (a.end === fDate || ymd(new Date(f.at)) === fDate);
       return true;
     });
@@ -254,7 +252,6 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       if (fFilter === 'today') return dd === 0;
       if (fFilter === '3') return dd >= -3 && dd <= 0;
       if (fFilter === '7') return dd >= -7 && dd <= 0;
-      if (fFilter === 'late') return dd < 0;
       if (fFilter === 'date') return !!fDate && day === fDate;
       return true;
     };
