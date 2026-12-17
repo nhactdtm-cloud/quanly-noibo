@@ -1,110 +1,62 @@
-/* ==========================================================================
-   FULL CSS CĂN CHỈNH NGAY NGẮN KHUNG LỊCH SỬ GIA HẠN (MOBILE OPTIMIZED)
-   ========================================================================== */
-
-/* Nền phủ toàn màn hình */
+/* renewal.css: LỊCH SỬ GIA HẠN (đồng bộ g199k.css) */
 .renewal-popup-overlay {
-    position: fixed;
-    top: 0; left: 0; width: 100%; height: 100%;
-    background-color: rgba(0, 0, 0, 0.4);
+    --eu-focus: #1d4ed8; --s: #15803d;
+    position: fixed; inset: 0; z-index: 9999;
     display: flex; justify-content: center; align-items: center;
-    z-index: 9999; opacity: 0; pointer-events: none;
-    transition: var(--transition);
+    background-color: rgba(0,0,0,.4);
+    opacity: 0; visibility: hidden; pointer-events: none; transition: var(--transition);
 }
-.renewal-popup-overlay.show { opacity: 1; pointer-events: auto; }
-
-/* Hộp thoại nội dung chính */
+.renewal-popup-overlay.show { opacity: 1; visibility: visible; pointer-events: auto; }
 .renewal-popup-content {
+    display: flex; flex-direction: column; width: 92%; max-width: 400px; max-height: 82vh; overflow: hidden;
     background-color: var(--sf); color: var(--t);
-    width: 92%; max-width: 400px;
-    border-radius: var(--r); box-shadow: var(--shadow-lg);
-    border: 1px solid var(--b); overflow: hidden;
-    display: flex; flex-direction: column; max-height: 82vh;
+    border: 1px solid var(--b); border-radius: 6px; box-shadow: var(--shadow-lg);
 }
-
-/* Tiêu đề Popup */
 .renewal-popup-header {
-    padding: 16px 45px 16px 20px; /* TĂNG PADDING PHẢI LÊN 45px để nhường chỗ cho nút X */
-    border-bottom: 1px solid var(--b);
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center;
-    background-color: var(--sf); 
-    position: relative;
-    box-sizing: border-box;       /* Đảm bảo padding không làm lệch kích thước khung */
-}
-
-.renewal-popup-header h3 {
-    margin: 0; 
-    font-size: var(--f-size-md);
-    font-weight: var(--f-weight-semibold); 
-    color: var(--t);
-    
-    /* ÉP BUỘC HIỂN THỊ DẤU BA CHẤM */
-    width: 100%;                  /* Sử dụng toàn bộ chiều ngang an toàn còn lại */
-    white-space: nowrap;          /* Tuyệt đối không cho chữ tự động xuống dòng */
-    overflow: hidden;              /* Ẩn hoàn toàn phần chữ bị tràn ra ngoài */
-    text-overflow: ellipsis;       /* Tự động biến phần chữ ẩn thành dấu ba chấm (...) */
-}
-
-
-/* Vùng danh sách cuộn mượt trên Mobile */
-.renewal-popup-body { padding: 16px 20px; overflow-y: auto; flex: 1; }
-
-/* Thẻ bọc từng dòng lịch sử */
-.renewal-history-item {
-    background-color: var(--sf); border: 1px solid var(--b);
-    padding: 14px; margin-bottom: 12px; border-radius: var(--r-md);
-    box-shadow: var(--shadow-md);
-}
-.renewal-history-item.cancelled { background-color: var(--sf); border-color: var(--b); }
-
-/* Header dòng lịch sử */
-.renewal-item-header {
+    position: relative; box-sizing: border-box; padding: 16px 45px 16px 20px;
     display: flex; justify-content: space-between; align-items: center;
-    border-bottom: 1px solid var(--bg); padding-bottom: 8px; margin-bottom: 10px;
+    background-color: var(--sf); border-bottom: 1px solid var(--b);
+}
+.renewal-popup-header h3 {
+    margin: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    font-size: var(--f-size-md); font-weight: var(--f-weight-semibold); color: var(--t);
+}
+.renewal-popup-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px; }
+
+.renewal-history-item {
+    background-color: var(--sf); border: 1px solid var(--b); border-radius: 6px;
+    padding: 14px; margin-bottom: 12px;
+}
+.renewal-item-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border-bottom: 1px solid var(--b); padding-bottom: 8px; margin-bottom: 10px;
 }
 .renewal-badge-count {
-    background-color: var(--b); color: var(--ts); font-size: var(--f-size-xs);
-    padding: 3px 10px; border-radius: var(--r-xl); font-weight: var(--f-weight-semibold);
-}
-.renewal-item-package { font-weight: var(--f-weight-bold); font-size: var(--f-size-sm); color: var(--t); }
-.renewal-history-item.cancelled .renewal-item-package { color: var(--d); }
-
-/* BỐ CỤC CHÍNH: Tách rời vùng chữ bên trái và vùng nút bên phải rộng rãi */
-.renewal-item-body {
-    display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
-}
-
-/* KHUNG CHỮ TIMELINE: Ép phân tách từng dòng rạch ròi, căn lề trái đều tăm tắp */
-.renewal-time-line {
-    display: flex; flex-direction: column; gap: 6px; flex: 1;
-}
-.time-line-row {
-    display: flex; justify-content: flex-start; align-items: center;
-    font-size: var(--f-size-sm); color: var(--ts); gap: 6px;
-}
-.time-line-row span { min-width: 80px; display: inline-block; } /* Cố định độ rộng nhãn chữ để b thẳng hàng */
-.renewal-time-line b { color: var(--t); font-weight: var(--f-weight-medium); }
-
-/* NHÃN CHỮ NGÀY CÒN LẠI THU NHỎ MẢNH NGĂN NẮP THEO THEME SYSTEM */
-.renewal-days-left {
+    padding: 3px 8px; border: 1px solid var(--b); border-radius: 4px; color: var(--ts);
     font-size: var(--f-size-xs); font-weight: var(--f-weight-semibold);
-    padding: 2px 0; display: inline-block; margin-top: 2px;
+}
+.renewal-item-package { font-size: var(--f-size-sm); font-weight: var(--f-weight-bold); color: var(--t); }
+.renewal-history-item.cancelled .renewal-item-package { color: var(--d); text-decoration: line-through; }
+.renewal-item-body { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+.renewal-time-line { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.time-line-row { display: flex; align-items: center; gap: 6px; font-size: var(--f-size-sm); color: var(--ts); }
+.time-line-row span { display: inline-block; min-width: 80px; }
+.renewal-time-line b { color: var(--t); font-weight: var(--f-weight-medium); }
+.renewal-days-left {
+    display: inline-block; margin-top: 2px; padding: 2px 0;
+    font-size: var(--f-size-xs); font-weight: var(--f-weight-semibold);
 }
 .renewal-days-left.active { color: var(--s); }
 .renewal-days-left.expired { color: var(--d); }
-
-/* Mã hóa đơn nhỏ nằm dưới cùng */
 .renewal-invoice-text {
+    margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--b);
     font-size: var(--f-size-xs); color: var(--ts);
-    margin-top: 4px; border-top: 1px dashed var(--bg); padding-top: 4px;
 }
-
-/* Vùng nút bấm bên phải */
 .renewal-action-area { display: flex; align-items: flex-end; justify-content: flex-end; }
-
-
-
-/* Trạng thái chờ */
+.renewal-popup-content button { min-width: 32px; min-height: 32px; cursor: pointer; }
 .renewal-loading, .renewal-empty { text-align: center; padding: 30px 10px; color: var(--ts); font-size: var(--f-size-sm); }
+
+.renewal-popup-overlay :focus-visible { outline: 3px solid var(--eu-focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+    .renewal-popup-overlay, .renewal-popup-overlay * { transition: none !important; }
+}
