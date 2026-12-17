@@ -112,17 +112,19 @@
 .crm-tbl th.sub2{font-size:var(--f-size-xs-fine);background:var(--crm-head-2);border-radius:0;padding:6px 4px;text-align:center}
 .crm-tbl th[colspan]{text-align:center;border-radius:0}
 
-/* nhãn trạng thái: xanh = còn thời gian / hoàn thành, xanh dương = hôm nay, đỏ = quá hạn / việc cũ */
-.crm-badge{display:inline-block;border-radius:var(--r-sm);padding:2px 8px;font-size:var(--f-size-xs);font-weight:var(--f-weight-bold);margin-left:4px;white-space:nowrap}
-.crm-badge.late{background:var(--danger-light);color:var(--d)}
-.crm-badge.today{background:var(--info-light);color:var(--info)}
-.crm-badge.soon{background:var(--crm-ok-bg);color:var(--s)}
+/* nhãn trạng thái: CHỮ MÀU PHẲNG, không có khối hộp nền.
+   xanh lá = còn thời gian / hoàn thành, xanh dương = hôm nay, đỏ = quá hạn / việc cũ */
+.crm-badge{display:inline-block;background:none;padding:0;border-radius:0;font-size:var(--f-size-xs);font-weight:var(--f-weight-bold);margin-left:6px;white-space:nowrap}
+.crm-badge.late{color:var(--d)}
+.crm-badge.today{color:var(--info)}
+.crm-badge.soon{color:var(--s)}
 
 /* trạng thái hoàn thành + việc kế tiếp (tự tạo sau 3 ngày) */
 .crm-tbl .st .crm-badge,.crm-tbl .job .crm-badge{margin-left:0}
 .crm-tbl .st{margin-top:4px}
 .crm-tbl .job{color:var(--t);margin-top:4px}
-.crm-tbl tr.jobdue td:first-child{box-shadow:inset 3px 0 0 var(--info)}
+.crm-tbl .job .crm-badge{margin-left:6px}
+/* (đã bỏ vạch xanh bên trái của dòng có việc hôm nay) */
 
 /* ---------- CỘT TRẠNG THÁI: ô chọn GIA HẠN MỚI / HỦY ĐĂNG KÍ + nhãn HOÀN THÀNH + nút Mở R199 ---------- */
 .crm-tbl td.t-dec{min-width:160px}
@@ -165,8 +167,6 @@
   .crm-tbl tr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 8px;padding:12px;margin-bottom:10px;
     border:1px solid var(--b);border-radius:var(--r-lg);background:var(--sf)}
   .crm-tbl tr.sent{background:var(--crm-ok-bg);border-color:var(--crm-ok-bd)}
-  .crm-tbl tr.jobdue{border-color:var(--info);box-shadow:inset 4px 0 0 var(--info)}
-  .crm-tbl tr.jobdue td:first-child{box-shadow:none}
   .crm-tbl td{display:block;padding:0;border:0;background:none!important;text-align:left}
   .crm-tbl td.t-stt{display:none}
   .crm-tbl td.t-name{grid-column:1/-1;font-size:var(--f-size-md)}

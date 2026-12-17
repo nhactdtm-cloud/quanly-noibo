@@ -179,7 +179,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
     if (c.archived) return null;                             // dòng lưu trữ (đã gia hạn / hủy ở R199): không còn việc hẹn
     const r = rounds(c);
     if (r.l3) return null;                                   // đã chọn HỦY / GIA HẠN -> hết việc hẹn
-    for (const n of [2, 3]) if (r['l' + (n - 1)] && !r['l' + n] && r['d' + n]) return { n, due: r['d' + n] };
+    for (const n of [2]) if (r['l' + (n - 1)] && !r['l' + n] && r['d' + n]) return { n, due: r['d' + n] };   // chỉ hẹn việc lần 2; tích lần 2 xong KHÔNG hẹn thêm
     return null;
   }
   // 3 mục lọc THÔNG BÁO:
@@ -187,7 +187,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
   //                   (b) đã CHỐT gia hạn mới / hủy đăng kí VÀ nhân viên đã bấm NHẬP DỮ LIỆU BẢNG ở R199 (dòng archived)
   //  CHƯA HOÀN THÀNH = chưa tích lần nào, việc kế tiếp đã tới hạn, hoặc đã CHỌN gia hạn / hủy nhưng CHƯA nhập R199 ("⏳ CHỜ NHẬP R199")
   //  ĐÃ GỬI THÔNG BÁO = mọi khách đã tích lần 1 hoặc lần 2 (không phụ thuộc việc kế tiếp đã tới hạn hay chưa)
-  const isComplete = c => !!c.archived || (c.cancelled && !holdsJob(c)) || (!rounds(c).l3 && ROUNDS.some(n => rounds(c)['l' + n]) && !(nextJob(c) && daysLeft(nextJob(c).due) <= 0));
+  const isComplete = c => !!c.archived || (c.cancelled && !holdsJob(c)) || (!rounds(c).l3 && !rounds(c).l2 && !!rounds(c).l1 && !(nextJob(c) && daysLeft(nextJob(c).due) <= 0));   // đã tích lần 2 mà chưa chốt -> vẫn CHƯA hoàn thành, dòng đứng nguyên
 
   // sắp xếp theo mốc gần nhất: ngày hết hạn hoặc ngày hẹn việc
   const key = c => { const j = nextJob(c); const e = cycEnd(c) || '9999'; return j && j.due < e ? j.due : e; };
@@ -202,9 +202,10 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       const job = nextJob(c), ce = cycEnd(c);
       const jd = job ? daysLeft(job.due) : null;          // < 0 = việc cũ đã trễ hạn, chưa làm
       const d = ce ? daysLeft(ce) : null;
-      if (fFilter === 'today') return d === 0 || (jd !== null && jd <= 0);          // hạn hôm nay + việc hôm nay + việc cũ
-      if (fFilter === '3') return (d !== null && d >= 0 && d <= 3) || (jd !== null && jd <= 3);
-      if (fFilter === '7') return (d !== null && d >= 0 && d <= 7) || (jd !== null && jd <= 7);
+      const l2open = !!(rounds(c).l2 && !rounds(c).l3);    // đã tích lần 2, chưa chốt: dòng vẫn hiện để chọn GIA HẠN / HỦY, không bị ẩn
+      if (fFilter === 'today') return d === 0 || l2open || (jd !== null && jd <= 0);          // hạn hôm nay + việc hôm nay + việc cũ
+      if (fFilter === '3') return (d !== null && d >= 0 && d <= 3) || l2open || (jd !== null && jd <= 3);
+      if (fFilter === '7') return (d !== null && d >= 0 && d <= 7) || l2open || (jd !== null && jd <= 7);
       if (fFilter === 'date') return !!fDate && ce === fDate;                    // chọn ngày: CHỈ lấy khách hết hạn đúng ngày đó
       return true;
     }).sort((a, b) => key(a).localeCompare(key(b)));
@@ -537,7 +538,7 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
       v['l' + k] = now; patch['l' + k] = now;
       v['b' + k] = me(); patch['b' + k] = me();                              // GHI TÊN người thao tác
       if (k === 3) { v.k3 = kq; patch.k3 = kq; }
-      if (k < 3 && !v['l' + (k + 1)]) {                                      // tự tạo việc kế tiếp sau 3 ngày
+      if (k === 1 && !v.l2) {                                                // chỉ tích lần 1 mới tự hẹn lần 2 sau 3 ngày (lần 2 không hẹn tiếp)
         hen = addDays(today(), FOLLOW_DAYS); v['d' + (k + 1)] = hen; patch['d' + (k + 1)] = hen;
       }
     } else {
@@ -572,7 +573,7 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
         fetch(fbUrl('crm/fin/' + c.id), { method: 'DELETE' }).catch(() => {});
       }
     }
-    if (on && k < 3) note(`${c.name}: HOÀN THÀNH lần ${k}. Đã sao chép tin nhắn gửi khách. Tự quay lại "Chưa hoàn thành" vào ${vn(hen)} để ${k === 2 ? 'chốt hủy / gia hạn' : 'gửi lần 2'}`, 'success');
+    if (on && k < 3) note(`${c.name}: HOÀN THÀNH lần ${k}. Đã sao chép tin nhắn gửi khách. ${k === 2 ? 'Dòng vẫn giữ ở "Chưa hoàn thành", chọn GIA HẠN MỚI / HỦY ĐĂNG KÍ ở cột TRẠNG THÁI khi có kết quả' : 'Tự quay lại "Chưa hoàn thành" vào ' + vn(hen) + ' để gửi lần 2'}`, 'success');
 
     return guard.then(() => { const pr = send(); if (on && onOk) onOk(); return pr; })
       .then(r => { if (!r.ok) throw 0; })
@@ -612,7 +613,7 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
       Object.keys(care).forEach(id => { const x = care[id]; if (x && x.done && !x.l1) x.l1 = x.doneAt || Date.now(); });   // dữ liệu bản cũ = lần 1
       Object.keys(care).forEach(id => {                      // thiếu ngày hẹn -> hẹn sau 3 ngày kể từ lần tích trước
         const x = care[id]; if (!x) return;
-        [2, 3].forEach(n => {
+        [2].forEach(n => {
           if (x['l' + (n - 1)] && !x['l' + n] && !x['d' + n]) x['d' + n] = addDays(ymd(new Date(x['l' + (n - 1)])), FOLLOW_DAYS);
         });
       });
