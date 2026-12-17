@@ -1,16 +1,19 @@
 /* =====================================================================
-   crm.css  -  Giao diện bảng CRM R199
-   Dùng 100% hệ biến của app (:root): màu, bo góc, đổ bóng, font.
-   Không có mã màu cứng, ngoại trừ màu phụ sinh ra từ biến ở khối "MÀU PHỤ" bên dưới.
+   crm.css  -  Giao diện bảng CRM R199  ·  phong cách châu Âu (Swiss / Scandinavian)
+   Nguyên tắc: tối giản, phẳng, nhiều khoảng trắng, đường kẻ mảnh,
+   chữ hoa nhỏ giãn chữ cho nhãn, một màu nhấn duy nhất, không khối màu, không đổ bóng thừa.
+   Dùng 100% hệ biến của app (:root): màu, bo góc, font.
    crm.js tự nạp file này nếu trang chưa có <link> tới crm.css
    ===================================================================== */
 
-/* ---------- MÀU PHỤ: sinh từ biến hệ thống, đổi --s / --d / --info / --p là tự đổi theo ---------- */
+/* ---------- MÀU PHỤ: sinh từ biến hệ thống ---------- */
 #crm-root{
-  --crm-ok-bg:  color-mix(in srgb,var(--s) 10%,var(--sf));      /* nền xanh nhạt (hoàn thành) */
-  --crm-ok-bd:  color-mix(in srgb,var(--s) 28%,var(--sf));      /* viền xanh nhạt */
-  --crm-head-2: color-mix(in srgb,var(--p) 85%,var(--white));   /* hàng tiêu đề phụ / bìa sổ */
-  --crm-overlay:color-mix(in srgb,var(--p) 35%,transparent);    /* nền mờ phía sau */
+  --crm-line:   var(--border-light);                              /* đường kẻ mảnh giữa các dòng */
+  --crm-rule:   var(--t);                                         /* đường kẻ đậm duy nhất dưới tiêu đề bảng */
+  --crm-hover:  color-mix(in srgb,var(--t) 3%,var(--sf));         /* rê chuột: xám rất nhạt */
+  --crm-ok-bd:  color-mix(in srgb,var(--s) 40%,var(--sf));
+  --crm-overlay:color-mix(in srgb,var(--p) 30%,transparent);      /* nền mờ phía sau */
+  --crm-track:  .06em;                                            /* giãn chữ cho nhãn chữ hoa */
   --crm-dx:0px;--crm-dy:0px;
 }
 
@@ -43,148 +46,149 @@
    --crm-dx / --crm-dy = khoảng cách từ tâm màn hình tới tâm nút CRM (crm.js tính mỗi lần bấm) */
 .crm-book{position:relative;width:100%;max-width:1100px;perspective:2200px;
   opacity:0;transform:translate(var(--crm-dx),var(--crm-dy)) scale(.04);
-  transition:transform .6s cubic-bezier(.5,0,.75,0) .85s,opacity .2s ease 1.2s}                 /* đóng: thu về nút, rồi mờ hẳn */
+  transition:transform .6s cubic-bezier(.5,0,.75,0) .85s,opacity .2s ease 1.2s}
 #crm-root.open .crm-book{opacity:1;transform:none;
-  transition:transform .85s cubic-bezier(.2,.85,.25,1) 0s,opacity .15s ease 0s}                 /* mở: phóng ra từ nút */
+  transition:transform .85s cubic-bezier(.2,.85,.25,1) 0s,opacity .15s ease 0s}
 
-.crm-wrap{width:100%;max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box;background:var(--bg);border-radius:var(--r-xl);padding:18px;box-shadow:var(--shadow-lg)}
+.crm-wrap{width:100%;max-height:calc(100vh - 48px);overflow:auto;box-sizing:border-box;background:var(--sf);border-radius:var(--r-lg);padding:28px 32px 24px;box-shadow:var(--shadow-lg)}
 .crm-wrap>*{opacity:0;transition:opacity .25s ease 0s}
 #crm-root.open .crm-wrap>*{opacity:1;transition:opacity .5s ease .65s}
-.crm-cover{position:absolute;inset:0;border-radius:var(--r-xl);pointer-events:none;
+.crm-cover{position:absolute;inset:0;border-radius:var(--r-lg);pointer-events:none;
   background:var(--white);color:var(--p);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  border-left:14px solid var(--b);box-shadow:inset 0 0 0 1px var(--b);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  border-left:10px solid var(--b);box-shadow:inset 0 0 0 1px var(--b);
   transform-origin:left center;backface-visibility:hidden;-webkit-backface-visibility:hidden;
   transform:rotateY(0deg);transition:transform .8s cubic-bezier(.55,0,.3,1) .2s}
 #crm-root.open .crm-cover{transform:rotateY(-175deg);transition:transform .9s cubic-bezier(.65,0,.25,1) .35s}
-.crm-cover b{font-size:44px;letter-spacing:6px}
-.crm-cover small{font-size:var(--f-size-sm);opacity:.7;letter-spacing:2px}
+.crm-cover b{font-size:40px;font-weight:var(--f-weight-medium);letter-spacing:.35em;padding-left:.35em}
+.crm-cover small{font-size:var(--f-size-xs);opacity:.6;letter-spacing:.3em}
 @media (prefers-reduced-motion:reduce){
   #crm-root,#crm-root.open,.crm-book,.crm-wrap>*,.crm-cover{transition:none!important}
   .crm-cover{display:none}
 }
-.crm-book>.ui-close-btn{position:absolute!important;top:14px!important;right:18px!important;z-index:5;opacity:0;transition:opacity .15s ease}
+.crm-book>.ui-close-btn{position:absolute!important;top:22px!important;right:26px!important;z-index:5;opacity:0;transition:opacity .15s ease}
 #crm-root.open .crm-book>.ui-close-btn{opacity:1;transition:opacity .4s ease 1s}
 
 /* ---------- TIÊU ĐỀ + BỘ LỌC ---------- */
-.crm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.crm-head h2{margin:0;font-size:var(--f-size-lg);font-weight:var(--f-weight-bold);padding-right:44px}
-.crm-fb{margin-right:44px;font-size:var(--f-size-label);font-weight:var(--f-weight-bold);color:var(--info);text-decoration:none;white-space:nowrap}
-.crm-card{background:var(--sf);border:1px solid var(--b);border-radius:var(--r);padding:16px;margin-bottom:14px}
-.crm-card label{display:block;font-size:var(--f-size-xs);font-weight:var(--f-weight-medium);color:var(--ts);margin-bottom:4px}
-.crm-card input:not([type=checkbox]),.crm-card select{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--b);border-radius:var(--r-md);background:var(--input-bg);color:var(--t);font-size:var(--f-size-base);font-family:var(--f-family)}
-.crm-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.crm-bar>div{flex:1;min-width:140px}
-.crm-sum{font-size:var(--f-size-label);color:var(--ts);margin-bottom:8px}
-.crm-empty{color:var(--ts);font-size:var(--f-size-sm);padding:12px;text-align:center}
+.crm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.crm-head h2{margin:0;font-size:var(--f-size-base);font-weight:var(--f-weight-bold);letter-spacing:.14em;text-transform:uppercase;padding-right:44px}
+.crm-fb{margin-right:44px;font-size:var(--f-size-xs);font-weight:var(--f-weight-bold);letter-spacing:var(--crm-track);text-transform:uppercase;color:var(--t);text-decoration:none;border-bottom:1px solid var(--t);white-space:nowrap}
+/* khối lọc: không khung, không nền, chỉ khoảng trắng */
+.crm-card{background:none;border:0;border-radius:0;padding:0;margin:0}
+.crm-card label{display:block;font-size:var(--f-size-xs-fine,10px);font-weight:var(--f-weight-bold);letter-spacing:var(--crm-track);text-transform:uppercase;color:var(--ts);margin-bottom:6px}
+/* ô nhập / chọn: chỉ một đường kẻ dưới */
+.crm-card input:not([type=checkbox]),.crm-card select{width:100%;box-sizing:border-box;padding:8px 0;border:0;border-bottom:1px solid var(--b);border-radius:0;background:transparent;color:var(--t);font-size:var(--f-size-base);font-family:var(--f-family);outline:none;transition:border-color .2s}
+.crm-card input:not([type=checkbox]):focus,.crm-card select:focus{border-bottom-color:var(--t)}
+.crm-card input::placeholder{color:var(--ts);opacity:.7}
+.crm-bar{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:18px}
+.crm-bar>div{flex:1;min-width:150px}
+.crm-sum{font-size:var(--f-size-xs);letter-spacing:.02em;color:var(--ts);margin:0 0 10px}
+.crm-empty{color:var(--ts);font-size:var(--f-size-sm);padding:28px 12px;text-align:center}
 
 /* ---------- BẢNG ---------- */
 .crm-tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .crm-tbl{width:100%;border-collapse:collapse;font-size:var(--f-size-sm);min-width:820px}
-.crm-tbl th{background:var(--p);color:var(--white);font-size:var(--f-size-xs);font-weight:var(--f-weight-bold);letter-spacing:.3px;padding:10px 8px;text-align:left;white-space:nowrap;position:sticky;top:0}
-.crm-tbl th:first-child{border-radius:var(--r-md) 0 0 0}.crm-tbl th:last-child{border-radius:0 var(--r-md) 0 0}
-.crm-tbl td{padding:10px 8px;border-bottom:1px solid var(--border-light);vertical-align:middle}
+/* tiêu đề: nền trắng, chữ hoa nhỏ xám, MỘT đường kẻ đậm bên dưới */
+.crm-tbl th{background:var(--sf);color:var(--ts);font-size:var(--f-size-xs-fine,10px);font-weight:var(--f-weight-bold);letter-spacing:var(--crm-track);text-transform:uppercase;padding:12px 10px;text-align:left;white-space:nowrap;position:sticky;top:0;border:0;border-bottom:1px solid var(--crm-rule);border-radius:0}
+.crm-tbl td{padding:16px 10px;border-bottom:1px solid var(--crm-line);vertical-align:middle;background:transparent;transition:background .15s}
+.crm-tbl tbody tr:hover td{background:var(--crm-hover)}
 .crm-tbl th:first-child,.crm-tbl th:last-child,.crm-tbl td.c{text-align:center}
-.crm-tbl tr.sent td{background:var(--crm-ok-bg);color:var(--ts)}
-.crm-tbl td.t-gid{cursor:pointer;transition:color .2s}
-.crm-tbl td.t-gid:hover{color:var(--info);text-decoration:underline}
+/* dòng đã hoàn thành: chỉ nhạt chữ đi, không tô nền */
+.crm-tbl tr.sent td{color:var(--ts)}
+.crm-tbl td.t-gid{cursor:pointer;transition:color .2s;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.crm-tbl td.t-gid:hover{color:var(--t);text-decoration:underline;text-underline-offset:3px}
 .crm-tbl td.t-gid.gid-copied{color:var(--s);font-weight:var(--f-weight-bold)}
-.crm-tbl .sub{color:var(--ts);font-size:var(--f-size-xs);margin-top:2px}
-/* ---------- Ô TÍCH HIỆN ĐẠI (XÁM) ---------- */
-.crm-chk{-webkit-appearance:none;appearance:none;position:relative;display:inline-block;vertical-align:middle;
-  width:24px;height:24px;margin:0;padding:0;box-sizing:border-box;cursor:pointer;
-  border:2px solid var(--border-hover);border-radius:8px;background:var(--sf);
-  transition:background .2s,border-color .2s,box-shadow .2s,transform .15s}
-/* dấu tích */
-.crm-chk::after{content:"";position:absolute;left:35%;top:16%;width:30%;height:56%;box-sizing:border-box;
-  border:solid var(--white);border-width:0 2.5px 2.5px 0;
-  opacity:0;transform:rotate(45deg) scale(.4);
-  transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
-.crm-chk:checked{background:var(--ts);border-color:var(--ts);box-shadow:0 3px 8px color-mix(in srgb,var(--ts) 30%,transparent)}
-.crm-chk:checked::after{opacity:1;transform:rotate(45deg) scale(1)}
-/* rê chuột / bấm / chọn bằng bàn phím */
-.crm-chk:not(:disabled):hover{border-color:var(--ts);box-shadow:0 0 0 4px color-mix(in srgb,var(--ts) 15%,transparent)}
-.crm-chk:not(:disabled):active{transform:scale(.88)}
-.crm-chk:focus-visible{outline:2px solid var(--ts);outline-offset:3px}
-/* bị khóa */
-.crm-chk:disabled{cursor:not-allowed;opacity:.55}
-.crm-chk:disabled:not(:checked){border-style:dashed;background:var(--input-bg)}
-.crm-tbl th.sub2{font-size:var(--f-size-xs-fine);background:var(--crm-head-2);border-radius:0;padding:6px 4px;text-align:center}
+.crm-tbl td.t-name b{font-weight:var(--f-weight-bold);letter-spacing:.005em}
+.crm-tbl .sub{color:var(--ts);font-size:var(--f-size-xs);margin-top:3px}
+.crm-tbl th.sub2{font-size:var(--f-size-xs-fine,10px);background:var(--sf);border-radius:0;padding:8px 4px;text-align:center;color:var(--ts)}
 .crm-tbl th[colspan]{text-align:center;border-radius:0}
 
-/* nhãn trạng thái: CHỮ MÀU PHẲNG, không có khối hộp nền.
-   xanh lá = còn thời gian / hoàn thành, xanh dương = hôm nay, đỏ = quá hạn / việc cũ */
-.crm-badge{display:inline-block;background:none;padding:0;border-radius:0;font-size:var(--f-size-xs);font-weight:var(--f-weight-bold);margin-left:6px;white-space:nowrap}
+/* ---------- Ô TÍCH: vuông mảnh, đặc màu chữ khi chọn ---------- */
+.crm-chk{-webkit-appearance:none;appearance:none;position:relative;display:inline-block;vertical-align:middle;
+  width:20px;height:20px;margin:0;padding:0;box-sizing:border-box;cursor:pointer;
+  border:1.5px solid var(--border-hover);border-radius:3px;background:transparent;
+  transition:background .2s,border-color .2s,transform .15s}
+.crm-chk::after{content:"";position:absolute;left:32%;top:12%;width:30%;height:56%;box-sizing:border-box;
+  border:solid var(--white);border-width:0 1.8px 1.8px 0;
+  opacity:0;transform:rotate(45deg) scale(.4);
+  transition:opacity .15s,transform .25s cubic-bezier(.2,1.6,.4,1)}
+.crm-chk:checked{background:var(--t);border-color:var(--t)}
+.crm-chk:checked::after{opacity:1;transform:rotate(45deg) scale(1)}
+.crm-chk:not(:disabled):hover{border-color:var(--t)}
+.crm-chk:not(:disabled):active{transform:scale(.9)}
+.crm-chk:focus-visible{outline:1px solid var(--t);outline-offset:3px}
+.crm-chk:disabled{cursor:not-allowed;opacity:.45}
+.crm-chk:disabled:not(:checked){border-style:dashed}
+
+/* ---------- NHÃN TRẠNG THÁI: chữ phẳng, không khối hộp ----------
+   xanh lá = còn thời gian / hoàn thành, xanh dương = hôm nay, đỏ = quá hạn */
+.crm-badge{display:inline-block;background:none;padding:0;border-radius:0;font-size:var(--f-size-xs);font-weight:var(--f-weight-bold);letter-spacing:.02em;margin-left:8px;white-space:nowrap}
 .crm-badge.late{color:var(--d)}
 .crm-badge.today{color:var(--info)}
 .crm-badge.soon{color:var(--s)}
-
-/* trạng thái hoàn thành + việc kế tiếp (tự tạo sau 3 ngày) */
 .crm-tbl .st .crm-badge,.crm-tbl .job .crm-badge{margin-left:0}
-.crm-tbl .st{margin-top:4px}
-.crm-tbl .job{color:var(--t);margin-top:4px}
-.crm-tbl .job .crm-badge{margin-left:6px}
-/* (đã bỏ vạch xanh bên trái của dòng có việc hôm nay) */
+.crm-tbl .st{margin-top:5px}
+.crm-tbl .job{color:var(--t);margin-top:5px}
+.crm-tbl .job .crm-badge{margin-left:8px}
 
-/* ---------- CỘT TRẠNG THÁI: ô chọn GIA HẠN MỚI / HỦY ĐĂNG KÍ + nhãn HOÀN THÀNH + nút Mở R199 ---------- */
-.crm-tbl td.t-dec{min-width:160px}
-.crm-card select.crm-dec{width:100%;max-width:190px;padding:8px 10px;font-size:var(--f-size-label);font-weight:var(--f-weight-bold);border-radius:var(--r-md);cursor:pointer}
-.crm-card select.crm-dec.renew{color:var(--s);border-color:var(--crm-ok-bd);background:var(--crm-ok-bg)}
-.crm-card select.crm-dec.cancel{color:var(--d);border-color:color-mix(in srgb,var(--d) 35%,var(--sf));background:var(--danger-light)}
-.crm-card select.crm-dec:disabled{opacity:.55;cursor:not-allowed}
+/* ---------- CỘT TRẠNG THÁI: ô chọn + nút Mở R199 ---------- */
+.crm-tbl td.t-dec{min-width:170px}
+.crm-card select.crm-dec{width:100%;max-width:180px;padding:7px 8px;border:1px solid var(--b);border-radius:var(--r-sm,4px);background:transparent;font-size:var(--f-size-xs);font-weight:var(--f-weight-bold);letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.crm-card select.crm-dec:focus{border-color:var(--t)}
+/* chọn xong: chỉ đổi màu chữ + viền, không tô nền */
+.crm-card select.crm-dec.renew{color:var(--s);border-color:var(--crm-ok-bd)}
+.crm-card select.crm-dec.cancel{color:var(--d);border-color:color-mix(in srgb,var(--d) 45%,var(--sf))}
+.crm-card select.crm-dec:disabled{opacity:.5;cursor:not-allowed}
 .crm-tbl tr.arch td.t-name b{color:var(--ts)}
 .crm-tbl .st2{margin-top:6px}
 .crm-tbl .st2 .crm-badge{margin-left:0}
-.crm-go{margin-top:6px;border:0;border-radius:var(--r-md);background:var(--p);color:var(--white);font-family:var(--f-family);font-size:var(--f-size-xs);font-weight:var(--f-weight-bold);padding:7px 12px;cursor:pointer;white-space:nowrap}
-.crm-go:hover{opacity:.85}
+/* nút Mở R199: nút viền (outline), chữ hoa nhỏ */
+.crm-go{margin-top:8px;border:1px solid var(--t);border-radius:var(--r-sm,4px);background:transparent;color:var(--t);font-family:var(--f-family);font-size:var(--f-size-xs-fine,10px);font-weight:var(--f-weight-bold);letter-spacing:var(--crm-track);text-transform:uppercase;padding:7px 12px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
+.crm-go:hover{background:var(--t);color:var(--sf)}
 
 /* =====================================================================
-   MOBILE (<= 600px): bảng biến thành từng thẻ khách, ô tích to dễ bấm
+   MOBILE (<= 600px): bảng thành danh sách phẳng, mỗi khách một khối ngăn bằng đường kẻ mảnh
    ===================================================================== */
 @media(max-width:600px){
   #crm-root{padding:6px}
-  .crm-wrap{padding:10px;border-radius:var(--r-lg);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);
-    padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .crm-wrap{padding:16px 14px;border-radius:var(--r-lg);max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px);
+    padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   .crm-cover{border-radius:var(--r-lg)}
-  .crm-head{position:sticky;top:-10px;z-index:3;background:var(--bg);padding:6px 0;margin-bottom:8px}
-  .crm-head h2{font-size:var(--f-size-base);line-height:1.25;padding-right:36px}
-  .crm-fb{margin-right:36px;font-size:var(--f-size-xs)}
-  .crm-book>.ui-close-btn{top:10px!important;right:12px!important}
-  .crm-card{padding:10px;border-radius:var(--r-lg);margin-bottom:10px}
+  .crm-head{position:sticky;top:-16px;z-index:3;background:var(--sf);padding:8px 0;margin-bottom:12px}
+  .crm-head h2{font-size:var(--f-size-sm);padding-right:36px}
+  .crm-fb{margin-right:36px}
+  .crm-book>.ui-close-btn{top:14px!important;right:14px!important}
 
-  /* bộ lọc: ô tìm kiếm 1 hàng, các lựa chọn xếp 2 cột */
-  .crm-bar{gap:8px;margin-bottom:10px}
-  .crm-bar>div{flex:1 1 calc(50% - 4px);min-width:0}
+  .crm-bar{gap:14px;margin-bottom:12px}
+  .crm-bar>div{flex:1 1 calc(50% - 7px);min-width:0}
   .crm-bar>div:first-child{flex-basis:100%}
-  .crm-card input:not([type=checkbox]),.crm-card select{font-size:16px;padding:11px 10px}   /* 16px cố định: iPhone không tự zoom khi bấm vào ô */
-  .crm-sum{font-size:var(--f-size-xs)}
+  .crm-card input:not([type=checkbox]),.crm-card select{font-size:16px;padding:10px 0}   /* 16px cố định: iPhone không tự zoom khi bấm vào ô */
 
-  /* bảng -> thẻ */
   .crm-tblwrap{overflow:visible}
   .crm-tbl{display:block;min-width:0}
   .crm-tbl thead{display:none}
   .crm-tbl tbody{display:block}
-  .crm-tbl tr{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 8px;padding:12px;margin-bottom:10px;
-    border:1px solid var(--b);border-radius:var(--r-lg);background:var(--sf)}
-  .crm-tbl tr.sent{background:var(--crm-ok-bg);border-color:var(--crm-ok-bd)}
+  .crm-tbl tr{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;padding:16px 0;margin:0;
+    border:0;border-bottom:1px solid var(--crm-line);border-radius:0;background:transparent}
+  .crm-tbl tbody tr:hover td{background:none}
   .crm-tbl td{display:block;padding:0;border:0;background:none!important;text-align:left}
   .crm-tbl td.t-stt{display:none}
   .crm-tbl td.t-name{grid-column:1/-1;font-size:var(--f-size-md)}
   .crm-tbl td.t-name::before{content:attr(data-stt) ". ";color:var(--ts);font-weight:var(--f-weight-bold)}
-  .crm-tbl td.t-name .sub a{display:inline-block;padding:4px 0;font-size:var(--f-size-sm)}   /* SĐT dễ chạm */
+  .crm-tbl td.t-name .sub a{display:inline-block;padding:4px 0;font-size:var(--f-size-sm)}
   .crm-tbl td.t-gid{grid-column:1/-1;font-size:var(--f-size-xs);color:var(--ts);word-break:break-all}
   .crm-tbl td.t-goi,.crm-tbl td.t-end{grid-column:1/-1;font-size:var(--f-size-sm)}
   .crm-tbl td.t-goi::before,.crm-tbl td.t-end::before{content:attr(data-label) ": ";color:var(--ts)}
-  .crm-tbl td.t-r{text-align:center;border:1px solid var(--b)!important;border-radius:var(--r-md);padding:8px 4px!important;margin-top:4px;background:var(--input-bg)!important}
-  .crm-tbl td.t-r::before{content:attr(data-label);display:block;font-size:var(--f-size-xs);font-weight:var(--f-weight-bold);color:var(--ts);margin-bottom:6px}
-  .crm-tbl tr.sent td.t-r{background:var(--sf)!important}
+  /* ô lần 1 / lần 2: không khung, chỉ nhãn chữ hoa nhỏ phía trên */
+  .crm-tbl td.t-r{text-align:left;border:0!important;padding:6px 0!important;margin-top:2px;background:none!important}
+  .crm-tbl td.t-r::before{content:attr(data-label);display:block;font-size:var(--f-size-xs-fine,10px);font-weight:var(--f-weight-bold);letter-spacing:var(--crm-track);text-transform:uppercase;color:var(--ts);margin-bottom:8px}
   .crm-tbl td.t-dec{grid-column:1/-1;min-width:0}
-  .crm-card select.crm-dec{max-width:none;font-size:16px;padding:11px 10px}   /* 16px: iPhone không tự zoom */
-  .crm-go{width:100%;padding:11px 12px;font-size:var(--f-size-sm)}
-  .crm-chk{width:30px;height:30px;touch-action:manipulation}
+  .crm-card select.crm-dec{max-width:none;font-size:16px;padding:11px 10px;text-transform:none;letter-spacing:0}
+  .crm-go{width:100%;padding:12px;font-size:var(--f-size-xs)}
+  .crm-chk{width:26px;height:26px;touch-action:manipulation}
   .crm-tbl td.crm-empty{grid-column:1/-1}
 }
 @media(max-width:360px){
-  .crm-tbl tr{padding:10px;gap:5px 6px}
-  .crm-chk{width:26px;height:26px}
+  .crm-tbl tr{gap:6px 8px}
+  .crm-chk{width:24px;height:24px}
 }

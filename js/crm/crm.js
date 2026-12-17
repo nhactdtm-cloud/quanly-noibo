@@ -124,7 +124,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
     return '';
   }
   const daysLeft = end => Math.round((new Date(end + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
-  const fmtTime = ts => { const d = new Date(ts); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+  const fmtTime = ts => { const d = new Date(ts); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 
   // r199k_members/{gid}/{hoaDon} = các hóa đơn của 1 khách.
   // Mỗi khách chỉ lấy HÓA ĐƠN CUỐI: ngày bắt đầu mới nhất, bằng nhau thì ngày kết thúc mới nhất.
@@ -322,6 +322,8 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
           : jd === 0 ? '<span class="crm-badge today">Việc hôm nay</span>' : `<span class="crm-badge soon">Còn ${jd} ngày</span>`;
         jobHtml = `<div class="sub job">${job.n === 3 ? 'Chốt: hủy đăng kí / gia hạn mới' : 'Gửi thông báo lần ' + job.n} · hẹn ${vn(job.due)} ${jb}</div>`;
       }
+      if (!job && r.l2 && !r.l3 && !c.archived)    // đã tích lần 2, chưa chốt: ghi rõ NGÀY đã gửi lần 2 (không hẹn thêm)
+        jobHtml = `<div class="sub job">Đã gửi lần 2 · ${fmtTime(r.l2)}${r.b2 ? ' · ' + esc(r.b2) : ''}</div>`;
       const cells = [1, 2].map(n => {
         const by = r['b' + n];
         const locked = !!r['l' + n] && !canEdit(by);                                   // lần này do người khác tích
