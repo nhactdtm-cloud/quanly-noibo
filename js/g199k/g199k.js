@@ -122,7 +122,7 @@ const R199kModule = {
         inputGid.value = `G${fullTimestamp}${rand}`;
     },
 
-    capNhatDanhSachTimKiem: function(found) {
+     capNhatDanhSachTimKiem: function(found) {
         if (!found) return;
 
         const container = document.getElementById('r199k-member-container');
@@ -135,6 +135,10 @@ const R199kModule = {
         // CHỈ HIỂN THỊ KHÁCH HÀNG VỪA TÌM KIẾM
         const members = [{ ...found, gid: gid, name: name, goi: found.goi || '' }];
         this.cachedMembers = members;
+
+        // Đang chọn HỦY ĐĂNG KÝ: tính lại ngày kết thúc theo khách vừa tìm thấy
+        const selGoi = document.getElementById('r-goi');
+        if (selGoi && selGoi.value === 'HẾT HẠN') this.tínhNgàyKếtThúc();
 
         const filter = document.getElementById('filterStatus');
         const status = filter ? filter.value : 'ALL';
@@ -307,6 +311,37 @@ const R199kModule = {
         return this.thangTang;
     },
 
+    // Khi HỦY ĐĂNG KÝ: giữ nguyên ngày kết thúc hiện tại của khách (không ghi "HỦY NGAY" nữa)
+    layNgayKetThucHienTai: function() {
+        const gid = ((document.getElementById('r-gid').value || '').trim()
+            || (this.cachedMembers && this.cachedMembers[0] && this.cachedMembers[0].gid)
+            || '').toUpperCase();
+        const fmt = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        const parse = s => {
+            const p = String(s || '').match(/\d+/g);
+            if (!p || p.length < 3) return null;
+            const d = new Date(+p[2], +p[1] - 1, +p[0]);
+            return isNaN(d.getTime()) ? null : d;
+        };
+
+        // CRM đã truyền sẵn ngày kết thúc khi bấm "Mở R199"
+        if (this.endHuy && this.endHuy.gid === gid && this.endHuy.end) return this.endHuy.end;
+
+        // Còn lại: lấy hóa đơn thật cuối cùng của khách (bỏ hóa đơn hủy)
+        const raw = this.rawFbMembers && this.rawFbMembers[gid];
+        const invs = raw ? Object.values(raw)
+            : (this.cachedMembers || []).filter(i => String(i.gid || '').toUpperCase() === gid);
+        let best = null, bs = -1, be = -1;
+        invs.forEach(inv => {
+            if (!inv || String(inv.goi || '').includes('HẾT HẠN')) return;
+            const s = parse(inv.start), e = parse(inv.end);
+            if (!e) return;
+            const sv = s ? s.getTime() : 0, ev = e.getTime();
+            if (!best || sv > bs || (sv === bs && ev > be)) { best = e; bs = sv; be = ev; }
+        });
+        return best ? fmt(best) : fmt(new Date());   // không tìm thấy hóa đơn nào thì dùng ngày hôm nay
+    },
+
     tínhNgàyKếtThúc: function() {
         let ngàyBắtĐầuValue = document.getElementById('r-start').value;
         const gói = document.getElementById('r-goi').value;
@@ -362,7 +397,7 @@ const R199kModule = {
             if (inputTien) inputTien.value = "500000";
         }
         else if (gói === 'HẾT HẠN') {
-            if (inputEnd) inputEnd.value = "HỦY NGAY";
+            if (inputEnd) inputEnd.value = this.layNgayKetThucHienTai();
             if (inputTien) inputTien.value = "0";
         }
 

@@ -11,14 +11,15 @@
      Xóa hóa đơn ở R199 -> RenewalModule tự xóa luôn crm/care + crm/fin liên quan
    Khách gia hạn (ngày hết hạn đổi) -> tự quay về "chưa gửi".
    Ai tích lần nào thì lần đó được GHI TÊN người tích; người khác không sửa / bỏ tích được.
+   Việc Lần 2 đã tới hạn (hoặc đã tích Lần 2) -> ô Lần 1 bị KHÓA.
 
    Bộ lọc THÔNG BÁO có 3 mục:
      - Chưa hoàn thành : cần làm việc (chưa tích, hoặc việc kế tiếp đã tới hạn, hoặc chờ nhập R199)
      - ✓ HOÀN THÀNH   : đã tích và việc kế tiếp chưa tới hạn, hoặc đã chốt + nhập R199
      - Đã hủy đăng kí  : khách đã chốt HỦY (lọc theo NGÀY HỦY)
 
-   Bộ lọc HẾT HẠN "Chọn ngày...": hiện TOÀN BỘ khách có hóa đơn hết hạn đúng ngày đã chọn
-     (kể cả khách đã gia hạn ở R199), chia ra Chưa hoàn thành / HOÀN THÀNH.
+   Bộ lọc HẾT HẠN "Chọn ngày...": coi ngày đã chọn GIỐNG NHƯ "HÔM NAY".
+     Mọi phép tính (hết hạn hôm nay, việc hẹn tới hạn, việc trễ, nhãn "Còn N ngày"...) lấy ngày đó làm mốc.
    ===================================================================== */
 (function () {
   'use strict';
@@ -123,19 +124,49 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
     if (/^\d{10,13}$/.test(t)) return ymd(new Date(t.length === 10 ? +t * 1000 : +t));
     return '';
   }
-  const daysLeft = end => Math.round((new Date(end + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5);
+  // Mốc tính "hôm nay": đang lọc "Chọn ngày..." và đã chọn ngày -> coi ngày đó là hôm nay
+  const refDay = () => (fFilter === 'date' && fDate) ? fDate : today();
+  const daysLeft = end => Math.round((new Date(end + 'T00:00:00') - new Date(refDay() + 'T00:00:00')) / 864e5);
+  // ===== XEM LẠI NGÀY QUÁ KHỨ =====
+  // Chọn ngày < hôm nay -> dựng lại trạng thái của NGÀY ĐÓ: bỏ mọi lần tích / chốt xảy ra SAU ngày đó
+  // (giờ tích l1,l2,l3 đã lưu sẵn trong crm/care + crm/fin) rồi chạy lại đúng logic "Hôm nay".
+  const asOfTs = () => (fFilter === 'date' && fDate && fDate < today()) ? new Date(fDate + 'T23:59:59.999').getTime() : 0;
+  function mask(x) {
+    const t = asOfTs();
+    if (!x || !t) return x;
+    const o = Object.assign({}, x);
+    [1, 2, 3].forEach(n => { if (o['l' + n] && o['l' + n] > t) { delete o['l' + n]; delete o['b' + n]; } });
+    if (!o.l3) delete o.k3;
+    delete o.d3;
+    if (o.l1) { if (!o.d2) o.d2 = addDays(ymd(new Date(o.l1)), FOLLOW_DAYS); } else delete o.d2;
+    return o;
+  }
   const fmtTime = ts => { const d = new Date(ts); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 
   // r199k_members/{gid}/{hoaDon} = các hóa đơn của 1 khách.
   // Mỗi khách chỉ lấy HÓA ĐƠN CUỐI: ngày bắt đầu mới nhất, bằng nhau thì ngày kết thúc mới nhất.
   // Đồng thời giữ lại c.hist = ngày hết hạn của MỌI hóa đơn (không phải hóa đơn hủy) để lọc "Chọn ngày".
+  // Dựng 1 khách từ 1 hóa đơn được chọn (b = {map,start,end})
+  function buildCus(gidKey, b, hist, all) {
+    const K = CFG.keys, m = b.map;
+    const c = {
+      id: gidKey, gid: String(pick(m, K.gid) || gidKey), name: String(pick(m, K.name)),
+      gmail: String(pick(m, K.gmail)), goi: String(pick(m, K.goi)), phone: String(pick(m, K.phone)),
+      status: String(pick(m, K.status)), end: b.end, start: b.start, tang: +pick(m, K.tang) || 0, hist, all
+    };
+    if (!c.name) c.name = c.gid;
+    // hóa đơn cuối là "HỦY ĐĂNG KÝ" (goi = HẾT HẠN) thì không cần chăm sóc
+    c.cancelled = /cancel|huy|ngung/.test(slug(c.status)) || /^(hethan|huydangky)$/.test(slug(c.goi));
+    return c;
+  }
+
   function normalizeAll(raw) {
     const K = CFG.keys, out = [];
     Object.keys(raw || {}).forEach(gidKey => {
       const invs = raw[gidKey];
       if (!invs || typeof invs !== 'object') return;
       let best = null, bs = -1, be = -1;
-      const hist = [];
+      const hist = [], all = [];
       Object.keys(invs).forEach(hd => {
         const rec = invs[hd];
         if (!rec || typeof rec !== 'object') return;
@@ -144,20 +175,42 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
         const start = parseDate(pick(map, K.start)), end = parseDate(pick(map, K.end));
         const sv = start ? Date.parse(start) : 0, ev = end ? Date.parse(end) : 0;
         const isCancelInv = /cancel|huy|ngung/.test(slug(String(pick(map, K.status)))) || /^(hethan|huydangky)$/.test(slug(String(pick(map, K.goi))));
-        if (end && !isCancelInv) hist.push({ end, goi: String(pick(map, K.goi)) });   // chỉ hóa đơn thật (không phải hóa đơn HỦY)
-        if (!best || sv > bs || (sv === bs && ev > be)) { best = { map, start, end }; bs = sv; be = ev; }
+        if (end && !isCancelInv) hist.push({ end, goi: String(pick(map, K.goi)) });
+        const inv = { map, start, end, cancel: isCancelInv };
+        all.push(inv);                                                      // giữ MỌI hóa đơn để dựng lại trạng thái của 1 ngày bất kỳ
+        if (!best || sv > bs || (sv === bs && ev > be)) { best = inv; bs = sv; be = ev; }
       });
       if (!best) return;
-      const m = best.map;
-      const c = {
-        id: gidKey, gid: String(pick(m, K.gid) || gidKey), name: String(pick(m, K.name)),
-        gmail: String(pick(m, K.gmail)), goi: String(pick(m, K.goi)), phone: String(pick(m, K.phone)),
-        status: String(pick(m, K.status)), end: best.end, tang: +pick(m, K.tang) || 0, hist
-      };
-      if (!c.name) c.name = c.gid;
-      // hóa đơn cuối là "HỦY ĐĂNG KÝ" (goi = HẾT HẠN) thì không cần chăm sóc
-      c.cancelled = /cancel|huy|ngung/.test(slug(c.status)) || /^(hethan|huydangky)$/.test(slug(c.goi));
-      out.push(c);
+      // Hóa đơn HỦY cũ (dữ liệu cũ ghi end = "HỦY NGAY" nên không có ngày): mượn ngày kết thúc của hóa đơn thật liền trước đó
+      all.forEach(inv => {
+        if (!inv.cancel || inv.end) return;
+        let pv = null;
+        all.forEach(o => {
+          if (o === inv || o.cancel || !o.end || !o.start || !inv.start || o.start > inv.start) return;
+          if (!pv || o.start > pv.start || (o.start === pv.start && o.end > pv.end)) pv = o;
+        });
+        if (pv) inv.end = pv.end;
+      });
+      out.push(buildCus(gidKey, best, hist, all));
+    });
+    return out;
+  }
+
+  // Danh sách khách theo NGÀY ĐANG XEM.
+  //  - Hôm nay / ngày tương lai / bộ lọc khác: khách với hóa đơn cuối hiện tại.
+  //  - Chọn ngày trong QUÁ KHỨ: với mỗi GID, quét các hóa đơn và lấy HÓA ĐƠN CUỐI tính đến hết ngày đó
+  //    (hóa đơn có ngày bắt đầu <= ngày chọn). Hóa đơn gia hạn / hủy tạo SAU ngày đó coi như chưa có.
+  function custList() {
+    if (!asOfTs()) return customers;
+    const X = fDate, out = [];
+    customers.forEach(c => {
+      let b = null, bs = -1, be = -1;
+      (c.all || []).forEach(inv => {
+        if (!inv.start || inv.start > X) return;
+        const sv = Date.parse(inv.start), ev = inv.end ? Date.parse(inv.end) : 0;
+        if (!b || sv > bs || (sv === bs && ev > be)) { b = inv; bs = sv; be = ev; }
+      });
+      if (b) out.push(buildCus(c.id, b, c.hist, c.all));
     });
     return out;
   }
@@ -165,7 +218,14 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
   // đã gửi = có ghi nhận VÀ đúng chu kỳ hiện tại (gia hạn mới -> tự bỏ tích)
   // crm/care/{gid} = { endDate, l1:thờiGian, b1:ngườiTích, l2.., b2.., l3.., b3.. }
   // Chỉ tính các lần gửi của đúng chu kỳ hiện tại (endDate khớp); khách gia hạn -> tự về chưa gửi
-  const rounds = c => c.archived ? c.rr : ((care[c.id] && (care[c.id].endDate === c.end || holdsJob(c))) ? care[c.id] : {});
+  const rounds = c => {
+    if (c.rr) return mask(c.rr);
+    const x = care[c.id];
+    if (x && (x.endDate === c.end || holdsJob(c))) return mask(x);
+    const f = fin[c.id];   // xem ngày cũ: bản ghi chăm sóc đã bị chu kỳ mới ghi đè -> lấy bản chụp lúc chốt
+    if (asOfTs() && f && f.endDate === c.end) return mask({ endDate: f.endDate, l1: f.l1, b1: f.b1, l2: f.l2, b2: f.b2, l3: f.at, b3: f.by, k3: f.k });
+    return mask({});
+  };
   // Khách có hóa đơn cuối là HẾT HẠN (coi như đã hủy) NHƯNG đang giữa quy trình chăm sóc (đã tích lần 1/2, chưa chốt):
   // vẫn phải hiện để làm nốt việc hẹn (lần 2 / chốt) khi tới ngày. Dùng bản ghi crm/care của chu kỳ cũ.
   function holdsJob(c) {
@@ -194,7 +254,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
 
   function visibleCustomers() {
     const q = slug(fQuery);
-    return customers.filter(c => {
+    return custList().filter(c => {
       // Đang tìm kiếm: tìm trong TẤT CẢ khách (kể cả đã HỦY ĐĂNG KÍ), không áp bộ lọc hết hạn
       if (q) return slug([c.name, c.gmail, c.gid, c.phone].join(' ')).includes(q);
       if (c.cancelled && !holdsJob(c)) return false;       // danh sách thường: không hiện khách đã hủy (trừ khách còn việc hẹn dở)
@@ -203,10 +263,10 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       const jd = job ? daysLeft(job.due) : null;          // < 0 = việc cũ đã trễ hạn, chưa làm
       const d = ce ? daysLeft(ce) : null;
       const l2open = !!(rounds(c).l2 && !rounds(c).l3);    // đã tích lần 2, chưa chốt: dòng vẫn hiện để chọn GIA HẠN / HỦY, không bị ẩn
-      if (fFilter === 'today') return d === 0 || l2open || (jd !== null && jd <= 0);          // hạn hôm nay + việc hôm nay + việc cũ
+      // "Chọn ngày" dùng chung nhánh với "Hôm nay" (daysLeft đã lấy ngày đã chọn làm mốc)
+      if (fFilter === 'today' || fFilter === 'date') return d === 0 || l2open || (jd !== null && jd <= 0);   // hạn hôm nay + việc hôm nay + việc cũ
       if (fFilter === '3') return (d !== null && d >= 0 && d <= 3) || l2open || (jd !== null && jd <= 3);
       if (fFilter === '7') return (d !== null && d >= 0 && d <= 7) || l2open || (jd !== null && jd <= 7);
-      if (fFilter === 'date') return !!fDate && ce === fDate;                    // chọn ngày: CHỈ lấy khách hết hạn đúng ngày đó
       return true;
     }).sort((a, b) => key(a).localeCompare(key(b)));
   }
@@ -226,12 +286,11 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       if (all) return true;
       if (q) return slug([a.name, a.gmail, a.gid, a.phone].join(' ')).includes(q);
       if (fFilter === 'all') return true;
-      const f = fin[a.id], dd = daysLeft(ymd(new Date(f.at)));        // 0 = chốt hôm nay, -2 = chốt 2 ngày trước
+      const f = fin[a.id], dd = daysLeft(ymd(new Date(f.at)));        // 0 = chốt đúng ngày mốc, -2 = chốt 2 ngày trước mốc
       const d = a.end ? daysLeft(a.end) : null;
-      if (fFilter === 'today') return d === 0 || dd === 0;
+      if (fFilter === 'today' || fFilter === 'date') return d === 0 || dd === 0;
       if (fFilter === '3') return (d !== null && d >= 0 && d <= 3) || (dd >= -3 && dd <= 0);
       if (fFilter === '7') return (d !== null && d >= 0 && d <= 7) || (dd >= -7 && dd <= 0);
-      if (fFilter === 'date') return !!fDate && a.end === fDate;      // chọn ngày: chỉ so theo NGÀY HẾT HẠN
       return true;
     });
   }
@@ -241,7 +300,8 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
     if (fFilter !== 'date' || !fDate || slug(fQuery)) return [];
     const out = [], seen = new Set();
     const add = (c, goi, rr) => { seen.add(c.id); out.push({ id: c.id, gid: c.gid, name: c.name, goi: goi || c.goi, phone: c.phone,
-      gmail: c.gmail, end: fDate, tang: 0, cancelled: false, archived: true, renewed: true, rr }); };
+      gmail: c.gmail, end: fDate, tang: 0, cancelled: false, archived: true, renewed: true, rr,
+      rBy: !!(c.start && c.start <= fDate) }); };   // rBy: hóa đơn mới đã bắt đầu từ ngày chọn -> coi như đã gia hạn / hủy lúc đó
     customers.forEach(c => {
       if (holdsJob(c)) return;                                        // khách còn việc hẹn dở đã nằm ở danh sách chính
       if (!c.cancelled && c.end === fDate) return;                    // đang hết hạn ngày này: đã có dòng thường
@@ -265,7 +325,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
     if (!c.end) return '';
     const d = daysLeft(c.end);
     return d < 0 ? `<span class="crm-badge late">Quá hạn ${-d} ngày</span>`
-      : d === 0 ? '<span class="crm-badge today">Hôm nay</span>'
+      : d === 0 ? (asOfTs() ? '' : '<span class="crm-badge today">Hôm nay</span>')
       : `<span class="crm-badge soon">Còn ${d} ngày</span>`;
   }
 
@@ -279,25 +339,26 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       box.innerHTML = `<div class="crm-empty">Chưa đọc được khách nào ở nhánh Firebase "<b>${esc(CFG.path)}</b>". Sửa <b>CFG.path</b> trong crm.js cho đúng.</div>`;
       return;
     }
+    const ro = !!asOfTs();                                           // đang xem lại ngày quá khứ: chỉ xem, không sửa
     const base = visibleCustomers();
-    const arch = archivedRows().concat(renewedRows());
+    // Ngày quá khứ: khách đã được dựng theo hóa đơn cuối tại ngày đó nên không cần thêm dòng lưu trữ
+    const arch = ro ? [] : archivedRows();
     const doneList = base.filter(isComplete).concat(arch).sort((a, b) => key(a).localeCompare(key(b)));
     const pendingList = base.filter(c => !isComplete(c));
     // Đã hủy đăng kí = các lần CHỐT 'HỦY ĐĂNG KÍ' (đã nhập R199) + khách có hóa đơn cuối là HỦY; mới hủy nằm trên cùng
     const finCancel = archivedRows(true).filter(a => a.rr.k3 === 'CANCEL');
     const idsFin = new Set(finCancel.map(a => a.id));
-    // Mục này lọc theo NGÀY HỦY (ngày bấm chốt): Hôm nay = hủy hôm nay, 3 / 7 ngày = hủy trong 3 / 7 ngày qua, Tất cả = toàn bộ
+    // Mục này lọc theo NGÀY HỦY (ngày bấm chốt): Hôm nay / Chọn ngày = hủy đúng ngày mốc, 3 / 7 ngày = hủy trong 3 / 7 ngày qua, Tất cả = toàn bộ
     const cancelHit = c => {
       if (fFilter === 'all') return true;
       const t = rounds(c).l3; if (!t) return false;                  // khách hủy từ trước, không có ngày chốt -> chỉ hiện ở "Tất cả"
-      const day = ymd(new Date(t)), dd = daysLeft(day);              // 0 = hôm nay, -2 = 2 ngày trước
-      if (fFilter === 'today') return dd === 0;
+      const day = ymd(new Date(t)), dd = daysLeft(day);              // 0 = đúng ngày mốc, -2 = 2 ngày trước mốc
+      if (fFilter === 'today' || fFilter === 'date') return dd === 0;
       if (fFilter === '3') return dd >= -3 && dd <= 0;
       if (fFilter === '7') return dd >= -7 && dd <= 0;
-      if (fFilter === 'date') return !!fDate && day === fDate;
       return true;
     };
-    const cancelList = finCancel.concat(customers.filter(c => c.cancelled && !holdsJob(c) && !idsFin.has(c.id))).filter(cancelHit)
+    const cancelList = finCancel.concat(custList().filter(c => c.cancelled && !holdsJob(c) && !idsFin.has(c.id))).filter(cancelHit)
       .sort((a, b) => (rounds(b).l3 || 0) - (rounds(a).l3 || 0));
     const searching = !!slug(fQuery);
     const rows = searching ? base.concat(arch)                       // tìm kiếm: hiện hết, bỏ qua lọc trạng thái
@@ -327,24 +388,24 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       const cells = [1, 2].map(n => {
         const by = r['b' + n];
         const locked = !!r['l' + n] && !canEdit(by);                                   // lần này do người khác tích
-const seqLock = (n === 2 && !r.l1) || (n === 1 && (r.l2 || jobDue));           // lần 2 đã tới hạn -> khóa lần 1
-const title = locked ? `Chỉ ${by} (người đã tích) mới sửa được`
-  : (n === 1 && jobDue && !r.l2) ? 'Đã tới việc lần 2, không thể sửa lần 1'
-  : seqLock ? 'Phải tích theo thứ tự: lần 1 → lần 2' : '';
-        const off = locked || seqLock || c.archived;
-        return `<td class="c t-r" data-label="Lần ${n}"><input type="checkbox" class="crm-chk" data-sent="${esc(c.id)}" data-n="${n}" ${r['l' + n] ? 'checked' : ''} ${off ? `disabled title="${esc(c.archived ? (c.renewed ? 'Khách đã gia hạn ở R199' : 'Đã chốt và đã nhập R199') : title)}"` : ''}>
+        const seqLock = (n === 2 && !r.l1) || (n === 1 && (r.l2 || jobDue));           // phải tích tuần tự 1 -> 2; việc lần 2 đã tới hạn -> khóa lần 1
+        const title = locked ? `Chỉ ${by} (người đã tích) mới sửa được`
+          : (n === 1 && jobDue && !r.l2) ? 'Đã tới việc lần 2, không thể sửa lần 1'
+          : seqLock ? 'Phải tích theo thứ tự: lần 1 → lần 2' : '';
+        const off = locked || seqLock || c.archived || ro;
+        return `<td class="c t-r" data-label="Lần ${n}"><input type="checkbox" class="crm-chk" data-sent="${esc(c.id)}" data-n="${n}" ${r['l' + n] ? 'checked' : ''} ${off ? `disabled title="${esc(ro ? 'Đang xem lại ngày ' + vn(fDate) + ' (chỉ xem)' : c.archived ? (c.renewed ? 'Khách đã gia hạn ở R199' : 'Đã chốt và đã nhập R199') : title)}"` : ''}>
           ${r['l' + n] ? `<div class="sub">${fmtTime(r['l' + n])}${by ? ' · ' + esc(by) : ''}${locked ? ' 🔒' : ''}</div>` : ''}</td>`;
       }).join('');
       // Cột TRẠNG THÁI: chọn GIA HẠN MỚI / HỦY ĐĂNG KÍ. Chọn xong chỉ gắn nhãn HOÀN THÀNH, dòng vẫn ở nguyên chỗ.
       const kq = r.k3 || (dead ? 'CANCEL' : ''), by3 = r.b3;    // khách đã hủy ở R199 -> tự hiện HỦY ĐĂNG KÍ
       const decCell = `<td class="c t-r t-dec" data-label="Trạng thái">
-          <select class="crm-dec ${kq === 'RENEW' ? 'renew' : kq === 'CANCEL' ? 'cancel' : ''}" data-dec="${esc(c.id)}" ${c.archived ? 'disabled' : ''}>
+          <select class="crm-dec ${kq === 'RENEW' ? 'renew' : kq === 'CANCEL' ? 'cancel' : ''}" data-dec="${esc(c.id)}" ${c.archived || ro ? 'disabled' : ''}>
             <option value="">— Chọn —</option>
             <option value="RENEW" ${kq === 'RENEW' ? 'selected' : ''}>${KQ_TEXT.RENEW}</option>
             <option value="CANCEL" ${kq === 'CANCEL' ? 'selected' : ''}>${KQ_TEXT.CANCEL}</option></select>
           ${r.l3 ? (c.archived ? '<div class="st2"><span class="crm-badge soon">✓ HOÀN THÀNH</span></div>'
             : '<div class="st2"><span class="crm-badge today">⏳ CHỜ NHẬP R199</span></div>') : ''}
-          ${r.k3 && !c.archived ? `<div><button type="button" class="crm-go" data-open="${esc(c.id)}">↗ Mở R199</button></div>` : ''}
+          ${r.k3 && !c.archived && !ro ? `<div><button type="button" class="crm-go" data-open="${esc(c.id)}">↗ Mở R199</button></div>` : ''}
           ${c.archived ? '<div class="sub">✓ Đã nhập R199</div>' : ''}
           ${r.l3 ? `<div class="sub">${fmtTime(r.l3)}${by3 ? ' · ' + esc(by3) : ''}</div>` : ''}</td>`;
       return `<tr class="${sent ? 'sent' : ''} ${jobDue ? 'jobdue' : ''} ${c.archived ? 'arch' : ''}">
@@ -357,7 +418,7 @@ const title = locked ? `Chỉ ${by} (người đã tích) mới sửa được`
       </tr>`;
     }).join('');
     const nPending = pendingList.length;
-    box.innerHTML = `<div class="crm-sum">${searching ? `Tìm thấy ${rows.length} khách (tìm trong tất cả khách, kể cả đã hủy đăng kí) · ` : `Hiển thị ${rows.length} khách · `}chưa hoàn thành: ${nPending} · hoàn thành: ${doneList.length}</div>
+    box.innerHTML = `${ro && !searching ? `<div class="crm-sum"><b>Đang xem lại ngày ${vn(fDate)}</b> · mỗi GID lấy hóa đơn cuối tính đến ngày đó, tính như ngày đó là hôm nay (chỉ xem, không sửa được)</div>` : ''}<div class="crm-sum">${searching ? `Tìm thấy ${rows.length} khách (tìm trong tất cả khách, kể cả đã hủy đăng kí) · ` : `Hiển thị ${rows.length} khách · `}chưa hoàn thành: ${nPending} · hoàn thành: ${doneList.length}</div>
       <div class="crm-tblwrap"><table class="crm-tbl">
         <thead><tr><th rowspan="2">STT</th><th rowspan="2">GID</th><th rowspan="2">TÊN KHÁCH HÀNG</th><th rowspan="2">GÓI ĐĂNG KÍ</th><th rowspan="2">HẾT HẠN NGÀY</th><th colspan="2">ĐÃ GỬI THÔNG BÁO</th><th rowspan="2">TRẠNG THÁI</th></tr>
           <tr><th class="sub2">LẦN 1</th><th class="sub2">LẦN 2</th></tr></thead>
@@ -376,7 +437,7 @@ const title = locked ? `Chỉ ${by} (người đã tích) mới sửa được`
           <div><label id="crm-lbl-f">HẾT HẠN</label><select id="crm-cfilter">
             ${FILTERS.map(f => `<option value="${f[0]}" ${fFilter === f[0] ? 'selected' : ''}>${f[1]}</option>`).join('')}
           </select></div>
-          ${fFilter === 'date' ? `<div><label>NGÀY HẾT HẠN</label><input type="date" id="crm-cdate" value="${fDate}"></div>` : ''}
+          ${fFilter === 'date' ? `<div><label>NGÀY</label><input type="date" id="crm-cdate" value="${fDate}"></div>` : ''}
           <div><label>THÔNG BÁO</label><select id="crm-csent">
             ${SENT.map(f => `<option value="${f[0]}" ${fSent === f[0] ? 'selected' : ''}>${f[1]}</option>`).join('')}
           </select></div>
@@ -498,17 +559,26 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
 
   function onChange(e) {
     const el = e.target;
-    if (el.id === 'crm-cfilter') { fFilter = el.value; return render(); }
+    if (el.id === 'crm-cfilter') {
+      fFilter = el.value;
+      if (fFilter === 'date' && !fDate) fDate = today();   // vừa chọn "Chọn ngày..." -> mặc định là hôm nay
+      return render();
+    }
     if (el.id === 'crm-cdate') { fDate = el.value; return renderList(); }
     if (el.id === 'crm-csent') { fSent = el.value; return renderList(); }
+    if ((el.dataset.sent !== undefined || el.dataset.dec !== undefined) && asOfTs()) {   // ngày quá khứ: chỉ xem
+      if (el.type === 'checkbox') el.checked = !el.checked;
+      note('Đang xem lại ngày cũ, chỉ xem không sửa được. Chọn "Hôm nay" để thao tác.', 'error');
+      return renderList();
+    }
     if (el.dataset.sent !== undefined) {            // tích / bỏ tích lần 1, lần 2
       const c = customers.find(x => x.id === el.dataset.sent);
       if (!c) return;
       const k = +el.dataset.n, r0 = rounds(c), on = el.checked;
-      // 1) bắt buộc tích tuần tự 1 -> 2
-const j = nextJob(c);
-const l2Due = !!(j && j.n === 2 && daysLeft(j.due) <= 0);
-if ((k === 2 && !r0.l1) || (k === 1 && (r0.l2 || l2Due))) { el.checked = !on; return; }
+      // 1) bắt buộc tích tuần tự 1 -> 2; việc lần 2 đã tới hạn thì khóa lần 1
+      const j = nextJob(c);
+      const l2Due = !!(j && j.n === 2 && daysLeft(j.due) <= 0);
+      if ((k === 2 && !r0.l1) || (k === 1 && (r0.l2 || l2Due))) { el.checked = !on; return; }
       // 2) lần này do người khác tích -> không được sửa
       if (r0['l' + k] && !canEdit(r0['b' + k])) {
         el.checked = !on;
@@ -595,6 +665,7 @@ if ((k === 2 && !r0.l1) || (k === 1 && (r0.l2 || l2Due))) { el.checked = !on; re
     const pg = $('p-g'), g = $('btn-g');
     if (g && !(pg && pg.classList.contains('active'))) { skipPop = true; g.click(); skipPop = false; }   // sang trang R199
     setTimeout(() => {
+      R199kModule.endHuy = cycEnd(c) ? { gid: String(c.gid).toUpperCase(), end: vn(cycEnd(c)) } : null;   // để R199 giữ nguyên ngày kết thúc khi HỦY
       R199kModule.setMode('RENEW');                                   // setMode xóa ô GID -> phải điền SAU
       const set = (id, val) => { const e = $(id); if (e) e.value = val; };
       set('r-gid', c.gid); set('r-name', c.name); set('r-gmail', c.gmail || '');
