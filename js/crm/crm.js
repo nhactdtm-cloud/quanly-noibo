@@ -327,9 +327,10 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       const cells = [1, 2].map(n => {
         const by = r['b' + n];
         const locked = !!r['l' + n] && !canEdit(by);                                   // lần này do người khác tích
-        const seqLock = (n === 2 && !r.l1) || (n === 1 && r.l2);                       // phải tích tuần tự 1 -> 2
-        const title = locked ? `Chỉ ${by} (người đã tích) mới sửa được`
-          : seqLock ? 'Phải tích theo thứ tự: lần 1 → lần 2' : '';
+const seqLock = (n === 2 && !r.l1) || (n === 1 && (r.l2 || jobDue));           // lần 2 đã tới hạn -> khóa lần 1
+const title = locked ? `Chỉ ${by} (người đã tích) mới sửa được`
+  : (n === 1 && jobDue && !r.l2) ? 'Đã tới việc lần 2, không thể sửa lần 1'
+  : seqLock ? 'Phải tích theo thứ tự: lần 1 → lần 2' : '';
         const off = locked || seqLock || c.archived;
         return `<td class="c t-r" data-label="Lần ${n}"><input type="checkbox" class="crm-chk" data-sent="${esc(c.id)}" data-n="${n}" ${r['l' + n] ? 'checked' : ''} ${off ? `disabled title="${esc(c.archived ? (c.renewed ? 'Khách đã gia hạn ở R199' : 'Đã chốt và đã nhập R199') : title)}"` : ''}>
           ${r['l' + n] ? `<div class="sub">${fmtTime(r['l' + n])}${by ? ' · ' + esc(by) : ''}${locked ? ' 🔒' : ''}</div>` : ''}</td>`;
@@ -505,7 +506,9 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
       if (!c) return;
       const k = +el.dataset.n, r0 = rounds(c), on = el.checked;
       // 1) bắt buộc tích tuần tự 1 -> 2
-      if ((k === 2 && !r0.l1) || (k === 1 && r0.l2)) { el.checked = !on; return; }
+const j = nextJob(c);
+const l2Due = !!(j && j.n === 2 && daysLeft(j.due) <= 0);
+if ((k === 2 && !r0.l1) || (k === 1 && (r0.l2 || l2Due))) { el.checked = !on; return; }
       // 2) lần này do người khác tích -> không được sửa
       if (r0['l' + k] && !canEdit(r0['b' + k])) {
         el.checked = !on;
