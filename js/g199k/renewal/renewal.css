@@ -1,62 +1,77 @@
-/* renewal.css: LỊCH SỬ GIA HẠN (đồng bộ g199k.css) */
+/* renewal.css: LỊCH SỬ GIA HẠN — phong cách châu Âu (đồng bộ g199k.css)
+   Mỗi lần gia hạn là một khối ngăn bằng đường kẻ mảnh, không thẻ có khung. */
 .renewal-popup-overlay {
-    --eu-focus: #1d4ed8; --s: #15803d;
+    --eu-focus: #1d4ed8; --s: #15803d; --eu-track: .08em;
     position: fixed; inset: 0; z-index: 9999;
     display: flex; justify-content: center; align-items: center;
-    background-color: rgba(0,0,0,.4);
+    background-color: color-mix(in srgb, var(--p) 35%, transparent);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
     opacity: 0; visibility: hidden; pointer-events: none; transition: var(--transition);
 }
 .renewal-popup-overlay.show { opacity: 1; visibility: visible; pointer-events: auto; }
 .renewal-popup-content {
-    display: flex; flex-direction: column; width: 92%; max-width: 400px; max-height: 82vh; overflow: hidden;
+    display: flex; flex-direction: column; width: 92%; max-width: 420px; max-height: 82vh; overflow: hidden;
     background-color: var(--sf); color: var(--t);
-    border: 1px solid var(--b); border-radius: 6px; box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-light); border-radius: var(--r-sm, 4px); box-shadow: 0 16px 48px rgba(0,0,0,.14);
 }
+/* tiêu đề: chữ hoa giãn chữ + một đường kẻ đậm */
 .renewal-popup-header {
-    position: relative; box-sizing: border-box; padding: 16px 45px 16px 20px;
+    position: relative; box-sizing: border-box; padding: 22px 52px 14px 28px;
     display: flex; justify-content: space-between; align-items: center;
-    background-color: var(--sf); border-bottom: 1px solid var(--b);
+    background-color: var(--sf); border-bottom: 1px solid var(--t);
 }
 .renewal-popup-header h3 {
     margin: 0; width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    font-size: var(--f-size-md); font-weight: var(--f-weight-semibold); color: var(--t);
+    font-size: var(--f-size-sm); font-weight: var(--f-weight-bold); color: var(--t);
+    text-transform: uppercase; letter-spacing: .14em;
 }
-.renewal-popup-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 20px; }
+.renewal-popup-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 28px 20px; }
 
+/* mỗi lần gia hạn: không khung, chỉ đường kẻ mảnh phía dưới */
 .renewal-history-item {
-    background-color: var(--sf); border: 1px solid var(--b); border-radius: 6px;
-    padding: 14px; margin-bottom: 12px;
+    background: transparent; border: 0; border-bottom: 1px solid var(--border-light); border-radius: 0;
+    padding: 18px 0; margin: 0;
 }
+.renewal-history-item:last-child { border-bottom: 0; }
 .renewal-item-header {
     display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    border-bottom: 1px solid var(--b); padding-bottom: 8px; margin-bottom: 10px;
+    border-bottom: 0; padding-bottom: 0; margin-bottom: 10px;
 }
 .renewal-badge-count {
-    padding: 3px 8px; border: 1px solid var(--b); border-radius: 4px; color: var(--ts);
-    font-size: var(--f-size-xs); font-weight: var(--f-weight-semibold);
+    padding: 0; border: 0; border-radius: 0; color: var(--ts);
+    font-size: var(--f-size-xs-fine, 10px); font-weight: var(--f-weight-bold);
+    text-transform: uppercase; letter-spacing: var(--eu-track);
 }
 .renewal-item-package { font-size: var(--f-size-sm); font-weight: var(--f-weight-bold); color: var(--t); }
 .renewal-history-item.cancelled .renewal-item-package { color: var(--d); text-decoration: line-through; }
 .renewal-item-body { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
 .renewal-time-line { display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .time-line-row { display: flex; align-items: center; gap: 6px; font-size: var(--f-size-sm); color: var(--ts); }
-.time-line-row span { display: inline-block; min-width: 80px; }
-.renewal-time-line b { color: var(--t); font-weight: var(--f-weight-medium); }
+.time-line-row span {
+    display: inline-block; min-width: 80px;
+    font-size: var(--f-size-xs-fine, 10px); font-weight: var(--f-weight-bold);
+    text-transform: uppercase; letter-spacing: var(--eu-track);
+}
+.renewal-time-line b { color: var(--t); font-weight: var(--f-weight-medium); font-variant-numeric: tabular-nums; }
 .renewal-days-left {
     display: inline-block; margin-top: 2px; padding: 2px 0;
-    font-size: var(--f-size-xs); font-weight: var(--f-weight-semibold);
+    font-size: var(--f-size-xs); font-weight: var(--f-weight-bold);
 }
 .renewal-days-left.active { color: var(--s); }
 .renewal-days-left.expired { color: var(--d); }
 .renewal-invoice-text {
-    margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--b);
+    margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--border-light);
     font-size: var(--f-size-xs); color: var(--ts);
 }
 .renewal-action-area { display: flex; align-items: flex-end; justify-content: flex-end; }
 .renewal-popup-content button { min-width: 32px; min-height: 32px; cursor: pointer; }
-.renewal-loading, .renewal-empty { text-align: center; padding: 30px 10px; color: var(--ts); font-size: var(--f-size-sm); }
+.renewal-loading, .renewal-empty { text-align: center; padding: 36px 10px; color: var(--ts); font-size: var(--f-size-sm); }
 
 .renewal-popup-overlay :focus-visible { outline: 3px solid var(--eu-focus); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
     .renewal-popup-overlay, .renewal-popup-overlay * { transition: none !important; }
+}
+@media (max-width: 600px) {
+    .renewal-popup-header { padding: 18px 48px 12px 18px; }
+    .renewal-popup-body { padding: 2px 18px 16px; }
 }

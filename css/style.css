@@ -1,37 +1,265 @@
-:root { --eu-line: #767f8d; --eu-focus: #1d4ed8; }
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--f-family); -webkit-tap-highlight-color: transparent; }
-body { display: flex; height: 100vh; background: var(--bg); color: var(--t); overflow: hidden; }
-.app-ct { display: none; width: 100%; height: 100%; }
-.app-ct.auth { display: flex; }
-.sb { width: 400px; min-width: 400px; flex-shrink: 0; display: flex; flex-direction: column; padding: 24px; z-index: 100; background: var(--sf); border-right: 1px solid var(--b); }
-.logo { font-size: var(--f-size-lg); font-weight: var(--f-weight-bold); color: var(--p); margin-bottom: 32px; }
-.menu { display: flex; flex-direction: column; gap: 6px; }
-.m-btn { display: flex; align-items: center; gap: 14px; padding: 16px 14px; background: none; border: none; border-radius: 6px; text-align: left; font-size: 1.125rem; font-weight: var(--f-weight-semibold); color: var(--ts); cursor: pointer; }
-.m-btn :is(svg, img, i) { width: 24px; height: 24px; font-size: 24px; flex-shrink: 0; }
-.m-btn.active { background: var(--bg); color: var(--p); }
-.main { flex: 1; min-width: 0; height: 100vh; padding: 32px 40px 60px 32px; overflow-y: hidden; }
-.usr-bar { display: flex; justify-content: flex-end; margin-bottom: 15px; font-size: var(--f-size-sm); font-weight: var(--f-weight-semibold); color: var(--ts); }
-.page { display: none; width: 100%; max-width: 1200px; margin: 0 auto; }
-.page.active { display: block; }
-h2 { font-size: var(--f-size-md); font-weight: var(--f-weight-bold); margin-bottom: 20px; }
-.btn-sm { width: 100%; min-height: 48px; padding: 14px; margin-top: 10px; border: none; border-radius: 4px; background: var(--p); color: var(--white); font-size: var(--f-size-base); font-weight: var(--f-weight-bold); cursor: pointer; }
-.gr { margin-bottom: 16px; text-align: left; }
-.gr label { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: var(--f-weight-semibold); color: var(--ts); }
-.gr input, .gr select { width: 100%; padding: 12px; border: 1px solid var(--eu-line); border-radius: 4px; background: var(--input-bg); font-size: 1rem; font-weight: var(--f-weight-medium); }
-.gr input:focus, .gr select:focus { border-color: var(--p); background: var(--sf); }
-:focus-visible { outline: 3px solid var(--eu-focus); outline-offset: 2px; }
-.logout-btn:hover { background: var(--danger-light) !important; }
-#gc::-webkit-calendar-picker-indicator { display: none !important; -webkit-appearance: none; }
-
-#p-t .card .seg, #p-g .card .seg { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; width: 100%; background: var(--bg); padding: 4px; border-radius: 6px; margin-bottom: 4px !important; }
-#p-t .card, #p-g .card {
-    display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px !important; row-gap: 16px !important;
-    align-content: start !important; align-items: end !important; height: 100% !important;
-    padding: 24px !important; background: var(--sf); border: 1px solid var(--b); border-radius: 6px;
+/* ==========================================================================
+   style.css — KHUNG TRANG + THÀNH PHẦN CƠ BẢN  ·  phong cách châu Âu
+   Phẳng, tối giản, đường kẻ mảnh, nhãn chữ hoa nhỏ giãn chữ, màu lấy từ theme.css
+   ========================================================================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: var(--f-family);
+    -webkit-tap-highlight-color: transparent;
 }
-.stat-box-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.custom-date-range { display: none; align-items: center; gap: 8px; width: 100%; padding: 8px 0 4px; }
+
+body {
+    display: flex;
+    height: 100vh;
+    background: var(--bg);
+    color: var(--t);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+.app-ct {
+    display: none;
+    width: 100%;
+    height: 100%;
+}
+
+.app-ct.auth {
+    display: flex;
+}
+
+/* ---------- SIDEBAR TRÁI ---------- */
+.sb {
+    width: 400px;
+    min-width: 400px;
+    flex-shrink: 0;
+    background: var(--sf);
+    border-right: 1px solid var(--b);
+    display: flex;
+    flex-direction: column;
+    padding: 32px 28px 24px;
+    z-index: 100;
+}
+
+.logo {
+    font-size: var(--f-size-base);
+    font-weight: var(--f-weight-bold);
+    letter-spacing: .3em;
+    text-transform: uppercase;
+    color: var(--p);
+    margin-bottom: 40px;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* mục menu: không nền, tab đang chọn đánh dấu bằng vạch đen bên trái */
+.m-btn {
+    background: none;
+    border: none;
+    border-left: 2px solid transparent;
+    padding: 14px 14px;
+    text-align: left;
+    font-size: var(--f-size-base);
+    font-weight: var(--f-weight-semibold);
+    letter-spacing: .02em;
+    color: var(--ts);
+    cursor: pointer;
+    border-radius: 0;
+    display: flex;
+    align-items: center;         /* căn icon và chữ giữa theo chiều dọc */
+    gap: 14px;
+    transition: color .2s, background .2s, border-color .2s;
+}
+.m-btn:hover { color: var(--t); background: var(--hover-bg); }
+
+.m-btn svg,
+.m-btn img,
+.m-btn i {
+    width: 22px;
+    height: 22px;
+    font-size: 22px;             /* dùng cho icon dạng font (Font Awesome, v.v.) */
+    flex-shrink: 0;
+}
+
+.m-btn.active {
+    background: transparent;
+    color: var(--t);
+    border-left-color: var(--t);
+}
+
+/* ---------- KHUNG NỘI DUNG ---------- */
+.main {
+    flex: 1;
+    min-width: 0;
+    height: 100vh;
+    padding: 32px 40px 60px 40px;
+    overflow-y: hidden;
+    box-sizing: border-box;
+}
+
+.usr-bar {
+    display: flex;
+    justify-content: flex-end;
+    font-size: var(--f-size-xs);
+    font-weight: var(--f-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--track);
+    color: var(--ts);
+    margin-bottom: 20px;
+}
+
+.page {
+    display: none;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.page.active {
+    display: block;
+}
+
+/* tiêu đề trang: chữ hoa giãn chữ, nhỏ gọn */
+h2 {
+    font-size: var(--f-size-base);
+    font-weight: var(--f-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: var(--track-wide);
+    margin-bottom: 24px;
+}
+
+/* ---------- NÚT CHÍNH ---------- */
+.btn-sm {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid var(--p);
+    border-radius: var(--r-sm);
+    font-size: var(--f-size-xs);
+    font-weight: var(--f-weight-bold);
+    letter-spacing: var(--track-wide);
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--p);
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background .2s, color .2s;
+}
+.btn-sm:hover { background: var(--white); color: var(--p); }
+
+/* ---------- Ô NHẬP CƠ BẢN: chỉ một đường kẻ dưới ---------- */
+.gr {
+    margin-bottom: 18px;
+    text-align: left;
+}
+
+.gr label {
+    display: block;
+    font-size: var(--f-size-xs-fine);
+    font-weight: var(--f-weight-bold);
+    color: var(--ts);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: var(--track);
+}
+
+.gr input,
+.gr select {
+    width: 100%;
+    padding: 10px 0;
+    border: 0;
+    border-bottom: 1px solid var(--b);
+    border-radius: 0;
+    font-size: var(--f-size-base);
+    outline: none;
+    background: transparent;
+    color: var(--t);
+    font-weight: var(--f-weight-medium);
+    transition: border-color .2s;
+}
+
+.gr input:focus,
+.gr select:focus {
+    border-bottom-color: var(--t);
+    background: transparent;
+}
+
+.logout-btn:hover {
+    background: var(--danger-light) !important;
+}
+
+#gc::-webkit-calendar-picker-indicator {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+/* ==========================================================================
+   ĐỒNG BỘ KHOẢNG CÁCH DÒNG VÀ THANH TAB GIỮA TRANG THU CHI VÀ R199
+   ========================================================================== */
+
+/* 1. THANH CHUYỂN TAB: không nền, gạch dưới (tab đang chọn gạch đậm ở g199k.css / thuchi.css) */
+#p-t .card .seg,
+#p-g .card .seg {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    background: none;
+    padding: 0;
+    border-radius: 0;
+    border-bottom: 1px solid var(--b);
+    margin-bottom: 4px !important;
+    box-sizing: border-box;
+}
+
+/* 2. KHỐI FORM TRÁI: thẻ trắng viền mảnh, bo nhỏ */
+#p-t .card,
+#p-g .card {
+    background: var(--sf);
+    padding: 24px 32px !important;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-light);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 28px !important;
+    row-gap: 16px !important;       /* độ giãn hàng đầu và các hàng dưới bằng nhau giữa hai trang */
+    align-content: start !important;
+    align-items: end !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+}
+
+.stat-box-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.custom-date-range {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0 4px;
+    width: 100%;
+    box-sizing: border-box;
+}
 .custom-date-range.is-open { display: flex; }
-.custom-date-input { flex: 1 1 0; min-width: 0; width: auto; font-size: 12px; }
-.custom-date-sep { flex: 0 0 auto; color: var(--ts); font-size: 13px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; } }
+
+.custom-date-input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.custom-date-sep {
+    flex: 0 0 auto;
+    color: var(--ts);
+    font-size: var(--f-size-sm);
+}

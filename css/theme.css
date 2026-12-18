@@ -1,65 +1,75 @@
+/* ==========================================================================
+   theme.css — HỆ MÀU + BIẾN GIAO DIỆN  ·  phong cách châu Âu
+   Nguyên tắc: bảng màu trung tính (đen / trắng / xám ấm), MỘT màu nhấn thông tin,
+   hai màu trạng thái trầm (xanh lá / đỏ) đạt tương phản chữ >= 4.5:1 trên nền trắng,
+   bo góc nhỏ, bóng đổ rất nhẹ. Giữ nguyên tên biến để các file CSS khác không phải sửa.
+   ========================================================================== */
 :root {
+    color-scheme: light;
+
     /* ==========================================================================
-       PRIMARY
+       PRIMARY — đen thuần, dùng cho nút chính / tiêu đề / đường kẻ đậm
        ========================================================================== */
     --p: #000000;
 
     /* ==========================================================================
-       STATUS
+       STATUS — trầm, đạt WCAG AA khi làm chữ trên nền trắng
+       --s  #15803d trên #fff = 5.0:1    --d  #b91c1c = 6.5:1    --info #1d4ed8 = 6.7:1
        ========================================================================== */
-    --s: #16a34a;
-    --d: #dc2626;
-    --info: #2563eb;
+    --s: #15803d;
+    --d: #b91c1c;
+    --info: #1d4ed8;
 
     /* ==========================================================================
-       BACKGROUND
+       BACKGROUND — nền trang xám ấm rất nhạt, thẻ trắng
        ========================================================================== */
-    --bg: #f4f4f5;
+    --bg: #f5f5f4;
     --sf: #ffffff;
-    --input-bg: #fafafa;
-    --info-light: #eff6ff;
+    --input-bg: #fafaf9;
+    --info-light: #eef2ff;
 
     /* ==========================================================================
-       TEXT
+       TEXT — ts = #71717a trên #fff = 4.8:1 (đạt AA)
        ========================================================================== */
     --t: #09090b;
     --ts: #71717a;
     --white: #ffffff;
 
     /* ==========================================================================
-       BORDER
+       BORDER — đường kẻ mảnh trung tính; border-hover đủ đậm (>= 3:1) cho viền ô tích
        ========================================================================== */
     --b: #e4e4e7;
-    --border-light: #eef0f2;
-    --border-soft: #f0f2f5;
-    --border-extra-soft: #f5f7fa;
-    --border-hover: #cbd5e1;
+    --border-light: #ececee;
+    --border-soft: #f0f0f1;
+    --border-extra-soft: #f6f6f7;
+    --border-hover: #8e8e97;
+    --line-strong: #767f8d;      /* viền ô nhập cần tương phản cao (usb, form truy cập) */
+    --focus-ring: #1d4ed8;       /* viền focus bàn phím */
 
     /* ==========================================================================
        EFFECT
        ========================================================================== */
     --danger-light: #fef2f2;
-    --hover-bg: #f8fafc;
+    --hover-bg: #f7f7f8;
 
     /* ==========================================================================
-       RADIUS
+       RADIUS — nhỏ, gần như vuông (đặc trưng thiết kế châu Âu)
        ========================================================================== */
-    --r: 16px;
-    --r-sm: 6px;
-    --r-md: 10px;
-    --r-lg: 12px;
-    --r-xl: 20px;
+    --r: 8px;
+    --r-sm: 4px;
+    --r-md: 6px;
+    --r-lg: 8px;
+    --r-xl: 12px;
 
     /* ==========================================================================
-       SHADOW
+       SHADOW — rất nhẹ, chủ yếu dùng đường kẻ thay vì đổ bóng
        ========================================================================== */
-    --shadow-sm: 0 4px 20px rgba(0, 0, 0, 0.05);
-    --shadow-md: 0 4px 10px rgba(0, 0, 0, 0.04);
-    --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.15);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.05);
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.14);
     --shadow-toast:
-        0 4px 6px -1px rgba(0, 0, 0, 0.03),
-        0 10px 15px -3px rgba(0, 0, 0, 0.08),
-        0 20px 25px -5px rgba(0, 0, 0, 0.05);
+        0 2px 4px rgba(0, 0, 0, 0.04),
+        0 8px 24px rgba(0, 0, 0, 0.10);
 
     /* ==========================================================================
        TRANSITION
@@ -67,24 +77,28 @@
     --transition: all .2s ease-in-out;
 
     /* ==========================================================================
-       FONT SYSTEM (BẢN CHUẨN HÓA TOÀN HỆ THỐNG)
-       ========================================================================= */
-    --f-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    
-    /* Font Size (Cỡ chữ tăng dần từ nhỏ đến lớn) */
-    --f-size-xs-fine: 10.5px; /* cskh-badge-copy */
+       FONT SYSTEM
+       ========================================================================== */
+    --f-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif;
+
+    /* Font Size (tăng dần) */
+    --f-size-xs-fine: 10.5px; /* nhãn chữ hoa siêu nhỏ, cskh-badge-copy */
     --f-size-xs: 11px;        /* label mục lớn, member-item-badge, member-item-gid, helper-text */
-    --f-size-label: 12px;     /* stat-box-title, cskh-title-text, member-list-header, renewal-delete-item-btn */
+    --f-size-label: 12px;     /* stat-box-title, cskh-title-text, member-list-header */
     --f-size-sub: 12.5px;     /* display-customer-info, member-item, member-empty-state */
-    --f-size-sm: 13px;        /* usr-bar, history-mini-item, input/select/btn-sm R199K, login-sub, toast-mobile, renewal-item-package, renewal-time-line */
-    --f-size-base: 14px;      /* m-btn, btn-sm ThuChi, seg-btn, detail-row, detail-delete-btn, toast-pc, text mặc định */
+    --f-size-sm: 13px;        /* usr-bar, history-mini-item, input/select/btn-sm, toast-mobile */
+    --f-size-base: 14px;      /* m-btn, btn-sm, seg-btn, detail-row, text mặc định */
     --f-size-md: 15px;        /* input/select ThuChi, renewal-popup-header h3 */
     --f-size-lg: 18px;        /* logo chính, detail-content h3 */
-    --f-size-xl: 20px;        /* h2 tiêu đề trang, stat-val số liệu lớn */
+    --f-size-xl: 20px;        /* h2 tiêu đề trang, số liệu lớn */
 
-    /* Font Weight (Độ đậm của chữ) */
-    --f-weight-medium: 500;   /* Dành cho text nội dung vừa, label phụ */
-    --f-weight-semibold: 600; /* Dành cho nhấn mạnh, sub-title, trạng thái */
-    --f-weight-bold: 700;     /* Dành cho tiêu đề lớn h2, h3, logo, nút bấm chính */
+    /* Font Weight */
+    --f-weight-normal: 400;   /* chữ thường (trước đây thiếu biến này nhưng vẫn được gọi) */
+    --f-weight-medium: 500;
+    --f-weight-semibold: 600;
+    --f-weight-bold: 700;
 
+    /* Giãn chữ cho nhãn chữ hoa (dùng chung) */
+    --track: .08em;
+    --track-wide: .14em;
 }

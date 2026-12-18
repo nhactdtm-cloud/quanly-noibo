@@ -1,52 +1,65 @@
-/* detail.css: CHI TIẾT HÓA ĐƠN (đồng bộ g199k.css) */
+/* detail.css: CHI TIẾT HÓA ĐƠN — phong cách châu Âu (đồng bộ g199k.css)
+   Phẳng, đường kẻ mảnh, nhãn chữ hoa nhỏ, nút viền. */
 .detail-modal {
-    --eu-line: #767f8d; --eu-focus: #1d4ed8;
+    --eu-line: #767f8d; --eu-focus: #1d4ed8; --eu-track: .08em;
     position: fixed; inset: 0; z-index: 9999; padding: 16px; box-sizing: border-box;
     display: flex; align-items: center; justify-content: center;
-    background: rgba(0,0,0,.4); opacity: 0; visibility: hidden; transition: var(--transition);
+    background: color-mix(in srgb, var(--p) 35%, transparent);
+    -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+    opacity: 0; visibility: hidden; transition: var(--transition);
 }
 .detail-modal.active { opacity: 1; visibility: visible; }
 .detail-content {
     position: relative; width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto;
-    padding: 24px; box-sizing: border-box; background: var(--sf);
-    border: 1px solid var(--b); border-radius: 6px; box-shadow: var(--shadow-md);
-    transform: translateY(-20px); transition: transform .3s ease;
+    padding: 32px 32px 28px; box-sizing: border-box; background: var(--sf);
+    border: 1px solid var(--border-light); border-radius: var(--r-sm, 4px); box-shadow: 0 16px 48px rgba(0,0,0,.14);
+    transform: translateY(-12px); transition: transform .3s ease;
 }
 .detail-modal.active .detail-content { transform: translateY(0); }
+/* tiêu đề: chữ hoa giãn chữ + một đường kẻ đậm */
 .detail-content h3 {
-    margin: 0 0 20px; padding-bottom: 12px; border-bottom: 1px solid var(--b);
-    font-size: var(--f-size-lg); font-weight: var(--f-weight-bold); color: var(--t);
+    margin: 0 0 8px; padding-bottom: 12px; border-bottom: 1px solid var(--t);
+    font-size: var(--f-size-sm); font-weight: var(--f-weight-bold); color: var(--t);
+    text-transform: uppercase; letter-spacing: .14em;
 }
 .detail-row {
     display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 10px 0; font-size: var(--f-size-base); border-bottom: 1px dashed var(--b);
+    padding: 14px 0; font-size: var(--f-size-base); border-bottom: 1px solid var(--border-light);
 }
 .detail-row:last-of-type { border-bottom: none; margin-bottom: 20px; }
-.detail-label { color: var(--ts); font-weight: var(--f-weight-medium); }
-.detail-value { color: var(--t); font-weight: var(--f-weight-semibold); text-align: right; overflow-wrap: anywhere; }
+.detail-label {
+    color: var(--ts); font-weight: var(--f-weight-bold); font-size: var(--f-size-xs-fine, 10px);
+    text-transform: uppercase; letter-spacing: var(--eu-track);
+}
+.detail-value { color: var(--t); font-weight: var(--f-weight-semibold); text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
 /* Cụm nút */
 #detailDeleteBtn, .detail-actions-area {
     display: flex !important; align-items: center !important; justify-content: center !important;
-    flex-wrap: wrap; gap: 16px !important; width: 100% !important; box-sizing: border-box !important;
+    flex-wrap: wrap; gap: 12px !important; width: 100% !important; box-sizing: border-box !important;
     background: transparent !important; border: none !important;
     padding: 0 !important; margin-top: 20px !important;
 }
+/* nút viền (outline), chữ hoa nhỏ; rê chuột thì đảo màu */
 .ui-btn-print {
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    gap: 6px !important; min-width: 150px !important; height: 44px !important; padding: 0 32px !important;
+    gap: 6px !important; min-width: 150px !important; height: 44px !important; padding: 0 28px !important;
     box-sizing: border-box !important; background-color: transparent !important; color: var(--t) !important;
-    border: 1px solid var(--eu-line, #767f8d) !important; border-radius: 4px !important;
-    font-size: var(--f-size-base) !important; font-weight: var(--f-weight-bold) !important;
+    border: 1px solid var(--t) !important; border-radius: var(--r-sm, 4px) !important;
+    font-size: var(--f-size-xs) !important; font-weight: var(--f-weight-bold) !important;
+    letter-spacing: .14em !important; text-transform: uppercase !important;
     cursor: pointer !important; transition: var(--transition) !important;
 }
 .ui-btn-print .ui-emoji-container {
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
     margin-right: 0 !important; padding: 0 !important;
 }
-.ui-btn-print:hover { background-color: var(--hover-bg) !important; }
+.ui-btn-print:hover { background-color: var(--t) !important; color: var(--sf) !important; }
 
 .detail-modal :focus-visible { outline: 3px solid var(--eu-focus) !important; outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
     .detail-modal, .detail-modal * { transition: none !important; }
+}
+@media (max-width: 600px) {
+    .detail-content { padding: 24px 18px 20px; }
 }
