@@ -20,6 +20,8 @@
 
    Bộ lọc HẾT HẠN "Chọn ngày...": coi ngày đã chọn GIỐNG NHƯ "HÔM NAY".
      Mọi phép tính (hết hạn hôm nay, việc hẹn tới hạn, việc trễ, nhãn "Còn N ngày"...) lấy ngày đó làm mốc.
+     Chọn ngày QUÁ KHỨ: chỉ xem, riêng ô LẦN 1 được TÍCH BÙ khi khách chưa có bản ghi chăm sóc nào
+     (giờ tích ghi = ngày đã chọn + giờ phút hiện tại, ngày hẹn lần 2 tính từ ngày đã chọn).
    ===================================================================== */
 (function () {
   'use strict';
@@ -142,6 +144,17 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
     return o;
   }
   const fmtTime = ts => { const d = new Date(ts); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+
+  // ---- Tích bù LẦN 1 ở ngày quá khứ ----
+  // Chỉ cho tích Lần 1 khi khách chưa có bản ghi chăm sóc / chốt nào của chu kỳ này (tránh đè dữ liệu chu kỳ mới)
+  const pastOk = c => !!asOfTs() && !c.archived && !care[c.id] && !(fin[c.id] && fin[c.id].endDate === cycEnd(c));
+  // Giờ tích khi tích bù: đúng ngày đang xem + giờ phút hiện tại
+  function stampTs() {
+    if (!asOfTs()) return Date.now();
+    const n = new Date(), d = new Date(fDate + 'T00:00:00');
+    d.setHours(n.getHours(), n.getMinutes(), n.getSeconds());
+    return d.getTime();
+  }
 
   // r199k_members/{gid}/{hoaDon} = các hóa đơn của 1 khách.
   // Mỗi khách chỉ lấy HÓA ĐƠN CUỐI: ngày bắt đầu mới nhất, bằng nhau thì ngày kết thúc mới nhất.
@@ -339,7 +352,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       box.innerHTML = `<div class="crm-empty">Chưa đọc được khách nào ở nhánh Firebase "<b>${esc(CFG.path)}</b>". Sửa <b>CFG.path</b> trong crm.js cho đúng.</div>`;
       return;
     }
-    const ro = !!asOfTs();                                           // đang xem lại ngày quá khứ: chỉ xem, không sửa
+    const ro = !!asOfTs();                                           // đang xem lại ngày quá khứ: chỉ xem (riêng Lần 1 được tích bù)
     const base = visibleCustomers();
     // Ngày quá khứ: khách đã được dựng theo hóa đơn cuối tại ngày đó nên không cần thêm dòng lưu trữ
     const arch = ro ? [] : archivedRows();
@@ -392,7 +405,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
         const title = locked ? `Chỉ ${by} (người đã tích) mới sửa được`
           : (n === 1 && jobDue && !r.l2) ? 'Đã tới việc lần 2, không thể sửa lần 1'
           : seqLock ? 'Phải tích theo thứ tự: lần 1 → lần 2' : '';
-        const off = locked || seqLock || c.archived || ro;
+        const off = locked || seqLock || c.archived || (ro && !(n === 1 && pastOk(c)));   // ngày quá khứ: riêng Lần 1 được tích bù khi chưa có dữ liệu
         return `<td class="c t-r" data-label="Lần ${n}"><input type="checkbox" class="crm-chk" data-sent="${esc(c.id)}" data-n="${n}" ${r['l' + n] ? 'checked' : ''} ${off ? `disabled title="${esc(ro ? 'Đang xem lại ngày ' + vn(fDate) + ' (chỉ xem)' : c.archived ? (c.renewed ? 'Khách đã gia hạn ở R199' : 'Đã chốt và đã nhập R199') : title)}"` : ''}>
           ${r['l' + n] ? `<div class="sub">${fmtTime(r['l' + n])}${by ? ' · ' + esc(by) : ''}${locked ? ' 🔒' : ''}</div>` : ''}</td>`;
       }).join('');
@@ -418,7 +431,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       </tr>`;
     }).join('');
     const nPending = pendingList.length;
-    box.innerHTML = `${ro && !searching ? `<div class="crm-sum"><b>Đang xem lại ngày ${vn(fDate)}</b> · mỗi GID lấy hóa đơn cuối tính đến ngày đó, tính như ngày đó là hôm nay (chỉ xem, không sửa được)</div>` : ''}<div class="crm-sum">${searching ? `Tìm thấy ${rows.length} khách (tìm trong tất cả khách, kể cả đã hủy đăng kí) · ` : `Hiển thị ${rows.length} khách · `}chưa hoàn thành: ${nPending} · hoàn thành: ${doneList.length}</div>
+    box.innerHTML = `${ro && !searching ? `<div class="crm-sum"><b>Đang xem lại ngày ${vn(fDate)}</b> · mỗi GID lấy hóa đơn cuối tính đến ngày đó, tính như ngày đó là hôm nay (chỉ xem; riêng ô LẦN 1 được tích bù khi khách chưa có dữ liệu chăm sóc)</div>` : ''}<div class="crm-sum">${searching ? `Tìm thấy ${rows.length} khách (tìm trong tất cả khách, kể cả đã hủy đăng kí) · ` : `Hiển thị ${rows.length} khách · `}chưa hoàn thành: ${nPending} · hoàn thành: ${doneList.length}</div>
       <div class="crm-tblwrap"><table class="crm-tbl">
         <thead><tr><th rowspan="2">STT</th><th rowspan="2">GID</th><th rowspan="2">TÊN KHÁCH HÀNG</th><th rowspan="2">GÓI ĐĂNG KÍ</th><th rowspan="2">HẾT HẠN NGÀY</th><th colspan="2">ĐÃ GỬI THÔNG BÁO</th><th rowspan="2">TRẠNG THÁI</th></tr>
           <tr><th class="sub2">LẦN 1</th><th class="sub2">LẦN 2</th></tr></thead>
@@ -566,13 +579,16 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
     }
     if (el.id === 'crm-cdate') { fDate = el.value; return renderList(); }
     if (el.id === 'crm-csent') { fSent = el.value; return renderList(); }
-    if ((el.dataset.sent !== undefined || el.dataset.dec !== undefined) && asOfTs()) {   // ngày quá khứ: chỉ xem
+    // Ngày quá khứ: chỉ xem, riêng LẦN 1 được tích bù khi khách chưa có bản ghi chăm sóc
+    const pastTick = el.dataset.sent !== undefined && +el.dataset.n === 1 &&
+      (() => { const c0 = custList().find(x => x.id === el.dataset.sent); return !!c0 && pastOk(c0); })();
+    if ((el.dataset.sent !== undefined || el.dataset.dec !== undefined) && asOfTs() && !pastTick) {
       if (el.type === 'checkbox') el.checked = !el.checked;
-      note('Đang xem lại ngày cũ, chỉ xem không sửa được. Chọn "Hôm nay" để thao tác.', 'error');
+      note('Đang xem lại ngày cũ, chỉ tích bù được Lần 1. Chọn "Hôm nay" để thao tác tiếp.', 'error');
       return renderList();
     }
     if (el.dataset.sent !== undefined) {            // tích / bỏ tích lần 1, lần 2
-      const c = customers.find(x => x.id === el.dataset.sent);
+      const c = (asOfTs() ? custList() : customers).find(x => x.id === el.dataset.sent);
       if (!c) return;
       const k = +el.dataset.n, r0 = rounds(c), on = el.checked;
       // 1) bắt buộc tích tuần tự 1 -> 2; việc lần 2 đã tới hạn thì khóa lần 1
@@ -609,12 +625,12 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
     const patch = { endDate: ce };
     let hen = '';
     if (on) {
-      const now = Date.now();
+      const now = stampTs();                                                 // ngày quá khứ: ngày đang xem + giờ phút hiện tại
       v['l' + k] = now; patch['l' + k] = now;
       v['b' + k] = me(); patch['b' + k] = me();                              // GHI TÊN người thao tác
       if (k === 3) { v.k3 = kq; patch.k3 = kq; }
       if (k === 1 && !v.l2) {                                                // chỉ tích lần 1 mới tự hẹn lần 2 sau 3 ngày (lần 2 không hẹn tiếp)
-        hen = addDays(today(), FOLLOW_DAYS); v['d' + (k + 1)] = hen; patch['d' + (k + 1)] = hen;
+        hen = addDays(refDay(), FOLLOW_DAYS); v['d' + (k + 1)] = hen; patch['d' + (k + 1)] = hen;
       }
     } else {
       delete v['l' + k]; patch['l' + k] = null;

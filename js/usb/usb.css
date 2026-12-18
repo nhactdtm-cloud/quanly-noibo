@@ -1,87 +1,98 @@
-/* usb.css — phong cách châu Âu (đồng bộ g199k.css, detail.css)
-   Phẳng, đường kẻ mảnh, nhãn chữ hoa nhỏ giãn chữ, ô nhập chỉ có đường kẻ dưới.
-   --eu-line / --eu-focus giữ độ tương phản đạt chuẩn truy cập (WCAG). */
-#p-u, #usbModal { --eu-line: #767f8d; --eu-focus: #1d4ed8; --eu-track: .08em; --eu-hair: var(--border-light); }
+/* usb.css — phong cách châu Âu (đồng bộ theme.css, g199k.css, detail.css)
+   Phẳng, đường kẻ mảnh, nhãn chữ hoa nhỏ giãn chữ, ô nhập chỉ có đường kẻ dưới,
+   không bo tròn, không khối màu cứng. Màu lấy hoàn toàn từ biến trong theme.css. */
 
 /* ===== DANH SÁCH: từng dòng ngăn bằng đường kẻ mảnh ===== */
 .usb-ico, .usb-ico img { display: block; width: 24px; height: 24px; }
-.usb-item { padding: 14px 4px; border-bottom: 1px solid var(--eu-hair); cursor: pointer; overflow-wrap: anywhere; transition: background .15s; }
+.usb-item { padding: 14px 4px; border-bottom: 1px solid var(--border-light); cursor: pointer; overflow-wrap: anywhere; transition: background .15s; }
 .usb-item:hover { background: var(--hover-bg); }
 .usb-item div:first-child { font-weight: 700; color: var(--t); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .usb-item div:nth-child(2) { font-weight: 600; }
-.usb-item div:last-child { font-size: 12px; color: var(--ts); font-variant-numeric: tabular-nums; }
+.usb-item div:last-child { font-size: var(--f-size-xs); color: var(--ts); font-variant-numeric: tabular-nums; }
+#u-rows { font-size: var(--f-size-sm); }
+
+/* Số thứ tự đứng trước mã đơn */
 .usb-no { display: inline-block; min-width: 34px; margin-right: 6px; color: var(--ts); font-weight: 600; font-variant-numeric: tabular-nums; }
 .usb-code { cursor: pointer; }
 .usb-code:hover { text-decoration: underline; text-underline-offset: 3px; }
-#u-rows { font-size: .875rem; }
 
 /* ===== FORM ===== */
 #p-u .usb-card {
     display: grid; grid-template-columns: 1fr 1fr; gap: 18px 28px; align-content: start;
-    background: var(--sf); border: 1px solid var(--eu-hair); border-radius: var(--r-sm, 4px); padding: 24px 32px;
+    background: var(--sf); border: 1px solid var(--border-light); border-radius: var(--r-sm); padding: 24px 32px;
 }
 #p-u .usb-card .gr { margin: 0; min-width: 0; }
 #p-u .usb-card .gr label {
-    font-size: var(--f-size-xs-fine, 10px); font-weight: 700; color: var(--ts);
-    text-transform: uppercase; letter-spacing: var(--eu-track); margin-bottom: 4px;
+    font-size: var(--f-size-xs-fine); font-weight: var(--f-weight-bold); color: var(--ts);
+    text-transform: uppercase; letter-spacing: var(--track); margin-bottom: 4px;
 }
 /* ô nhập / chọn: chỉ một đường kẻ dưới */
 #p-u .usb-card :is(input, select) {
-    width: 100%; min-height: 46px; box-sizing: border-box; padding: 4px 0;
-    border: 0; border-bottom: 1px solid var(--eu-line); border-radius: 0;
-    background: transparent; color: var(--t); font-size: 1rem; outline: none;
+    width: 100%; box-sizing: border-box; min-height: 44px; padding: 4px 0;
+    border: 0; border-bottom: 1px solid var(--line-strong); border-radius: 0;
+    background: transparent; color: var(--t); font-size: var(--f-size-base); outline: none;
     transition: border-color .2s;
 }
 #p-u .usb-card :is(input, select):focus { border-bottom-color: var(--t); }
 #p-u .usb-card input[readonly] { color: var(--ts); border-bottom-style: dashed; cursor: not-allowed; }
-#p-u .usb-card .btn-sm {
-    min-height: 48px; border-radius: var(--r-sm, 4px);
-    font-size: var(--f-size-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
-}
 #p-u .usb-full { grid-column: 1 / -1; }
+@media (max-width: 600px) { #p-u .usb-card { grid-template-columns: 1fr; padding: 18px 16px; } }
 
 /* ===== BẢNG CHI TIẾT ===== */
 #usbModal { padding: 12px; box-sizing: border-box; }
-#usbModal .detail-content { max-height: 90vh; overflow: hidden auto; box-sizing: border-box; }
+#usbModal .detail-content { max-height: 90vh; overflow-x: hidden; overflow-y: auto; box-sizing: border-box; }
 #usbModal .detail-row { gap: 16px; }
 #usbModal .detail-value { text-align: right; overflow-wrap: anywhere; }
 #usbModal .usb-code { color: var(--t); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 #usbModal .detail-actions-area { gap: 8px !important; flex-wrap: wrap !important; }
-#usbModal .detail-actions-area button {
-    min-width: 44px !important; height: 44px !important; border-radius: var(--r-sm, 4px) !important;
-}
 #usbModal .ui-btn-print { min-width: 0 !important; padding: 0 14px !important; white-space: nowrap; }
-/* Nút SỬA / SAO CHÉP: chỉ icon, ô vuông 44x44 */
-#usbModal #usb-edit, #usbModal #usb-copy { width: 44px; flex: 0 0 44px; padding: 0 !important; }
-#usbModal :is(#usb-edit, #usb-copy) .ui-icon-container { display: flex; margin-right: 0; line-height: 0; }
-#usbModal :is(#usb-edit, #usb-copy) .ui-icon-img { width: 18px; height: 18px; }
 
-/* ===== TIÊU ĐỀ + BỘ LỌC ĐỨNG YÊN ===== */
+/* Nút SỬA / SAO CHÉP: chỉ có icon, ô VUÔNG viền mảnh 34x34 (không bo tròn) */
+#usbModal #usb-edit,
+#usbModal #usb-copy {
+    width: 34px;
+    min-width: 34px !important;
+    height: 34px !important;
+    padding: 0 !important;
+    border-radius: var(--r-sm) !important;
+    flex: 0 0 34px;
+}
+#usbModal #usb-edit .ui-icon-container,
+#usbModal #usb-copy .ui-icon-container {
+    display: flex;
+    margin-right: 0;
+    line-height: 0;
+}
+#usbModal #usb-edit .ui-icon-img,
+#usbModal #usb-copy .ui-icon-img {
+    width: 16px;
+    height: 16px;
+}
+
+/* Cuộn cả khối như THU CHI (thanh kéo lấy từ .quick-history trong thuchi.css), tiêu đề + bộ lọc đứng yên */
 .quick-history > .stat-box-header { position: sticky; top: 0; z-index: 10; background: var(--sf); margin-bottom: 0; }
 
-/* ===== FOCUS ===== */
-#p-u :focus-visible, #usbModal :focus-visible {
-    outline: 3px solid var(--eu-focus) !important; outline-offset: 2px;
-}
+/* Focus bàn phím: viền rõ ràng, đạt tương phản */
+#p-u :focus-visible, #usbModal :focus-visible { outline: 3px solid var(--focus-ring) !important; outline-offset: 2px; }
 
 /* ===== MOBILE ===== */
 @media (max-width: 768px) {
+    /* Menu đáy: chỉ giữ biểu tượng (ĐĂNG XUẤT vẫn có chữ) */
     .sb .menu { width: 75%; }
     .sb .logout-btn { width: 25% !important; }
     .sb .menu .m-btn { flex: 1; width: auto !important; font-size: 0 !important; gap: 0 !important; min-height: 56px; }
     .sb .menu .m-btn > span { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0; }
-    .sb .menu .m-btn :is(svg, img) { width: 26px; height: 26px; }
+    .sb .menu .m-btn svg, .sb .menu .m-btn img { width: 26px; height: 26px; }
 
-    #usbModal .detail-content { padding: 20px 16px; max-height: 85vh; }
+    /* Bảng chi tiết: 4 nút nằm gọn 1 hàng */
+    #usbModal .detail-content { padding: 22px 16px; max-height: 85vh; }
     #usbModal .detail-row { padding: 10px 0; }
     #usbModal .detail-actions-area { gap: 6px !important; }
-    #usbModal .ui-btn-print { padding: 0 8px !important; font-size: 12px !important; gap: 4px !important; }
+    #usbModal .ui-btn-print { padding: 0 8px !important; font-size: var(--f-size-xs) !important; gap: 4px !important; }
 
+    /* Tiêu đề chỉ còn "ĐƠN HÀNG" và ô chọn thời gian nằm cùng hàng */
     .usb-hide-m { display: none; }
     .quick-history > .stat-box-header { flex-wrap: nowrap !important; align-items: center; gap: 8px !important; }
     .quick-history > .stat-box-header .stat-box-title { white-space: nowrap; flex: 0 0 auto; }
     .quick-history > .stat-box-header .stat-filter-select { flex: 0 0 auto !important; width: auto; max-width: 55%; }
-}
-@media (max-width: 600px) {
-    #p-u .usb-card { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; }
 }
