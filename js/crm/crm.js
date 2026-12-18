@@ -148,6 +148,8 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
   // ---- Tích bù LẦN 1 ở ngày quá khứ ----
   // Chỉ cho tích Lần 1 khi khách chưa có bản ghi chăm sóc / chốt nào của chu kỳ này (tránh đè dữ liệu chu kỳ mới)
   const pastOk = c => !!asOfTs() && !c.archived && !care[c.id] && !(fin[c.id] && fin[c.id].endDate === cycEnd(c));
+  // Ngày quá khứ: cột TRẠNG THÁI (chốt GIA HẠN / HỦY) được chọn khi chưa archived và không đè dữ liệu của chu kỳ khác
+  const pastDecOk = c => !!asOfTs() && !c.archived && (!care[c.id] || care[c.id].endDate === cycEnd(c));
   // Giờ tích khi tích bù: đúng ngày đang xem + giờ phút hiện tại
   function stampTs() {
     if (!asOfTs()) return Date.now();
@@ -412,13 +414,13 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       // Cột TRẠNG THÁI: chọn GIA HẠN MỚI / HỦY ĐĂNG KÍ. Chọn xong chỉ gắn nhãn HOÀN THÀNH, dòng vẫn ở nguyên chỗ.
       const kq = r.k3 || (dead ? 'CANCEL' : ''), by3 = r.b3;    // khách đã hủy ở R199 -> tự hiện HỦY ĐĂNG KÍ
       const decCell = `<td class="c t-r t-dec" data-label="Trạng thái">
-          <select class="crm-dec ${kq === 'RENEW' ? 'renew' : kq === 'CANCEL' ? 'cancel' : ''}" data-dec="${esc(c.id)}" ${c.archived || ro ? 'disabled' : ''}>
+          <select class="crm-dec ${kq === 'RENEW' ? 'renew' : kq === 'CANCEL' ? 'cancel' : ''}" data-dec="${esc(c.id)}" ${c.archived || (ro && !pastDecOk(c)) ? 'disabled' : ''}>
             <option value="">— Chọn —</option>
             <option value="RENEW" ${kq === 'RENEW' ? 'selected' : ''}>${KQ_TEXT.RENEW}</option>
             <option value="CANCEL" ${kq === 'CANCEL' ? 'selected' : ''}>${KQ_TEXT.CANCEL}</option></select>
           ${r.l3 ? (c.archived ? '<div class="st2"><span class="crm-badge soon">✓ HOÀN THÀNH</span></div>'
             : '<div class="st2"><span class="crm-badge today">⏳ CHỜ NHẬP R199</span></div>') : ''}
-          ${r.k3 && !c.archived && !ro ? `<div><button type="button" class="crm-go" data-open="${esc(c.id)}">↗ Mở R199</button></div>` : ''}
+          ${r.k3 && !c.archived && (!ro || pastDecOk(c)) ? `<div><button type="button" class="crm-go" data-open="${esc(c.id)}">↗ Mở R199</button></div>` : ''}
           ${c.archived ? '<div class="sub">✓ Đã nhập R199</div>' : ''}
           ${r.l3 ? `<div class="sub">${fmtTime(r.l3)}${by3 ? ' · ' + esc(by3) : ''}</div>` : ''}</td>`;
       return `<tr class="${sent ? 'sent' : ''} ${jobDue ? 'jobdue' : ''} ${c.archived ? 'arch' : ''}">
@@ -431,7 +433,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       </tr>`;
     }).join('');
     const nPending = pendingList.length;
-    box.innerHTML = `${ro && !searching ? `<div class="crm-sum"><b>Đang xem lại ngày ${vn(fDate)}</b> · mỗi GID lấy hóa đơn cuối tính đến ngày đó, tính như ngày đó là hôm nay (chỉ xem; riêng ô LẦN 1 được tích bù khi khách chưa có dữ liệu chăm sóc)</div>` : ''}<div class="crm-sum">${searching ? `Tìm thấy ${rows.length} khách (tìm trong tất cả khách, kể cả đã hủy đăng kí) · ` : `Hiển thị ${rows.length} khách · `}chưa hoàn thành: ${nPending} · hoàn thành: ${doneList.length}</div>
+    box.innerHTML = `${ro && !searching ? `<div class="crm-sum"><b>Đang xem lại ngày ${vn(fDate)}</b> · mỗi GID lấy hóa đơn cuối tính đến ngày đó, tính như ngày đó là hôm nay (chỉ xem; riêng ô LẦN 1 và cột TRẠNG THÁI được thao tác bù)</div>` : ''}<div class="crm-sum">${searching ? `Tìm thấy ${rows.length} khách (tìm trong tất cả khách, kể cả đã hủy đăng kí) · ` : `Hiển thị ${rows.length} khách · `}chưa hoàn thành: ${nPending} · hoàn thành: ${doneList.length}</div>
       <div class="crm-tblwrap"><table class="crm-tbl">
         <thead><tr><th rowspan="2">STT</th><th rowspan="2">GID</th><th rowspan="2">TÊN KHÁCH HÀNG</th><th rowspan="2">GÓI ĐĂNG KÍ</th><th rowspan="2">HẾT HẠN NGÀY</th><th colspan="2">ĐÃ GỬI THÔNG BÁO</th><th rowspan="2">TRẠNG THÁI</th></tr>
           <tr><th class="sub2">LẦN 1</th><th class="sub2">LẦN 2</th></tr></thead>
@@ -562,7 +564,7 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
         return;
       }
       const o = e.target.closest('[data-open]');                     // mở lại R199 với lựa chọn đã lưu
-      if (o) { const c = customers.find(x => x.id === o.dataset.open); if (c && rounds(c).k3) openR199(c, rounds(c).k3); }
+      if (o) { const c = (asOfTs() ? custList() : customers).find(x => x.id === o.dataset.open); if (c && rounds(c).k3) openR199(c, rounds(c).k3); }
     });
     root.addEventListener('change', onChange);
     root.addEventListener('input', e => {
@@ -580,11 +582,14 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
     if (el.id === 'crm-cdate') { fDate = el.value; return renderList(); }
     if (el.id === 'crm-csent') { fSent = el.value; return renderList(); }
     // Ngày quá khứ: chỉ xem, riêng LẦN 1 được tích bù khi khách chưa có bản ghi chăm sóc
-    const pastTick = el.dataset.sent !== undefined && +el.dataset.n === 1 &&
-      (() => { const c0 = custList().find(x => x.id === el.dataset.sent); return !!c0 && pastOk(c0); })();
+    const pastTick = asOfTs() && (
+      (el.dataset.sent !== undefined && +el.dataset.n === 1 &&
+        (() => { const c0 = custList().find(x => x.id === el.dataset.sent); return !!c0 && pastOk(c0); })()) ||
+      (el.dataset.dec !== undefined &&
+        (() => { const c0 = custList().find(x => x.id === el.dataset.dec); return !!c0 && pastDecOk(c0); })()));
     if ((el.dataset.sent !== undefined || el.dataset.dec !== undefined) && asOfTs() && !pastTick) {
       if (el.type === 'checkbox') el.checked = !el.checked;
-      note('Đang xem lại ngày cũ, chỉ tích bù được Lần 1. Chọn "Hôm nay" để thao tác tiếp.', 'error');
+      note('Đang xem lại ngày cũ, chỉ tích bù được Lần 1 và chọn Trạng thái. Chọn "Hôm nay" để thao tác tiếp.', 'error');
       return renderList();
     }
     if (el.dataset.sent !== undefined) {            // tích / bỏ tích lần 1, lần 2
@@ -608,7 +613,7 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
       return saveRound(c, k, on);
     }
     if (el.dataset.dec !== undefined) {             // chọn GIA HẠN MỚI / HỦY ĐĂNG KÍ: luôn cho chọn, chọn xong = gắn nhãn HOÀN THÀNH
-      const c = customers.find(x => x.id === el.dataset.dec);
+      const c = (asOfTs() ? custList() : customers).find(x => x.id === el.dataset.dec);
       if (!c) return;
       const val = el.value;                          // rỗng = bỏ lựa chọn
       return saveRound(c, 3, !!val, val, () => openR199(c, val));
