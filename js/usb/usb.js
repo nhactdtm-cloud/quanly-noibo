@@ -120,7 +120,7 @@ const UsbModule = {
 
     setMode(order) {
         this.editing = order;
-        document.getElementById('u-save').textContent = order ? '💾 CẬP NHẬT ĐƠN ' + order.id : 'TẠO ĐƠN HÀNG';
+        document.getElementById('u-save').textContent = order ? ' CẬP NHẬT ĐƠN ' + order.id : 'TẠO ĐƠN HÀNG';
         document.getElementById('u-cancel').style.setProperty('display', order ? 'inline-flex' : 'none', 'important');
     },
 
