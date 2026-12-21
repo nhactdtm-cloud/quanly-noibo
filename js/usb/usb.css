@@ -101,3 +101,28 @@
     .quick-history > .stat-box-header .stat-box-title { white-space: nowrap; flex: 0 0 auto; }
     .quick-history > .stat-box-header .stat-filter-select { flex: 0 0 auto !important; width: auto; max-width: 55%; }
 }
+
+/* ===== TỐI ƯU FORM TRÊN ĐIỆN THOẠI ===== */
+@media (max-width: 600px) {
+    /* 2 cột: Số lượng + Sản phẩm, Tổng tiền + Khối lượng */
+    #p-u .usb-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 16px; padding: 16px 14px; }
+    #p-u .usb-card > .gr:not(.usb-w1):not(.usb-w2) { grid-column: 1 / -1; }
+    #p-u .usb-card .gr label { letter-spacing: 0.04em; white-space: nowrap; }
+
+    /* Hai nút cao bằng nhau, chữ không tràn viền */
+    #p-u .usb-actions { gap: 8px; }
+    #p-u .usb-actions button {
+        height: auto !important;
+        min-height: 48px;
+        align-self: stretch;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        line-height: 1.35;
+        font-size: 12px !important;
+        letter-spacing: 0.03em !important;
+    }
+    #p-u #u-cancel { padding: 0 4px !important; }
+    #p-u #u-save { padding: 6px 8px !important; }
+}
