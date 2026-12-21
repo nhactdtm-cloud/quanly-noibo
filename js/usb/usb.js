@@ -45,8 +45,10 @@ const UsbModule = {
                     <div class="gr usb-w2"><label>Sản Phẩm</label><input id="u-product" type="text" placeholder="Vd: USB 32GB"></div>
                     <div class="gr usb-w2"><label>Tổng Tiền (VND)</label><input id="u-total" type="number" inputmode="numeric" placeholder="0"></div>
                     <div class="gr usb-w1"><label>Khối Lượng (gram)</label><input id="u-weight" type="number" inputmode="numeric" placeholder="0"></div>
-                    <button class="btn-sm usb-full" id="u-save">TẠO ĐƠN HÀNG</button>
-                    <button class="ui-btn-print usb-full" id="u-cancel" type="button" style="display: none !important;">✖ HỦY SỬA</button>
+<div class="usb-actions usb-full">
+    <button class="ui-btn-print" id="u-cancel" type="button" style="display: none !important;">✖ HỦY SỬA</button>
+    <button class="btn-sm" id="u-save">TẠO ĐƠN HÀNG</button>
+</div>
                 </div>
                 <div class="thuchi-workspace-right">
                     <div class="quick-history">

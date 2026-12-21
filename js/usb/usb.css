@@ -36,6 +36,11 @@
 #p-u .usb-card :is(input, select):focus { border-bottom-color: var(--t); }
 #p-u .usb-card input[readonly] { color: var(--ts); border-bottom-style: dashed; cursor: not-allowed; }
 #p-u .usb-full { grid-column: 1 / -1; }
+/* Hàng nút: HỦY SỬA (1 phần) - CẬP NHẬT (3 phần) */
+#p-u .usb-actions { display: flex; gap: 12px; align-items: stretch; }
+#p-u .usb-actions button { margin: 0 !important; min-width: 0 !important; min-height: 44px; }
+#p-u #u-cancel { flex: 1 1 0; justify-content: center; white-space: nowrap; padding: 0 6px !important; }
+#p-u #u-save { flex: 3 1 0; }
 @media (max-width: 600px) { #p-u .usb-card { grid-template-columns: 1fr; padding: 18px 16px; } }
 
 /* ===== BẢNG CHI TIẾT ===== */
