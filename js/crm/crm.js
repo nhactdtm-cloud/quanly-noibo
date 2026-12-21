@@ -103,7 +103,8 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
   const me = () => String((typeof UserModule !== 'undefined' && UserModule.uName) || 'ADMIN');
   const same = (a, b) => String(a).trim().toUpperCase() === String(b).trim().toUpperCase();
   // by = người đã tích lần đó. Không có by (dữ liệu cũ) -> ai cũng sửa được.
-  const canEdit = by => !by || same(by, me()) || OVERRIDE.some(x => same(x, me()));
+  const isMaster = () => typeof UserModule !== 'undefined' && same(UserModule.uRole || '', 'MASTER');
+  const canEdit = by => !by || isMaster() || same(by, me()) || OVERRIDE.some(x => same(x, me()));
 
   // ---------------- trạng thái ----------------
   let root = null;
@@ -403,7 +404,7 @@ Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
       const cells = [1, 2].map(n => {
         const by = r['b' + n];
         const locked = !!r['l' + n] && !canEdit(by);                                   // lần này do người khác tích
-        const seqLock = (n === 2 && !r.l1) || (n === 1 && (r.l2 || jobDue));           // phải tích tuần tự 1 -> 2; việc lần 2 đã tới hạn -> khóa lần 1
+        const seqLock = !isMaster() && ((n === 2 && !r.l1) || (n === 1 && (r.l2 || jobDue)));      // phải tích tuần tự 1 -> 2; việc lần 2 đã tới hạn -> khóa lần 1
         const title = locked ? `Chỉ ${by} (người đã tích) mới sửa được`
           : (n === 1 && jobDue && !r.l2) ? 'Đã tới việc lần 2, không thể sửa lần 1'
           : seqLock ? 'Phải tích theo thứ tự: lần 1 → lần 2' : '';
@@ -599,7 +600,7 @@ html body #crm-btn.m-sub svg{width:18px;height:18px;fill:#000}
       // 1) bắt buộc tích tuần tự 1 -> 2; việc lần 2 đã tới hạn thì khóa lần 1
       const j = nextJob(c);
       const l2Due = !!(j && j.n === 2 && daysLeft(j.due) <= 0);
-      if ((k === 2 && !r0.l1) || (k === 1 && (r0.l2 || l2Due))) { el.checked = !on; return; }
+      if (!isMaster() && ((k === 2 && !r0.l1) || (k === 1 && (r0.l2 || l2Due)))) { el.checked = !on; return; }
       // 2) lần này do người khác tích -> không được sửa
       if (r0['l' + k] && !canEdit(r0['b' + k])) {
         el.checked = !on;

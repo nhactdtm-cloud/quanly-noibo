@@ -1,0 +1,123 @@
+/* ==========================================================================
+   account.css — Đổi mật khẩu, Tạo tài khoản, nút trong hộp thoại Đăng xuất
+   Cùng phong cách g199k.css: phẳng, đường kẻ mảnh, ô nhập gạch chân.
+   ========================================================================== */
+
+.lo-act .acc-lo[hidden],
+#acc-dlg [hidden] { display: none !important; }
+
+/* ---------- 1. HỘP THOẠI ---------- */
+#acc-dlg {
+    --acc-track: .08em;
+    box-sizing: border-box;
+    width: min(400px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    padding: 24px 32px;
+    border: 1px solid var(--border-light);
+    border-radius: var(--r-sm);
+    background: var(--sf);
+    color: var(--t);
+    font-family: var(--f-family);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+}
+#acc-dlg::backdrop { background: rgba(0, 0, 0, .45); }
+
+#acc-title {
+    margin: 0 0 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--t);
+    font-size: var(--f-size-xs);
+    font-weight: var(--f-weight-bold);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+/* ---------- 2. Ô NHẬP ---------- */
+.acc-field { display: flex; flex-direction: column; margin-bottom: 18px; }
+
+.acc-field label {
+    margin-bottom: 2px;
+    font-size: var(--f-size-xs-fine, 10px);
+    font-weight: var(--f-weight-bold);
+    letter-spacing: var(--acc-track);
+    text-transform: uppercase;
+    color: var(--ts);
+}
+
+.acc-field input,
+.acc-field select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 46px;
+    padding: 4px 0;
+    border: 0;
+    border-bottom: 1px solid var(--b);
+    border-radius: 0;
+    background: transparent;
+    color: var(--t);
+    font-family: inherit;
+    font-size: var(--f-size-sm);
+    font-weight: var(--f-weight-medium);
+    outline: none;
+    transition: border-color .2s;
+}
+.acc-field input:focus,
+.acc-field select:focus { border-bottom-color: var(--t); box-shadow: 0 1px 0 var(--t); }
+.acc-field input::placeholder { color: var(--ts); opacity: .7; }
+.acc-field option { background: var(--sf); color: var(--t); }
+
+#acc-error {
+    min-height: 18px;
+    margin: 0 0 10px;
+    font-size: var(--f-size-xs);
+    color: var(--d);
+}
+
+/* ---------- 3. NÚT ---------- */
+.acc-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+
+.acc-actions button,
+#lo-ov .lo-act .acc-lo {
+    min-height: 46px;
+    border: 1px solid var(--b);
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--t);
+    font-family: var(--f-family);
+    font-size: var(--f-size-xs);
+    font-weight: var(--f-weight-bold);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+}
+.acc-actions button:hover,
+#lo-ov .lo-act .acc-lo:hover { background: var(--hover-bg); border-color: var(--t); }
+
+.acc-actions #acc-save { border-color: var(--t); background: var(--t); color: var(--sf); }
+.acc-actions #acc-save:hover { opacity: .85; }
+.acc-actions #acc-save:disabled { opacity: .5; cursor: wait; }
+
+#acc-dlg button:focus-visible,
+#lo-ov .lo-act .acc-lo:focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
+
+/* ---------- 4. HỘP THOẠI ĐĂNG XUẤT ---------- */
+#lo-ov .lo-act { flex-direction: column; align-items: stretch; gap: 8px; }
+#lo-ov .lo-act .lo-btn { box-sizing: border-box; width: 100%; flex: none; }
+
+/* ---------- 5. MOBILE ---------- */
+@media (max-width: 600px) {
+    #acc-dlg { padding: 18px 16px; }
+    .acc-field input,
+    .acc-field select { font-size: 16px; } /* tránh iPhone tự phóng to */
+}
+
+/* Nút phụ trong hộp thoại Đăng xuất: cùng kiểu chữ với nút "Đăng xuất" */
+#lo-ov .lo-act .acc-lo {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: normal;
+    text-transform: none;
+}
