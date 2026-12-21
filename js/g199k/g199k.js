@@ -5,6 +5,7 @@ const R199kModule = {
 
     // Số tháng tặng thêm khi tick "Ưu đãi" (1 THÁNG +1, 3 THÁNG +2)
     thangTang: 0,
+    giuKhach: null,   // { gid, ten } mang từ tab GIA HẠN sang
     UU_DAI: { '1 THÁNG': 1, '3 THÁNG': 2 },
 
     init: function() {
@@ -55,6 +56,13 @@ const R199kModule = {
     },
 
     setMode: function(action) {
+        // Từ GIA HẠN sang ĐĂNG KÝ MỚI: nhớ lại GID + tên khách
+        if (action === 'NEW' && this.mode === 'RENEW') {
+            const gid = document.getElementById('r-gid').value.trim().toUpperCase();
+            const ten = document.getElementById('r-name').value.trim().toLowerCase();
+            this.giuKhach = (/^G\d{13,}$/.test(gid) && ten) ? { gid, ten } : null;
+        }
+
         this.mode = action;
         const bNew = document.getElementById('r-s-new');
         const bRenew = document.getElementById('r-s-renew');
@@ -116,10 +124,15 @@ const R199kModule = {
             return;
         }
 
+        // Đúng tên khách đang giữ thì dùng lại GID cũ
+        if (this.giuKhach && this.giuKhach.ten === nameInput.toLowerCase()) {
+            inputGid.value = this.giuKhach.gid;
+            return;
+        }
+
         // G + 13 số timestamp + 3 số ngẫu nhiên (chống trùng)
-        const fullTimestamp = Date.now().toString();
         const rand = Math.floor(Math.random() * 1000).toString().padStart(3, "0");
-        inputGid.value = `G${fullTimestamp}${rand}`;
+        inputGid.value = `G${Date.now()}${rand}`;
     },
 
     capNhatDanhSachTimKiem: function(found) {
@@ -276,7 +289,11 @@ const R199kModule = {
                 .forEach(gid => {
                     if (this.rawFbMembers[gid]) {
                         let invs = Object.values(this.rawFbMembers[gid]).filter(inv => inv && inv.gid && inv.hoaDon);
-                        if (invs.length > 0) allInvoices.push(invs[0]);
+                        if (invs.length > 0) {
+                            const so = s => String(s || '').split('/').reverse().join('');
+                            invs.sort((a, b) => so(b.start).localeCompare(so(a.start)) || so(b.end).localeCompare(so(a.end)));
+                            allInvoices.push(invs[0]);
+                        }
                     }
                 });
 
@@ -576,16 +593,25 @@ const R199kModule = {
         };
         const cleanUrl = this.FB_URL.replace(/\/$/, '');
         const targetUrl = `${cleanUrl}/r199k_members/${gid}/${hoaDon}.json${this.FB_KEY ? '?auth=' + this.FB_KEY : ''}`;
+        const checkUrl = `${cleanUrl}/r199k_members/${gid}.json?shallow=true${this.FB_KEY ? '&auth=' + this.FB_KEY : ''}`;
 
-        fetch(targetUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) })
+        // Kiểm tra GID đã có trên Firebase chưa, có rồi thì tính là gia hạn
+        fetch(checkUrl)
+        .then(r => r.ok ? r.json() : Promise.reject())
+        .then(daCo => {
+            if (daCo) payload.action = 'RENEW';
+            return fetch(targetUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        })
         .then(r => r.ok ? r.json() : Promise.reject())
         .then(res => {
             if (res) {
+                this.giuKhach = null; // lưu xong thì bỏ GID đang giữ
+                const hanhDong = payload.action === 'RENEW' ? 'gia hạn' : 'tạo';
 
                 if (typeof NotiModule !== 'undefined') {
-                    NotiModule.show(`Bạn đã tạo thành công khách hàng ${name}!`, "success");
+                    NotiModule.show(`Bạn đã ${hanhDong} thành công khách hàng ${name}!`, "success");
                 } else if (typeof NotificationModule !== 'undefined') {
-                    NotificationModule.show(`Bạn đã tạo thành công khách hàng ${name}!`, "success");
+                    NotificationModule.show(`Bạn đã ${hanhDong} thành công khách hàng ${name}!`, "success");
                 }
 
                 let asyncTasks = [this.guiThuChi(gid, hoaDon, name, goi, tien)];
@@ -639,7 +665,6 @@ const R199kModule = {
             this.isSubmitting = false; if (btn) { btn.innerText = originalText; btn.disabled = false; }
         });
     }
-
 };
 
 document.addEventListener("DOMContentLoaded", () => {
