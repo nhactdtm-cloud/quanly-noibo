@@ -1,6 +1,7 @@
 /* ==========================================================================
    account.css — Đổi mật khẩu, Tạo tài khoản, nút trong hộp thoại Đăng xuất
-   Cùng phong cách g199k.css: phẳng, đường kẻ mảnh, ô nhập gạch chân.
+   Phong cách châu Âu, đồng bộ g199k.css / detail.css / theme.css:
+   phẳng, đường kẻ mảnh, ô nhập chỉ có đường kẻ dưới, nút viền, màu lấy từ biến.
    ========================================================================== */
 
 .lo-act .acc-lo[hidden],
@@ -8,28 +9,33 @@
 
 /* ---------- 1. HỘP THOẠI ---------- */
 #acc-dlg {
-    --acc-track: .08em;
     box-sizing: border-box;
     width: min(400px, calc(100vw - 32px));
     max-height: calc(100dvh - 32px);
     margin: auto;
-    padding: 24px 32px;
+    padding: 28px 32px 24px;
     border: 1px solid var(--border-light);
     border-radius: var(--r-sm);
     background: var(--sf);
     color: var(--t);
     font-family: var(--f-family);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+    box-shadow: var(--shadow-lg);
 }
-#acc-dlg::backdrop { background: rgba(0, 0, 0, .45); }
+/* nền mờ cùng công thức với detail.css / renewal.css */
+#acc-dlg::backdrop {
+    background: color-mix(in srgb, var(--p) 35%, transparent);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+}
 
+/* tiêu đề: chữ hoa giãn chữ + một đường kẻ đậm */
 #acc-title {
     margin: 0 0 20px;
-    padding-bottom: 10px;
+    padding-bottom: 12px;
     border-bottom: 1px solid var(--t);
     font-size: var(--f-size-xs);
     font-weight: var(--f-weight-bold);
-    letter-spacing: .14em;
+    letter-spacing: var(--track-wide);
     text-transform: uppercase;
 }
 
@@ -38,9 +44,9 @@
 
 .acc-field label {
     margin-bottom: 2px;
-    font-size: var(--f-size-xs-fine, 10px);
+    font-size: var(--f-size-xs-fine);
     font-weight: var(--f-weight-bold);
-    letter-spacing: var(--acc-track);
+    letter-spacing: var(--track);
     text-transform: uppercase;
     color: var(--ts);
 }
@@ -71,12 +77,14 @@
     min-height: 18px;
     margin: 0 0 10px;
     font-size: var(--f-size-xs);
+    font-weight: var(--f-weight-semibold);
     color: var(--d);
 }
 
 /* ---------- 3. NÚT ---------- */
 .acc-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
 
+/* nút phụ: viền mảnh, chữ hoa giãn chữ; rê chuột thì viền đậm */
 .acc-actions button,
 #lo-ov .lo-act .acc-lo {
     min-height: 46px;
@@ -87,20 +95,21 @@
     font-family: var(--f-family);
     font-size: var(--f-size-xs);
     font-weight: var(--f-weight-bold);
-    letter-spacing: .14em;
+    letter-spacing: var(--track-wide);
     text-transform: uppercase;
     cursor: pointer;
-    transition: background .2s, border-color .2s;
+    transition: background .2s, border-color .2s, color .2s;
 }
 .acc-actions button:hover,
 #lo-ov .lo-act .acc-lo:hover { background: var(--hover-bg); border-color: var(--t); }
 
-.acc-actions #acc-save { border-color: var(--t); background: var(--t); color: var(--sf); }
-.acc-actions #acc-save:hover { opacity: .85; }
+/* nút chính: đặc màu đen, rê chuột thì đảo thành nút viền (giống .btn-sm ở style.css) */
+.acc-actions #acc-save { border-color: var(--p); background: var(--p); color: var(--white); }
+.acc-actions #acc-save:hover { background: var(--white); color: var(--p); }
 .acc-actions #acc-save:disabled { opacity: .5; cursor: wait; }
 
 #acc-dlg button:focus-visible,
-#lo-ov .lo-act .acc-lo:focus-visible { outline: 2px solid var(--t); outline-offset: 2px; }
+#lo-ov .lo-act .acc-lo:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 /* ---------- 4. HỘP THOẠI ĐĂNG XUẤT ---------- */
 #lo-ov .lo-act { flex-direction: column; align-items: stretch; gap: 8px; }
@@ -108,7 +117,7 @@
 
 /* ---------- 5. MOBILE ---------- */
 @media (max-width: 600px) {
-    #acc-dlg { padding: 18px 16px; }
+    #acc-dlg { padding: 20px 16px; }
     .acc-field input,
     .acc-field select { font-size: 16px; } /* tránh iPhone tự phóng to */
 }
@@ -116,8 +125,8 @@
 /* Nút phụ trong hộp thoại Đăng xuất: cùng kiểu chữ với nút "Đăng xuất" */
 #lo-ov .lo-act .acc-lo {
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--f-size-sm);
+    font-weight: var(--f-weight-bold);
     letter-spacing: normal;
     text-transform: none;
 }
