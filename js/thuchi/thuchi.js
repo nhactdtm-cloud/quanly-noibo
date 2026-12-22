@@ -20,7 +20,15 @@ const ThuChiModule = {
         const ds = layDS();
         if (!ds.length || document.activeElement !== inp || inp.value.trim()) { box.style.display = 'none'; return; }
         box.innerHTML = ds.map(([v, t]) => `<div class="goi-y-item" data-v="${v}">${t}</div>`).join('');
-        box.querySelectorAll('.goi-y-item').forEach(d => d.onmousedown = e => { e.preventDefault(); inp.value = d.dataset.v; box.style.display = 'none'; });
+box.querySelectorAll('.goi-y-item').forEach(d => {
+    d.onmousedown = e => e.preventDefault();   // giữ con trỏ ở ô số tiền
+    d.onclick = e => {                          // chạm xong mới đóng gợi ý
+        e.preventDefault();
+        e.stopPropagation();
+        inp.value = d.dataset.v;
+        box.style.display = 'none';
+    };
+});
         box.style.display = 'block';
     },
 
