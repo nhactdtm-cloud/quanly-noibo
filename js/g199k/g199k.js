@@ -33,10 +33,15 @@ const R199kModule = {
         document.getElementById('r-s-new').addEventListener('click', () => this.setMode('NEW'));
         document.getElementById('r-s-renew').addEventListener('click', () => this.setMode('RENEW'));
 
-        document.getElementById('r-gid').addEventListener('input', () => {
-            tựĐộngTìmKiếmKháchHàng(this, 'GID');
-            this.capNhatKhungChamSocKhachHang();
-        });
+document.getElementById('r-gid').addEventListener('input', (e) => {
+    // Xóa hết GID ở tab GIA HẠN -> trả form và danh sách về ban đầu
+    if (this.mode === 'RENEW' && !e.target.value.trim()) {
+        this.khoiPhucBanDau();
+        return;
+    }
+    tựĐộngTìmKiếmKháchHàng(this, 'GID');
+    this.capNhatKhungChamSocKhachHang();
+});
 
         document.getElementById('btn-add-r199k').addEventListener('click', () => this.submitR199k());
 
@@ -222,6 +227,23 @@ const R199kModule = {
         };
     },
 
+khoiPhucBanDau: function() {
+    // Xóa thông tin khách vừa tìm
+    ['r-name', 'r-gmail', 'r-goi', 'r-start'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    this.tínhNgàyKếtThúc(); // ngày bắt đầu về hôm nay, tiền về 0, bỏ tick ưu đãi
+
+    // Hiện lại toàn bộ danh sách
+    if (this.fullMembers && this.renderDanhSach) {
+        this.cachedMembers = this.fullMembers;
+        this.renderDanhSach(this.fullMembers);
+    } else {
+        this.taiDanhSachThanhVienTheoUser();
+    }
+},
+
     taiDanhSachThanhVienTheoUser: function() {
         const container = document.getElementById('r199k-member-container'); if (!container) return;
         const cleanUrl = this.FB_URL.replace(/\/$/, '');
@@ -262,6 +284,8 @@ const R199kModule = {
             };
         };
 
+        this.renderDanhSach = renderGiaoDienSieuToc;
+
         const filterElement = document.getElementById('filterStatus'); if (filterElement) filterElement.onchange = () => { if(this.cachedMembers) renderGiaoDienSieuToc(this.cachedMembers); };
 
         this.memberEventSource.addEventListener('put', (e) => {
@@ -298,6 +322,7 @@ const R199kModule = {
                 });
 
             this.cachedMembers = allInvoices;
+            this.fullMembers = allInvoices;
             renderGiaoDienSieuToc(allInvoices);
         });
     },
