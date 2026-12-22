@@ -154,8 +154,12 @@ document.getElementById('r-gid').addEventListener('input', (e) => {
         const members = [{ ...found, gid: gid, name: name, goi: found.goi || '' }];
         this.cachedMembers = members;
 
-        const filter = document.getElementById('filterStatus');
-        const status = filter ? filter.value : 'ALL';
+const filter = document.getElementById('filterStatus');
+if (filter) {
+    if (!this.locTruocKhiTim) this.locTruocKhiTim = filter.value; // nhớ bộ lọc cũ
+    filter.value = 'ALL';                                          // chuyển sang Xem tất cả
+}
+const status = 'ALL';
 
         const filteredData = members.filter(item => {
             const goi = String(item.goi || '').trim();
@@ -234,6 +238,10 @@ khoiPhucBanDau: function() {
         if (el) el.value = '';
     });
     this.tínhNgàyKếtThúc(); // ngày bắt đầu về hôm nay, tiền về 0, bỏ tick ưu đãi
+
+const filter = document.getElementById('filterStatus');
+if (filter && this.locTruocKhiTim) filter.value = this.locTruocKhiTim;
+this.locTruocKhiTim = null;
 
     // Hiện lại toàn bộ danh sách
     if (this.fullMembers && this.renderDanhSach) {
@@ -862,3 +870,91 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }, true);
 })();
+
+
+// ==========================================================================
+// HÀM DÙNG CHUNG: TỰ ĐỘNG TÌM KHÁCH HÀNG CHO FORM R199K (type: 'GID' hoặc 'NAME')
+// ==========================================================================
+function tựĐộngTìmKiếmKháchHàng(context, type = 'GID') {
+    if (context.mode !== 'RENEW' || context.isAutofilling) return;
+
+    const iG = document.getElementById('r-gid'),
+          iN = document.getElementById('r-name'),
+          iGm = document.getElementById('r-gmail'),
+          sG = document.getElementById('r-goi');
+
+    if (!iG || !iN) return; // Chặn lỗi crash nếu giao diện thiếu thẻ HTML cốt lõi
+
+    let kw = type === 'GID' ? iG.value.trim().toUpperCase() : iN.value.trim();
+
+    // BỘ LỌC CHẶN LỖI: Không tìm kiếm nếu từ khóa là chữ "ADMIN", "CHỜ TỰ ĐỘNG" hoặc trống rỗng
+    if (kw === "ADMIN" || kw === "CHỜ TỰ ĐỘNG" || kw === "") return;
+    if ((type === 'GID' && kw.length < 5) || (type === 'NAME' && kw.length < 3)) return;
+
+    const cId = ++context.searchId, cleanUrl = context.FB_URL.replace(/\/$/, '');
+
+    fetch(`${cleanUrl}/r199k_members.json${context.FB_KEY ? '?auth=' + context.FB_KEY : ''}`)
+    .then(r => r.ok ? r.json() : Promise.reject())
+    .then(res => {
+        if (cId !== context.searchId || !res) return;
+
+        let allInvoices = [];
+        Object.keys(res).forEach(gidKey => {
+            if (res[gidKey] && typeof res[gidKey] === 'object') {
+                Object.keys(res[gidKey]).forEach(invoiceKey => {
+                    let invData = res[gidKey][invoiceKey];
+                    if (invData && typeof invData === 'object') {
+                        allInvoices.push({
+                            ...invData,
+                            hoaDon: invoiceKey,
+                            gid: invData.gid || gidKey
+                        });
+                    }
+                });
+            }
+        });
+
+        let customerRows = allInvoices.filter(i => type === 'GID' ? (i.gid || '').toUpperCase() === kw : (i.name || '').toLowerCase().includes(kw.toLowerCase()));
+
+        if (customerRows.length > 0) {
+const so = s => String(s || '').split('/').reverse().join('');
+let found = customerRows
+    .filter(i => i.gid === customerRows[0].gid)
+    .sort((a, b) => so(b.start).localeCompare(so(a.start)) || so(b.end).localeCompare(so(a.end)))[0];
+
+            // Đưa khách hàng vừa tìm được lên đầu danh sách
+            if (typeof context.capNhatDanhSachTimKiem === 'function') {
+                context.capNhatDanhSachTimKiem(found);
+            }
+
+            context.currentGhiChu = found.ghiChu || "";
+            context.isAutofilling = true;
+
+            type === 'GID' ? (iN.value = found.name) : (iG.value = found.gid);
+            if (iGm) iGm.value = found.gmail || "";
+
+if (sG && found.goi && found.goi !== 'HẾT HẠN') {
+                // RENEW: giữ nguyên gói đang chọn, chỉ điền khi chưa chọn gói
+                if (!sG.value.trim()) sG.value = found.goi.toString().trim().toUpperCase();
+                sG.dispatchEvent(new Event('change'));
+            }
+
+            // Kích hoạt hàm xử lý ngày kết thúc (nếu file gọi có khai báo)
+            if (typeof context.tínhNgàyKếtThúc === 'function') {
+                context.tínhNgàyKếtThúc();
+            }
+
+            if (typeof NotiModule !== 'undefined') {
+                NotiModule.show(`Đã tìm thấy: ${found.name}!`, "success");
+            }
+            setTimeout(() => context.isAutofilling = false, 100);
+        } else if (type === 'GID') {
+            if (typeof NotiModule !== 'undefined') {
+                NotiModule.show(`Không thấy khách hàng: ${kw}`, "error");
+            }
+        }
+    }).catch(e => {
+        console.log("Lỗi hệ thống truy vấn:", e);
+        context.isAutofilling = false;
+    });
+}
