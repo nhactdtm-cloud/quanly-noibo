@@ -8,20 +8,22 @@ function moChiTietHoaDon(maHD) {
           b = document.getElementById('detailDeleteBtn');
           
     if (m) m.classList.add('active');
-if (b) { 
-    b.removeAttribute('style'); 
-    b.innerHTML = `
-        <div class="detail-actions-area">
-            <button class="ui-btn-print" onclick="inHoaDon('${maHD}')"><span data-emoji="may-in"></span> IN HÓA ĐƠN</button>
-            <!-- 🎯 Gọi hàm tạo nút xóa chung từ UIButton: -->
-            ${UIButton.deleteCircle(`btn-del-hd-${maHD}`, 'Xóa hóa đơn')}
-        </div>
-    `;
+    if (b) { 
+        const role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
+        const duocSua = role === 'MASTER' || role === 'MANAGER';
+        b.removeAttribute('style'); 
+        b.innerHTML = `
+            <div class="detail-actions-area">
+                <button class="ui-btn-print" onclick="inHoaDon('${maHD}')"><span data-emoji="may-in"></span> IN HÓA ĐƠN</button>
+                ${duocSua ? `<button type="button" class="ui-btn-print" onclick="suaHoaDon('${maHD}')"><img src="${ICON_BASE_PATH}${ICON_LIBRARY['chinh-sua']}" width="14" height="14" alt=""> SỬA</button>` : ''}
+                <!-- 🎯 Gọi hàm tạo nút xóa chung từ UIButton: -->
+                ${UIButton.deleteCircle(`btn-del-hd-${maHD}`, 'Xóa hóa đơn')}
+            </div>
+        `;
 
-    // 🎯 Gán chức năng xóa ngay phía dưới:
-    UIButton.setupDeleteEvent(`btn-del-hd-${maHD}`, () => xoaHoaDon(maHD));
-}
-
+        // 🎯 Gán chức năng xóa ngay phía dưới:
+        UIButton.setupDeleteEvent(`btn-del-hd-${maHD}`, () => xoaHoaDon(maHD));
+    }
 
     const item = (ThuChiModule.duLieuGiaoDichHomNay || []).find(d => d.hoaDon === maHD);
     if (item) {
@@ -38,6 +40,7 @@ if (b) {
             </div>
             <div class="detail-row"><span class="detail-label">Thời Gian:</span><span class="detail-value">${item.thoiGian || 'Không có dữ liệu'}</span></div>
             <div class="detail-row"><span class="detail-label">Khách Hàng:</span><span class="detail-value">${item.khachHang || '-'}</span></div>
+            ${item.phone ? `<div class="detail-row"><span class="detail-label">Số Điện Thoại:</span><span class="detail-value">${item.phone}</span></div>` : ''}
             <div class="detail-row"><span class="detail-label">Ghi Chú:</span><span class="detail-value">${item.ghiChu || '-'}</span></div>
             <div class="detail-row"><span class="detail-label">Quản Lý (Loại):</span><span class="detail-value" style="color:${isThu?'green':'red'}">${item.mode}</span></div>
             <div class="detail-row"><span class="detail-label">Loại GD:</span><span class="detail-value">${item.loaiGd || '-'}</span></div>
@@ -50,7 +53,12 @@ if (b) {
     }
 }
 
-
+// Đóng cửa sổ chi tiết rồi mở chế độ sửa (quyền được kiểm tra lại trong batDauSua)
+function suaHoaDon(maHD) {
+    if (typeof ThuChiModule.batDauSua !== 'function') return NotiModule.show('Chưa cập nhật file thuchi.js!', 'error');
+    document.getElementById('detailModal')?.classList.remove('active', 'show');
+    ThuChiModule.batDauSua(maHD);
+}
 
 function khoiTaoModalHTML() {
     if (document.getElementById('detailModal')) return; const mD = document.createElement('div');

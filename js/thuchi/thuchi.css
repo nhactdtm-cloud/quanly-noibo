@@ -77,8 +77,18 @@
 }
 
 /* Khung bọc nút: ẩn phần đệm phía trên, chỉ còn đúng cái nút */
-#p-t .card > *:has(> .btn-sm) > :not(.btn-sm) {
+#p-t .card > *:has(> .btn-sm) > :not(.btn-sm, .ds-cancel) {
     display: none !important;
+}
+
+/* đang sửa: [✕ HỦY] [LƯU CHỈNH SỬA] cùng một hàng */
+#p-t .card .gr.dang-sua { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3fr); column-gap: 12px; }
+#p-t .ds-cancel {
+    height: var(--form-btn-h); padding: 0; cursor: pointer;
+    border: 1px solid var(--t); border-radius: var(--r-sm);
+    background: transparent; color: var(--t);
+    font-size: var(--f-size-xs); font-weight: var(--f-weight-bold);
+    letter-spacing: .14em; text-transform: uppercase;
 }
 
 /* ---------- 3. CỘT PHẢI ---------- */
@@ -292,4 +302,10 @@
 @media (max-width: 600px) {
     #p-t .card { padding: 18px 16px; column-gap: 16px; }
     .stat-sidebar, .quick-history { padding-left: 16px; padding-right: 16px; }
+}
+
+/* nút SỬA nhỏ hơn nút IN HÓA ĐƠN */
+.ui-btn-print + .ui-btn-print {
+    min-width: 90px !important;
+    padding: 0 16px !important;
 }

@@ -39,6 +39,113 @@ const ThuChiModule = {
 
     hienGoiYKhach() { this.goiY('kh', () => ['Không Tên', 'Offline'].map(v => [v, v])); },
 
+    // ================= CHỈNH SỬA HÓA ĐƠN (chỉ MASTER / MANAGER) =================
+    dangSua: null, dangLuu: false,
+
+    coQuyenSua() { return ['MASTER', 'MANAGER'].includes((localStorage.getItem('loggedRole') || '').trim().toUpperCase()); },
+
+    urlDon(hd) { return `${this.FB_URL.replace(/\/$/, '')}/thuchi/${hd}.json${this.FB_KEY ? '?auth=' + this.FB_KEY : ''}`; },
+
+    urlR199(path) { return `${this.FB_URL.replace(/\/$/, '')}/r199k_members/${path}.json${this.FB_KEY ? '?auth=' + this.FB_KEY : ''}`; },
+
+    // Tên / SĐT: mọi lần gia hạn của khách. Số tiền: chỉ hóa đơn đang sửa
+    async dongBoR199(gid, hd, name, phone, tien) {
+        const r = await fetch(this.urlR199(gid)); if (!r.ok) throw new Error(r.status);
+        const ds = await r.json(); if (!ds) return;
+        const capNhat = {};
+        Object.keys(ds).filter(k => ds[k] && ds[k].hoaDon).forEach(k => { capNhat[`${k}/name`] = name; capNhat[`${k}/phone`] = phone; });
+        if (ds[hd]) capNhat[`${hd}/tien`] = String(tien);
+        const p = await fetch(this.urlR199(gid), { method: 'PATCH', body: JSON.stringify(capNhat) });
+        if (!p.ok) throw new Error(p.status);
+    },
+
+    async batDauSua(hd) {
+        if (!this.coQuyenSua()) return NotiModule.show("Từ chối quyền sửa!", "error");
+        if (this.dangLuu) return;
+        let don;
+        try { const r = await fetch(this.urlDon(hd)); if (!r.ok) throw new Error(r.status); don = await r.json(); }
+        catch (e) { console.error(e); return NotiModule.show("Không tải được hóa đơn!", "error"); }
+        if (!don) return NotiModule.show("Hóa đơn chưa đồng bộ hoặc đã bị xóa!", "error");
+        document.getElementById('btn-t')?.click();
+
+        const $ = id => document.getElementById(id);
+        this.sm(['THU TIỀN', 'THU'].includes(don.mode) ? 'THU' : 'CHI');   // đổi tab (tự thoát lượt sửa cũ)
+        this.dangSua = don;
+        // Đơn R199: lấy SĐT từ hồ sơ thành viên
+        let tv = null;
+        if (don.loaiGd === 'R199' && don.gid) {
+            try { tv = await (await fetch(this.urlR199(`${don.gid}/${hd}`))).json(); } catch (e) { console.warn(e); }
+            if (this.dangSua !== don) return;
+        }
+        const bo = v => v === '-' ? '' : (v || '');
+        $('kh').value = bo(don.khachHang);
+        if ($('kh-phone')) $('kh-phone').value = don.phone || '';
+        $('gc').value = bo(don.ghiChu);
+        if (![...$('lgd').options].some(o => o.value === don.loaiGd)) $('lgd').add(new Option(don.loaiGd, don.loaiGd));
+        $('lgd').value = don.loaiGd;
+        $('st').value = don.soTien;
+        // Đơn R199: gói và loại giao dịch giữ nguyên (đổi gói/ngày ở trang R199)
+        if (don.loaiGd === 'R199') {
+            if ($('kh-phone')) $('kh-phone').value = don.phone || tv?.phone || '';
+            $('gc').readOnly = true;
+            $('lgd').disabled = true;
+        }
+
+        const btn = $('btn-add-data');
+        btn.disabled = false; btn.innerText = 'LƯU CHỈNH SỬA';
+        const huy = document.createElement('button');
+        huy.type = 'button'; huy.id = 'btn-huy-sua-tc'; huy.className = 'ds-cancel'; huy.textContent = '✕ Hủy';
+        huy.onclick = () => { this.thoatSua(); this.sm('THU'); };
+        btn.before(huy);
+        btn.parentElement.classList.add('dang-sua');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    thoatSua() {
+        if (!this.dangSua) return;
+        this.dangSua = null;
+        const gc = document.getElementById('gc'), lgdSel = document.getElementById('lgd');
+        if (gc) gc.readOnly = false;
+        if (lgdSel) lgdSel.disabled = false;
+        const huy = document.getElementById('btn-huy-sua-tc');
+        huy?.parentElement.classList.remove('dang-sua'); huy?.remove();
+        ['kh', 'kh-phone', 'gc', 'st'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+        this.giaiPhongNutBamLoi();
+    },
+
+    async luuSua() {
+        if (this.dangLuu) return;
+        const val = id => document.getElementById(id)?.value?.trim() || '';
+        const don = this.dangSua, kh = val('kh'), phone = val('kh-phone'), lgd = val('lgd'), st = Number(val('st'));
+        if (!this.coQuyenSua()) return NotiModule.show("Từ chối quyền sửa!", "error");
+        if (!kh) return NotiModule.show("Vui lòng nhập Tên Khách Hàng!", "error");
+        if (phone && !/^0\d{9}$/.test(phone)) return NotiModule.show("Số điện thoại phải gồm 10 số, bắt đầu bằng 0!", "error");
+        if (!lgd) return NotiModule.show("Vui lòng chọn Loại Giao Dịch!", "error");
+        if (!(st > 0)) return NotiModule.show("Vui lòng nhập số tiền hợp lệ lớn hơn 0!", "error");
+
+        const btn = document.getElementById('btn-add-data');
+        this.dangLuu = true; btn.disabled = true; btn.innerText = 'ĐANG LƯU...';
+        try {
+            const kiemTra = await fetch(this.urlDon(don.hoaDon));
+            if (!kiemTra.ok || !await kiemTra.json()) throw new Error('Hóa đơn không còn');
+            const r = await fetch(this.urlDon(don.hoaDon), { method: 'PATCH', body: JSON.stringify({
+                khachHang: kh, phone, ghiChu: val('gc') || '-', loaiGd: lgd, soTien: st,
+                nguoiSua: (localStorage.getItem('loggedUser') || '').trim().toUpperCase(),
+                thoiGianSua: new Date().toLocaleString('vi-VN')
+            }) });
+            if (!r.ok) throw new Error(r.status);
+            if (don.loaiGd === 'R199' && don.gid) await this.dongBoR199(don.gid, don.hoaDon, kh, phone, st);
+            NotiModule.show(`Đã cập nhật đơn ${don.hoaDon}!`, "success");
+            this.dangLuu = false;
+            this.thoatSua(); this.sm('THU');
+            this.isLoadingData = false; this.taiHoatDongHomNay();
+        } catch (e) {
+            console.error("Lỗi sửa:", e);
+            NotiModule.show("Lưu thất bại, vui lòng thử lại!", "error");
+            btn.innerText = 'LƯU CHỈNH SỬA';
+        } finally { this.dangLuu = false; btn.disabled = false; }
+    },
+
     init() { 
         this.iId(); 
         this.initLgdRong(); 
@@ -116,6 +223,7 @@ const ThuChiModule = {
     },
 
     sm(m) {
+        this.thoatSua();
         this.md = m; const bT = document.getElementById('s-thu'), bC = document.getElementById('s-chi'), sel = document.getElementById('lgd');
         if (bT && bC) bT.className = bC.className = 'seg-btn'; if (!sel) return; sel.innerHTML = ''; 
         const opt = new Option('Chọn loại giao dịch', ''); opt.disabled = opt.selected = opt.hidden = true; sel.add(opt);
@@ -126,6 +234,7 @@ const ThuChiModule = {
 
     subData() {
         const btnAdd = document.getElementById('btn-add-data'); if (btnAdd && btnAdd.disabled) return;
+        if (this.dangSua) return this.luuSua();
         const khRaw = document.getElementById('kh')?.value?.trim() || "";
         const phone = document.getElementById('kh-phone')?.value?.trim() || "";
         const kh = khRaw || "-", gc = document.getElementById('gc')?.value?.trim() || "-", lgd = document.getElementById('lgd')?.value, st = document.getElementById('st')?.value;
@@ -181,7 +290,7 @@ const ThuChiModule = {
         .finally(() => { this.isSyncing = false; let cQ = JSON.parse(localStorage.getItem('thuchi_queue')) || []; if (cQ.length > 0) setTimeout(() => this.processQueue(), 500); });
     },
 
-    giaiPhongNutBamLoi() { const b = document.getElementById('btn-add-data'); if (b) { b.disabled = false; b.innerText = "NHẬP DỮ LIỆU"; b.style.background = ""; } },
+    giaiPhongNutBamLoi() { const b = document.getElementById('btn-add-data'); if (b && !this.dangLuu) { b.disabled = false; b.innerText = this.dangSua ? "LƯU CHỈNH SỬA" : "NHẬP DỮ LIỆU"; b.style.background = ""; } },
 
     taiHoatDongHomNay() {
         if (this.isLoadingData) { console.warn("Safari đang đợi..."); this.isLoadingData = false; } this.isLoadingData = true;
