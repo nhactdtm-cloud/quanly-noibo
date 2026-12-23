@@ -732,3 +732,15 @@
         opacity: .7;
     }
 }
+
+/* ---------- PC: GID riêng 1 dòng ---------- */
+@media screen and (min-width: 1025px) {
+    #p-g .card .gr:has(#r-gid) {
+        grid-column: span 2;
+    }
+
+    /* Bỏ khoảng cách thừa phía trên ô Tên khách hàng */
+    #p-g .card .gr:has(#r-name) {
+        margin-top: 0 !important;
+    }
+}
