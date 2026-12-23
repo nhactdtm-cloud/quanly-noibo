@@ -219,10 +219,14 @@
     box-sizing: border-box;
 }
 
-/* Hàng đầu (GID) đẩy xuống thoáng; hàng nút ép sát */
-#p-g .card .gr:has(#r-gid) {
-    grid-column: span 2;
+#p-g .card .gr:has(#r-gid),
+#p-g .card .gr:has(#r-name) {
     margin-top: 18px !important;
+}
+@media (max-width: 600px) {
+    #p-g .card .gr:has(#r-gid),
+    #p-g .card .gr:has(#r-name) { grid-column: span 2; }
+    #p-g .card .gr:has(#r-name) { margin-top: 0 !important; }
 }
 #p-g .card .gr:has(#btn-add-r199k) {
     grid-column: span 2;

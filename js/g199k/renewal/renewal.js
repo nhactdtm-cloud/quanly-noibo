@@ -54,7 +54,7 @@ const RenewalModule = {
         }).catch(e => { console.error("Lỗi dọn CRM:", e); return false; });
     },
 
-hienThiLichSuGiaHan(gid) {
+    hienThiLichSuGiaHan(gid) {
         if (!gid) return; this.khoiTaoKhungGiaoDien();
         const hC = document.getElementById('renewal-history-list'), tC = document.getElementById('renewal-history-title');
         tC.innerText = `Đang tải lịch sử: ${gid}...`; hC.innerHTML = '<div class="renewal-loading">Đang tải lịch sử...</div>';
@@ -63,37 +63,36 @@ hienThiLichSuGiaHan(gid) {
         fetch(`${cfg.url}/r199k_members/${gid}.json?_nocache=${Date.now()}${cfg.key ? '&auth='+cfg.key : ''}`)
         .then(r => r.ok ? r.json() : Promise.reject()).then(res => {
             if (!res) { hC.innerHTML = '<div class="renewal-empty"><div data-emoji="warning"></div>Không có lịch sử dữ liệu.</div>'; return; }
-            
+
             let invoiceObj = res;
             if (res.history) {
-                invoiceObj = res.history; 
+                invoiceObj = res.history;
             }
-            
+
             // Chuyển đối tượng Object từ Firebase thành mảng các hóa đơn sạch
             let data = Object.values(invoiceObj).filter(item => item && typeof item === 'object' && item.hoaDon);
-            
+
             if (data.length === 0) {
                 hC.innerHTML = '<div class="renewal-empty"><div data-emoji="warning"></div>Không tìm thấy bản ghi hóa đơn hợp lệ.</div>';
                 return;
             }
 
             tC.innerText = `KH: ${res.name || data[0]?.name || "Thành viên"} (${gid})`; hC.innerHTML = '';
-            
-            // 🌟 1. THUẬT TOÁN MỚI: Sắp xếp GIẢM DẦN theo mã Hóa Đơn (Hóa đơn mới nhất, sinh sau cùng sẽ lên ĐẦU mảng)
+
+            // Sắp xếp GIẢM DẦN theo mã Hóa Đơn (mới nhất lên đầu)
             data.sort((a, b) => (b.hoaDon || '').localeCompare(a.hoaDon || ''));
-            
-            // 🌟 2. Đánh số Lần: Phần tử đầu tiên (Mới nhất) sẽ là Lần 1, cũ hơn tăng dần thành Lần 2, Lần 3... khớp 100% hình vẽ
+
+            // Đánh số Lần: mới nhất = Lần 1
             data.forEach((item, idx) => {
-                item.soLanGiaHanThucTe = idx + 1; 
+                item.soLanGiaHanThucTe = idx + 1;
             });
-            
-            // Vì mảng đã được sắp xếp sẵn mới nhất lên đầu ở bước 1, chúng ta lặp render trực tiếp ra giao diện luôn
+
             data.forEach((item) => {
                 const rowDiv = document.createElement('div'); rowDiv.className = `renewal-history-item ${item.goi === 'HẾT HẠN' ? 'cancelled' : ''}`;
                 const startFmt = item.start ? item.start.split('-').reverse().join('/') : '--/--/----';
-                
+
                 let diff = Number(item.ngayConLai !== undefined ? item.ngayConLai : 0);
-                
+
                 let labelDays = "";
                 if (item.goi === 'HẾT HẠN' || item.end === 'HỦY NGAY') {
                     labelDays = 'Hủy';
@@ -103,10 +102,8 @@ hienThiLichSuGiaHan(gid) {
                     labelDays = `Còn lại: ${diff} ngày`;
                 }
 
-                // 🛠️ ĐÃ SỬA: Chuẩn hóa class hệ thống dòng timeline và sử dụng UIButton tạo nút xóa chung dùng class .ui-btn-delete-circle
                 rowDiv.innerHTML = `
                     <div class="renewal-item-header">
-                        <!-- Hiển thị số lần thực tế đã băm ngược: Mới nhất = Lần 1 -->
                         <span class="renewal-badge-count">Lần ${item.soLanGiaHanThucTe}</span>
                         <span class="renewal-item-package">${item.goi || '1 THÁNG'}</span>
                     </div>
@@ -118,13 +115,15 @@ hienThiLichSuGiaHan(gid) {
                             <div class="renewal-invoice-text">Mã HD: ${item.hoaDon || 'Không có'}</div>
                         </div>
                         <div class="renewal-action-area">
+                            <button type="button" class="renewal-btn-edit" title="Chỉnh sửa">✎</button>
                             ${UIButton.deleteCircle(`btn-del-ls-${item.hoaDon}`, 'Xóa giao dịch lỗi')}
                         </div>
                     </div>
                 `;
 
-                // 🛠️ ĐÃ SỬA: Đẩy khối append vào DOM trước, sau đó dùng UIButton gán chức năng click xóa cực kỳ an toàn
                 hC.appendChild(rowDiv);
+
+                rowDiv.querySelector('.renewal-btn-edit').onclick = () => this.batDauSua(gid, item.hoaDon);
 
                 UIButton.setupDeleteEvent(`btn-del-ls-${item.hoaDon}`, () => {
                     // truyền cả hóa đơn (item) để biết ngày bắt đầu / kết thúc -> dọn CRM liên quan
@@ -134,8 +133,154 @@ hienThiLichSuGiaHan(gid) {
         }).catch(err => { console.error("Lỗi:", err); tC.innerText = `📜 Lịch Sử Gia Hạn: ${gid}`; hC.innerHTML = '<div class="renewal-empty"><div data-emoji="warning"></div>Không thể kết nối dữ liệu.</div>'; });
     },
 
+    // ======================================================================
+    // CHỈNH SỬA HÓA ĐƠN (sửa ngay trên form chính R199)
+    // ======================================================================
+    dangSua: null,      // { gid, hd, item }
+    dangLuu: false,
+    tinhNgayGoc: null,  // hàm tính ngày gốc của form
 
+    _bao(m, t = 'error') { typeof NotiModule !== 'undefined' ? NotiModule.show(m, t) : alert(m); },
+    _toVN(s) { return s.split('-').reverse().join('/'); },
 
+    async _goiFB(path, data) {
+        const cfg = this.getFBConfig(), q = cfg.key ? '?auth=' + cfg.key : '';
+        const r = await fetch(`${cfg.url}/${path}.json${q}`, data ? { method: 'PATCH', body: JSON.stringify(data) } : {});
+        if (!r.ok) throw new Error(r.status);
+        return r.json();
+    },
+
+    // Khi đang sửa: tính ngày nhưng KHÔNG ép ngày bắt đầu về hôm nay
+    _ganTinhNgay() {
+        if (this.tinhNgayGoc) return;
+        const M = this, goc = this.tinhNgayGoc = R199kModule.tínhNgàyKếtThúc;
+        R199kModule.tínhNgàyKếtThúc = function () {
+            if (!M.dangSua) return goc.call(this);
+            const goi = document.getElementById('r-goi').value, start = document.getElementById('r-start').value;
+            const tang = this.capNhatUuDai(goi);
+            if (!start || (goi !== '1 THÁNG' && goi !== '3 THÁNG')) return;
+            const [y, m, d] = start.split('-').map(Number);
+            const end = new Date(y, m - 1 + (goi === '3 THÁNG' ? 3 : 1) + tang, d);
+            document.getElementById('r-end').value = M._toVN(M._ngayTs(end));
+            document.getElementById('r-tien').value = goi === '3 THÁNG' ? '500000' : '199000';
+        };
+    },
+
+    async batDauSua(gid, hd) {
+        const role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
+        if (role !== 'MASTER' && role !== 'MANAGER') return this._bao('Từ chối quyền sửa!');
+
+        let item;
+        try { item = await this._goiFB(`r199k_members/${gid}/${hd}`); }
+        catch (e) { console.error(e); return this._bao('Không tải được hóa đơn!'); }
+        if (!item) return this._bao('Không tìm thấy hóa đơn!');
+
+        const $ = id => document.getElementById(id);
+        this.dongPopup();
+        this._ganTinhNgay();
+        if (R199kModule.mode !== 'RENEW') R199kModule.setMode('RENEW');
+        R199kModule.searchId++;              // bỏ lượt tìm kiếm đang chạy
+        R199kModule.isAutofilling = true;    // tạm tắt tự tìm kiếm khi đang sửa
+        this.dangSua = { gid, hd, item };
+
+        $('r-gid').value = gid;
+        $('r-gid').readOnly = true;
+        $('r-name').value = item.name || '';
+        if ($('r-phone')) $('r-phone').value = item.phone || '';
+        $('r-gmail').value = item.gmail || '';
+        $('r-goi').value = item.goi || '';
+        $('r-start').value = this._ymd(item.start);
+        $('r-promo').checked = !!item.uuDai;
+        R199kModule.capNhatUuDai(item.goi);
+        $('r-end').value = item.end || '';
+        $('r-tien').value = item.tien || 0;
+        ['r-goi', 'r-start', 'r-promo'].forEach(id => $(id).disabled = item.goi === 'HẾT HẠN');
+
+        $('btn-add-r199k').innerText = 'LƯU CHỈNH SỬA';
+        if (!$('btn-huy-sua')) {
+            const b = document.createElement('button');
+            b.type = 'button'; b.id = 'btn-huy-sua'; b.className = 'renewal-btn-cancel';
+            b.textContent = '✕ Hủy';
+            b.onclick = () => this.thoatSua();
+            $('btn-add-r199k').before(b);
+            b.parentElement.classList.add('renewal-editing');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    thoatSua() {
+        if (!this.dangSua) return;
+        const $ = id => document.getElementById(id);
+        this.dangSua = null;
+        R199kModule.isAutofilling = false;
+        $('btn-huy-sua')?.parentElement.classList.remove('renewal-editing');
+        $('btn-huy-sua')?.remove();
+        $('btn-add-r199k').innerText = 'NHẬP DỮ LIỆU BẢNG';
+        ['r-goi', 'r-start', 'r-promo'].forEach(id => $(id).disabled = false);
+        $('r-gid').value = '';
+        $('r-gid').readOnly = false;
+        if ($('r-phone')) $('r-phone').value = '';
+        R199kModule.khoiPhucBanDau();
+    },
+
+    async luuSua() {
+        if (this.dangLuu) return;
+        const $ = id => document.getElementById(id);
+        const val = id => $(id) ? $(id).value.trim() : '';
+        const { gid, hd, item } = this.dangSua;
+
+        const chung = { name: val('r-name'), gmail: val('r-gmail') };
+        if ($('r-phone')) chung.phone = val('r-phone');
+        if (!chung.name) return this._bao('Vui lòng nhập tên khách hàng!');
+        if (chung.phone && !/^0\d{9}$/.test(chung.phone)) return this._bao('Số điện thoại không hợp lệ!');
+
+        let rieng = {};
+        if (item.goi !== 'HẾT HẠN') {
+            const goi = val('r-goi'), start = val('r-start'), end = val('r-end');
+            if (goi !== '1 THÁNG' && goi !== '3 THÁNG') return this._bao('Khi sửa chỉ chọn 1 THÁNG hoặc 3 THÁNG!');
+            if (!start || !this._ymd(end)) return this._bao('Ngày không hợp lệ!');
+            const homNay = new Date(); homNay.setHours(0, 0, 0, 0);
+            const conLai = Math.round((new Date(this._ymd(end) + 'T00:00:00') - homNay) / 864e5);
+            rieng = {
+                goi, start: this._toVN(start), end, tien: val('r-tien'),
+                thangTang: R199kModule.thangTang, uuDai: R199kModule.thangTang > 0,
+                ngayConLai: Math.max(0, conLai)
+            };
+        }
+
+        const btn = $('btn-add-r199k');
+        this.dangLuu = true; btn.disabled = true; btn.innerText = 'ĐANG LƯU...';
+        try {
+            const tatCa = await this._goiFB(`r199k_members/${gid}`) || {};
+            if (!tatCa[hd]) throw new Error('Hóa đơn đã bị xóa');
+            const dsHD = Object.keys(tatCa).filter(k => tatCa[k] && tatCa[k].hoaDon);
+
+            // Tên / SĐT / Gmail: mọi lần gia hạn. Gói / ngày / tiền: chỉ hóa đơn đang sửa
+            const capNhat = {};
+            dsHD.forEach(k => Object.entries(chung).forEach(([f, v]) => capNhat[`${k}/${f}`] = v));
+            Object.entries(rieng).forEach(([f, v]) => capNhat[`${hd}/${f}`] = v);
+            await this._goiFB(`r199k_members/${gid}`, capNhat);
+
+            // Đồng bộ Thu Chi (chỉ đơn đang tồn tại)
+            await Promise.all(dsHD.map(async k => {
+                if (!await this._goiFB(`thuchi/${k}`)) return;
+                const tc = { khachHang: chung.name };
+                if (k === hd && rieng.goi) { tc.ghiChu = rieng.goi; tc.soTien = Number(rieng.tien); }
+                await this._goiFB(`thuchi/${k}`, tc);
+            }));
+
+            this._bao('Đã cập nhật thành công!', 'success');
+            this.thoatSua();
+            R199kModule.taiDanhSachThanhVienTheoUser();
+            if (typeof ThuChiModule !== 'undefined' && ThuChiModule.taiHoatDongHomNay) ThuChiModule.taiHoatDongHomNay();
+        } catch (e) {
+            console.error('Lỗi sửa:', e);
+            btn.innerText = 'LƯU CHỈNH SỬA';
+            this._bao('Lưu thất bại, vui lòng thử lại!');
+        } finally {
+            this.dangLuu = false; btn.disabled = false;
+        }
+    },
 
     xoaGiaoDichLoiByHoaDon(hoaDon, lanGiaHan, elementDiv, adminName, inv) {
         const role = (localStorage.getItem('loggedRole') || '').trim().toUpperCase();
@@ -147,7 +292,7 @@ hienThiLichSuGiaHan(gid) {
         const titleText = document.getElementById('renewal-history-title').innerText;
         const match = titleText.match(/\(([^)]+)\)/); const gid = match ? match[1] : null;
 
-        // 🌟 LUỒNG XÓA ĐỒNG BỘ: Xóa song song hóa đơn ở cả nhánh dòng tiền và nhánh lịch sử nhóm
+        // LUỒNG XÓA ĐỒNG BỘ: Xóa song song hóa đơn ở cả nhánh dòng tiền và nhánh lịch sử nhóm
         Promise.all([
             fetch(`${cfg.url}/thuchi/${hoaDon}.json${cfg.key ? '?auth='+cfg.key : ''}`, { method: "DELETE" }),
             gid ? fetch(`${cfg.url}/r199k_members/${gid}/${hoaDon}.json${cfg.key ? '?auth='+cfg.key : ''}`, { method: "DELETE" }) : Promise.resolve()
@@ -157,23 +302,22 @@ hienThiLichSuGiaHan(gid) {
             if (typeof R199kModule !== "undefined" && typeof R199kModule.refreshRenewList === 'function') R199kModule.refreshRenewList();
             NotiModule.show("Đã xóa giao dịch rác thành công!", "success"); elementDiv.remove();
 
-            // 🌟 ĐỒNG BỘ CRM: hóa đơn này liên quan CRM thì xóa luôn nội dung CRM đã tạo (tích thông báo, GIA HẠN MỚI / HỦY ĐĂNG KÍ)
+            // ĐỒNG BỘ CRM: hóa đơn này liên quan CRM thì xóa luôn nội dung CRM đã tạo
             this.donCRMKhiXoaHoaDon(gid, inv).then(daXoa => {
                 if (daXoa && typeof NotiModule !== 'undefined') NotiModule.show("Đã xóa luôn nội dung CRM liên quan!", "success");
             });
-            
+
             const container = document.getElementById('renewal-history-list');
             if (container && container.children.length === 0) container.innerHTML = '<div class="renewal-empty"><div data-emoji="warning"></div>Không còn lịch sử gia hạn nào.</div>';
         })
         .catch(err => { elementDiv.style.opacity = "1"; elementDiv.style.pointerEvents = "auto"; alert("Lỗi mạng xóa thất bại!"); });
     },
 
-
     xoaKhachHangR199kNeuCần(gid, hoaDon) {
         if (!gid) return; const cfg = this.getFBConfig();
         fetch(`${cfg.url}/r199k_members/${gid}.json${cfg.key ? '?auth='+cfg.key : ''}`)
         .then(r => r.json()).then(res => {
-            // 🌟 LUỒNG ĐỒNG BỘ CACHE NGẦM: Tìm và xóa phần tử lỗi trong LocalStorage của máy
+            // LUỒNG ĐỒNG BỘ CACHE NGẦM: Tìm và xóa phần tử lỗi trong LocalStorage của máy
             const cacheKey = 'r199k_members_cache';
             let localData = []; try { localData = JSON.parse(localStorage.getItem(cacheKey)) || []; } catch(e) { localData = []; }
 
@@ -197,7 +341,7 @@ hienThiLichSuGiaHan(gid) {
                     // Cập nhật lại thông tin gói lưu ngầm trong máy bằng dữ liệu của hóa đơn còn lại mới nhất
                     let invoices = Object.values(res).filter(inv => inv && inv.hoaDon !== hoaDon);
                     invoices.sort((a, b) => (b.hoaDon || '').localeCompare(a.hoaDon || ''));
-                    
+
                     let idx = localData.findIndex(item => item.gid === gid);
                     if (idx !== -1 && invoices.length > 0) {
                         localData[idx] = { ...localData[idx], goi: invoices[0].goi, name: invoices[0].name };
@@ -211,7 +355,6 @@ hienThiLichSuGiaHan(gid) {
         }).catch(e => console.error("Lỗi dọn cache ngầm:", e));
     },
 
-
     khoiTaoKhungGiaoDien() {
         if (document.getElementById('renewal-history-popup')) { document.getElementById('renewal-history-popup').classList.add('show'); return; }
         const p = document.createElement('div'); p.id = 'renewal-history-popup'; p.className = 'renewal-popup-overlay show';
@@ -222,3 +365,13 @@ hienThiLichSuGiaHan(gid) {
     dongPopup() { const p = document.getElementById('renewal-history-popup'); if (p) p.classList.remove('show'); },
     dinhDangNgay(dStr) { if (!dStr) return '--/--/----'; if (dStr.includes('/')) return dStr; const [y, m, d] = dStr.split('-'); return y && m && d ? `${d}/${m}/${y}` : dStr; }
 };
+
+// Đang sửa: nút đen = LƯU, đổi tab = thoát (bắt trước sự kiện cũ của form)
+document.addEventListener('click', e => {
+    if (!RenewalModule.dangSua) return;
+    if (e.target.closest('#r-s-new, #r-s-renew')) return RenewalModule.thoatSua();
+    if (e.target.closest('#btn-add-r199k')) {
+        e.stopPropagation(); e.preventDefault();
+        RenewalModule.luuSua();
+    }
+}, true);

@@ -57,6 +57,11 @@ document.getElementById('r-gid').addEventListener('input', (e) => {
             if (inputGmail) inputGmail.value = "";
         }, 200);
 
+
+document.getElementById('r-phone').addEventListener('input', e => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+}); 
+
         this.setMode('NEW');
     },
 
@@ -91,6 +96,7 @@ document.getElementById('r-gid').addEventListener('input', (e) => {
 
             const inputGmail = document.getElementById('r-gmail');
             if (inputGmail) inputGmail.value = "";
+            document.getElementById('r-phone').value = "";
 
             if (cskhGroup) cskhGroup.classList.remove('d-none');
             if (memberListGroup) memberListGroup.classList.add('d-none');
@@ -233,7 +239,7 @@ const status = 'ALL';
 
 khoiPhucBanDau: function() {
     // Xóa thông tin khách vừa tìm
-    ['r-name', 'r-gmail', 'r-goi', 'r-start'].forEach(id => {
+    ['r-name', 'r-phone', 'r-gmail', 'r-goi', 'r-start'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
     });
@@ -562,6 +568,13 @@ this.locTruocKhiTim = null;
             return;
         }
 
+const phone = document.getElementById('r-phone').value.trim();
+if (phone && !/^0\d{9}$/.test(phone)) {
+    if (typeof NotiModule !== 'undefined') NotiModule.show("Số điện thoại phải gồm 10 số, bắt đầu bằng 0!", "error");
+    document.getElementById('r-phone').focus();
+    return;
+}
+
         if (!goi || goi === "") {
             if (typeof NotiModule !== 'undefined') {
                 NotiModule.show("Bạn chưa chọn gói đăng kí!", "error");
@@ -618,7 +631,7 @@ this.locTruocKhiTim = null;
         this.isSubmitting = true;
 
         const payload = {
-            action: this.mode, gid, name, gmail, goi,
+            action: this.mode, gid, name, phone, gmail, goi,
             start: formattedStart, end: formattedEnd, tien, hoaDon, adminName,
             ngayConLai: this.ngayConLaiThucTe || 0,
             uuDai: thangTang > 0,      // có tick ưu đãi hay không
@@ -932,6 +945,7 @@ let found = customerRows
 
             type === 'GID' ? (iN.value = found.name) : (iG.value = found.gid);
             if (iGm) iGm.value = found.gmail || "";
+            document.getElementById('r-phone').value = found.phone || "";
 
 if (sG && found.goi && found.goi !== 'HẾT HẠN') {
                 // RENEW: giữ nguyên gói đang chọn, chỉ điền khi chưa chọn gói
