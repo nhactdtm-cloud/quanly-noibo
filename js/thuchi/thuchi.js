@@ -20,15 +20,15 @@ const ThuChiModule = {
         const ds = layDS();
         if (!ds.length || document.activeElement !== inp || inp.value.trim()) { box.style.display = 'none'; return; }
         box.innerHTML = ds.map(([v, t]) => `<div class="goi-y-item" data-v="${v}">${t}</div>`).join('');
-box.querySelectorAll('.goi-y-item').forEach(d => {
-    d.onmousedown = e => e.preventDefault();   // giữ con trỏ ở ô số tiền
-    d.onclick = e => {                          // chạm xong mới đóng gợi ý
-        e.preventDefault();
-        e.stopPropagation();
-        inp.value = d.dataset.v;
-        box.style.display = 'none';
-    };
-});
+        box.querySelectorAll('.goi-y-item').forEach(d => {
+            d.onmousedown = e => e.preventDefault();   // giữ con trỏ ở ô số tiền
+            d.onclick = e => {                          // chạm xong mới đóng gợi ý
+                e.preventDefault();
+                e.stopPropagation();
+                inp.value = d.dataset.v;
+                box.style.display = 'none';
+            };
+        });
         box.style.display = 'block';
     },
 
@@ -43,6 +43,11 @@ box.querySelectorAll('.goi-y-item').forEach(d => {
         this.iId(); 
         this.initLgdRong(); 
         this.hienGoiYKhach();
+
+        // Ô số điện thoại: chỉ cho nhập số, tối đa 10
+        document.getElementById('kh-phone')?.addEventListener('input', e => {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+        });
 
         // TỰ ĐỘNG ĐIỀN SỐ TIỀN PACK NHẠC 199K + HIỆN GỢI Ý NHẠC LẺ
         const selectLGD = document.getElementById('lgd');
@@ -122,12 +127,18 @@ box.querySelectorAll('.goi-y-item').forEach(d => {
     subData() {
         const btnAdd = document.getElementById('btn-add-data'); if (btnAdd && btnAdd.disabled) return;
         const khRaw = document.getElementById('kh')?.value?.trim() || "";
+        const phone = document.getElementById('kh-phone')?.value?.trim() || "";
         const kh = khRaw || "-", gc = document.getElementById('gc')?.value?.trim() || "-", lgd = document.getElementById('lgd')?.value, st = document.getElementById('st')?.value;
 
         // BẮT BUỘC NHẬP TÊN KHÁCH HÀNG
         if (!khRaw || khRaw === "-") {
             document.getElementById('kh')?.focus();
             return NotiModule.show("Vui lòng nhập Tên Khách Hàng!", "error");
+        }
+        // SĐT không bắt buộc, nhưng đã nhập thì phải đúng
+        if (phone && !/^0\d{9}$/.test(phone)) {
+            document.getElementById('kh-phone')?.focus();
+            return NotiModule.show("Số điện thoại phải gồm 10 số, bắt đầu bằng 0!", "error");
         }
         if (!lgd || lgd === "Chọn loại giao dịch") return NotiModule.show("Vui lòng chọn Loại Giao Dịch cụ thể!", "error");
         if (!st || isNaN(st) || Number(st) <= 0) return NotiModule.show("Vui lòng nhập số tiền hợp lệ lớn hơn 0!", "error");
@@ -140,13 +151,13 @@ box.querySelectorAll('.goi-y-item').forEach(d => {
         NotiModule.show(`Đã lưu đơn ${hoaDon}! Đang đồng bộ...`, "success");
 
         // Xóa trống các ô nhập liệu sau khi lưu (ô tìm hóa đơn giữ nguyên)
-        ['kh', 'gc', 'st'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = ""; });
+        ['kh', 'kh-phone', 'gc', 'st'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).value = ""; });
 
         let queue = JSON.parse(localStorage.getItem('thuchi_queue')) || []; const bY = new Date();
         const thoiGianTao = bY.toLocaleDateString('vi-VN') + ' ' + bY.toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'});
         const ngayGiaoDich = bY.getFullYear() + '-' + String(bY.getMonth() + 1).padStart(2, '0') + '-' + String(bY.getDate()).padStart(2, '0');
 
-        queue.push({ hoaDon, khachHang: kh, ghiChu: gc, loaiGd: lgd, soTien: numSt, mode: this.md === 'THU' ? 'THU TIỀN' : 'CHI TIỀN', adminName: admin, thoiGian: thoiGianTao, ngayGiaoDich });
+        queue.push({ hoaDon, khachHang: kh, phone, ghiChu: gc, loaiGd: lgd, soTien: numSt, mode: this.md === 'THU' ? 'THU TIỀN' : 'CHI TIỀN', adminName: admin, thoiGian: thoiGianTao, ngayGiaoDich });
         localStorage.setItem('thuchi_queue', JSON.stringify(queue)); this.initLgdRong(); this.processQueue();
     },
 
@@ -233,17 +244,17 @@ box.querySelectorAll('.goi-y-item').forEach(d => {
         }).catch(err => console.error("Lỗi tải:", err)).finally(() => this.isLoadingData = false);
     },
 
-saoChepMa(maHD) {
-    const xong = () => NotiModule.show(`Đã sao chép: ${maHD}`, 'success');
-    if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(maHD).then(xong).catch(() => NotiModule.show('Không sao chép được!', 'error'));
-    } else {
-        // Dự phòng khi clipboard API bị chặn
-        const t = document.createElement('textarea');
-        t.value = maHD; document.body.appendChild(t); t.select();
-        document.execCommand('copy'); t.remove(); xong();
-    }
-},
+    saoChepMa(maHD) {
+        const xong = () => NotiModule.show(`Đã sao chép: ${maHD}`, 'success');
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(maHD).then(xong).catch(() => NotiModule.show('Không sao chép được!', 'error'));
+        } else {
+            // Dự phòng khi clipboard API bị chặn
+            const t = document.createElement('textarea');
+            t.value = maHD; document.body.appendChild(t); t.select();
+            document.execCommand('copy'); t.remove(); xong();
+        }
+    },
 
     capNhatKhoiDoiSoat(arr) {
         const box = document.getElementById('mini-rows'); if (!box) return;
@@ -284,7 +295,7 @@ saoChepMa(maHD) {
                 }
             }
 
-return `<div class="ds-item" onclick="moChiTietHoaDon('${i.hoaDon}')">
+            return `<div class="ds-item" onclick="moChiTietHoaDon('${i.hoaDon}')">
     <div class="ds-info">
         <a href="javascript:void(0);" class="ds-link" title="Click để sao chép"
            onclick="event.stopPropagation(); ThuChiModule.saoChepMa('${i.hoaDon}')">${maHienThi}</a>

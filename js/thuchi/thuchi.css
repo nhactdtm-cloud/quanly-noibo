@@ -67,6 +67,9 @@
     grid-column: 1 / -1;
 }
 
+/* Khách hàng + Số điện thoại chung 1 hàng, Ghi chú trải ngang */
+#p-t .card .gr:has(#gc) { grid-column: 1 / -1; }
+
 /* Hàng cuối: nút NHẬP DỮ LIỆU trải ngang cả hàng, ngay dưới ô Số tiền */
 #p-t .card > *:has(> .btn-sm) {
     grid-column: 1 / -1;

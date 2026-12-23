@@ -115,7 +115,7 @@ const RenewalModule = {
                             <div class="renewal-invoice-text">Mã HD: ${item.hoaDon || 'Không có'}</div>
                         </div>
                         <div class="renewal-action-area">
-                            <button type="button" class="renewal-btn-edit" title="Chỉnh sửa">✎</button>
+                            <button type="button" class="renewal-btn-edit" title="Chỉnh sửa" aria-label="Chỉnh sửa"><img src="${ICON_BASE_PATH}${ICON_LIBRARY['chinh-sua']}" alt=""></button>
                             ${UIButton.deleteCircle(`btn-del-ls-${item.hoaDon}`, 'Xóa giao dịch lỗi')}
                         </div>
                     </div>
