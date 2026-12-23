@@ -304,8 +304,3 @@
     .stat-sidebar, .quick-history { padding-left: 16px; padding-right: 16px; }
 }
 
-/* nút SỬA nhỏ hơn nút IN HÓA ĐƠN */
-.ui-btn-print + .ui-btn-print {
-    min-width: 90px !important;
-    padding: 0 16px !important;
-}
