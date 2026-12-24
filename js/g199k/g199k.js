@@ -30,7 +30,9 @@ const R199kModule = {
         const promo = document.getElementById('r-promo');
         if (promo) promo.addEventListener('change', () => this.tínhNgàyKếtThúc());
 
-        document.getElementById('r-s-new').addEventListener('click', () => this.setMode('NEW'));
+        document.getElementById('r-s-new').addEventListener('click', () => {
+            if (this.mode !== 'NEW') this.setMode('NEW');
+        });
         document.getElementById('r-s-renew').addEventListener('click', () => this.setMode('RENEW'));
 
 document.getElementById('r-gid').addEventListener('input', (e) => {
@@ -57,10 +59,11 @@ document.getElementById('r-gid').addEventListener('input', (e) => {
             if (inputGmail) inputGmail.value = "";
         }, 200);
 
-
-document.getElementById('r-phone').addEventListener('input', e => {
-    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
-}); 
+        document.getElementById('r-phone').addEventListener('input', e => {
+            e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+            this.tựĐộngSinhGid();
+            this.capNhatKhungChamSocKhachHang();
+        });
 
         this.setMode('NEW');
     },
@@ -127,19 +130,27 @@ document.getElementById('r-phone').addEventListener('input', e => {
     tựĐộngSinhGid: function () {
         if (this.mode !== "NEW") return;
 
-        const nameInput = document.getElementById("r-name").value.trim();
+        const name = document.getElementById("r-name").value.trim();
+        const phone = document.getElementById("r-phone").value.trim();
         const inputGid = document.getElementById("r-gid");
 
-        if (nameInput === "") {
+        // Chỉ khi xóa hết cả tên và SĐT mới bỏ GID
+        if (!name && !phone) {
             inputGid.value = "TỰ ĐỘNG SINH";
             return;
         }
 
         // Đúng tên khách đang giữ thì dùng lại GID cũ
-        if (this.giuKhach && this.giuKhach.ten === nameInput.toLowerCase()) {
+        if (this.giuKhach && this.giuKhach.ten === name.toLowerCase()) {
             inputGid.value = this.giuKhach.gid;
             return;
         }
+
+        // Đã có GID thì giữ nguyên.
+        // Ngoại lệ: đang mang GID của khách cũ mà gõ sang tên khác thì phải cấp GID mới
+        const daCoGid = /^G\d{13,}$/.test(inputGid.value);
+        const laGidKhachCu = this.giuKhach && inputGid.value === this.giuKhach.gid;
+        if (daCoGid && (!laGidKhachCu || !name)) return;
 
         // G + 13 số timestamp + 3 số ngẫu nhiên (chống trùng)
         const rand = Math.floor(Math.random() * 1000).toString().padStart(3, "0");
