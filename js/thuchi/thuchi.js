@@ -233,7 +233,6 @@ const ThuChiModule = {
     },
 
     subData() {
-        if (document.getElementById('filter-date-range')?.value !== 'yesterday' && typeof G199kModule !== 'undefined' && typeof G199kModule.rRow === 'function') G199kModule.rRow(hoaDon, kh, gc, lgd, numSt, this.md, admin);
         const btnAdd = document.getElementById('btn-add-data'); if (btnAdd && btnAdd.disabled) return;
         if (this.dangSua) return this.luuSua();
         const khRaw = document.getElementById('kh')?.value?.trim() || "";
@@ -257,7 +256,9 @@ const ThuChiModule = {
         const numSt = Number(st), hoaDon = this.taoHoaDon();
         const admin = (localStorage.getItem('loggedUser') || (typeof UserModule !== 'undefined' && UserModule.uName) || "ADMIN").trim().toUpperCase();
 
-        if (typeof G199kModule !== 'undefined' && typeof G199kModule.rRow === 'function') G199kModule.rRow(hoaDon, kh, gc, lgd, numSt, this.md, admin);
+        // Đang xem Hôm Qua thì không chèn đơn mới (của hôm nay) vào bảng
+        const dangXemHomQua = document.getElementById('filter-date-range')?.value === 'yesterday';
+        if (!dangXemHomQua && typeof G199kModule !== 'undefined' && typeof G199kModule.rRow === 'function') G199kModule.rRow(hoaDon, kh, gc, lgd, numSt, this.md, admin);
         NotiModule.show(`Đã lưu đơn ${hoaDon}! Đang đồng bộ...`, "success");
 
         // Xóa trống các ô nhập liệu sau khi lưu (ô tìm hóa đơn giữ nguyên)
