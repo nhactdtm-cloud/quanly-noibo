@@ -233,6 +233,7 @@ const ThuChiModule = {
     },
 
     subData() {
+        if (document.getElementById('filter-date-range')?.value !== 'yesterday' && typeof G199kModule !== 'undefined' && typeof G199kModule.rRow === 'function') G199kModule.rRow(hoaDon, kh, gc, lgd, numSt, this.md, admin);
         const btnAdd = document.getElementById('btn-add-data'); if (btnAdd && btnAdd.disabled) return;
         if (this.dangSua) return this.luuSua();
         const khRaw = document.getElementById('kh')?.value?.trim() || "";
@@ -281,9 +282,13 @@ const ThuChiModule = {
         .then(r => r.ok ? r.json() : Promise.reject()).then(res => {
             if (res) {
                 let uQ = JSON.parse(localStorage.getItem('thuchi_queue')) || []; uQ.shift(); localStorage.setItem('thuchi_queue', JSON.stringify(uQ)); 
-                this.giaiPhongNutBamLoi(); this.totalOrders++;
-                currentItem.mode === 'THU TIỀN' ? (this.totalRevenue += Number(currentItem.soTien || 0)) : (this.totalExpense += Number(currentItem.soTien || 0));
-                this.uSt(); this.duLieuGiaoDichHomNay.push(currentItem); this.capNhatKhoiDoiSoat(this.duLieuGiaoDichHomNay); this.isSyncing = false;
+ this.giaiPhongNutBamLoi();
+if (document.getElementById('filter-date-range')?.value !== 'yesterday') {
+    this.totalOrders++;
+    currentItem.mode === 'THU TIỀN' ? (this.totalRevenue += Number(currentItem.soTien || 0)) : (this.totalExpense += Number(currentItem.soTien || 0));
+    this.uSt(); this.duLieuGiaoDichHomNay.push(currentItem); this.capNhatKhoiDoiSoat(this.duLieuGiaoDichHomNay);
+}
+this.isSyncing = false;
             } else { this.giaiPhongNutBamLoi(); }
         })
         .catch(err => { console.warn(`Đơn ${currentItem.hoaDon} chờ mạng.`, err); this.giaiPhongNutBamLoi(); })
@@ -315,9 +320,14 @@ const ThuChiModule = {
             const hN = new Date(); hN.setHours(0, 0, 0, 0); 
             const cN = hN.getFullYear() + '-' + String(hN.getMonth() + 1).padStart(2, '0') + '-' + String(hN.getDate()).padStart(2, '0');
             
-            if (range === 'today') {
-                raw = raw.filter(i => i.ngayGiaoDich === cN);
-            } else if (range === '30days') {
+if (range === 'today') {
+    raw = raw.filter(i => i.ngayGiaoDich === cN);
+} else if (range === 'yesterday') {
+    const q = new Date(hN);
+    q.setDate(q.getDate() - 1); // tự lùi đúng cả khi qua tháng, qua năm
+    const cQ = q.getFullYear() + '-' + String(q.getMonth() + 1).padStart(2, '0') + '-' + String(q.getDate()).padStart(2, '0');
+    raw = raw.filter(i => i.ngayGiaoDich === cQ);
+} else if (range === '30days') {
                 // Tạo mốc 30 ngày trước tại thời điểm 00:00:00
                 const mốc = new Date(hN); 
                 mốc.setDate(hN.getDate() - 30);
