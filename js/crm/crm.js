@@ -42,18 +42,28 @@
   }
 
   // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 1.  {name} = tên khách  (sửa câu chữ ở đây)
-  const MSG_L1 = `Kính chào KH: {name}
+  const MSG_L1 = `Kính gửi Quý khách {name},
 
-Thời gian hoạt động tải nhạc nhóm của bạn đã kết thúc, bạn phải gia hạn thêm để tiếp tục tải nhạc. Hạn cuối cùng vào ngày (${hanChot()}), nếu hoạt động gia hạn vẫn chưa diễn ra, bên mình sẽ rời nhóm không thông báo.
+Gói sử dụng nhóm tải nhạc của Quý khách đã hết hạn. Để việc tải nhạc không bị gián đoạn, Quý khách vui lòng gia hạn trước ngày ${hanChot()}.
 
-Ưu đãi vẫn được áp dụng 1 tháng +1 (& 3 tháng +2) cho tất cả thành viên nhóm.
+Sau thời hạn trên, nếu chưa nhận được gia hạn, chúng tôi xin phép đưa tài khoản ra khỏi nhóm mà không thông báo thêm.
 
-Chân thành cảm ơn đã đọc thông báo này #nhactdtm`;
+Ưu đãi dành cho tất cả thành viên khi gia hạn:
+• Gói 1 tháng: tặng thêm 1 tháng
+• Gói 3 tháng: tặng thêm 2 tháng
+
+Trân trọng cảm ơn Quý khách đã đồng hành cùng chúng tôi.
+#nhactdtm`;
 
   // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 2
-  const MSG_L2 = `Đã hết thời gian chờ, bên em xin rời nhóm để bảo toàn quyền lợi cho hoạt động khách hàng nhóm ạ.
+  const MSG_L2 = `Kính gửi Quý khách {name},
 
-Cảm ơn anh chị đã dành sự ưu ái cho bên em`;
+Thời hạn chờ gia hạn đã kết thúc. Chúng tôi xin phép đưa tài khoản của Quý khách ra khỏi nhóm để bảo đảm quyền lợi cho các thành viên đang hoạt động.
+
+Khi có nhu cầu sử dụng lại, Quý khách vui lòng liên hệ để được hỗ trợ.
+
+Trân trọng cảm ơn Quý khách đã tin tưởng và sử dụng dịch vụ.
+#nhactdtm`;
 
   const KQ_TEXT = { RENEW: 'GIA HẠN MỚI', CANCEL: 'HỦY ĐĂNG KÍ' };
 
