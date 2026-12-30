@@ -188,8 +188,15 @@ h2 {
     background: transparent;
 }
 
-.logout-btn:hover {
-    background: var(--danger-light) !important;
+/* Nút TÙY CHỌN màu xanh biển */
+#btn-logout {
+    color: #005ac6 !important;
+}
+
+/* đổi icon đỏ sang xanh, nét trắng bên trong giữ nguyên */
+#btn-logout [data-icon] {
+    display: inline-flex;
+    filter: hue-rotate(220deg);
 }
 
 #gc::-webkit-calendar-picker-indicator {
