@@ -188,15 +188,28 @@ h2 {
     background: transparent;
 }
 
-/* Nút TÙY CHỌN màu xanh biển */
+/* ---------- NÚT TÙY CHỌN (màu lấy từ --brand) ---------- */
 #btn-logout {
-    color: #005ac6 !important;
+    color: var(--brand) !important;   /* !important để thắng style viết thẳng trong HTML */
 }
 
-/* đổi icon đỏ sang xanh, nét trắng bên trong giữ nguyên */
-#btn-logout [data-icon] {
+/* ---------- HỘP THOẠI ĐĂNG XUẤT ---------- */
+/* đổi icon đỏ sang màu brand, nét trắng bên trong giữ nguyên */
+#btn-logout [data-icon],
+#lo-ov .lo-ic [data-icon] {
     display: inline-flex;
-    filter: hue-rotate(220deg);
+    filter: hue-rotate(var(--brand-icon-hue));
+}
+
+#lo-ov #lo-yes {
+    background: var(--brand) !important;
+    border-color: var(--brand) !important;
+    color: var(--white) !important;
+}
+
+#lo-ov #lo-yes:hover {
+    background: var(--brand-hover) !important;
+    border-color: var(--brand-hover) !important;
 }
 
 #gc::-webkit-calendar-picker-indicator {
