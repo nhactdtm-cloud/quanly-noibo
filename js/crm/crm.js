@@ -1,28 +1,4 @@
-/* =====================================================================
-   crm.js  -  Bảng CRM cho R199 (bản tự động)
-   - Hệ thống tự lấy khách từ Firebase nhánh r199k, không giao việc thủ công
-   - Chỉ còn 1 bảng: TRÌNH TỰ CHĂM SÓC KHÁCH HÀNG
-     Cột: STT | GID | TÊN KHÁCH HÀNG | GÓI ĐĂNG KÍ | HẾT HẠN NGÀY | ĐÃ GỬI THÔNG BÁO (lần 1, lần 2) | TRẠNG THÁI
-   Dữ liệu ghi Firebase:
-     crm/care/{idKhach} = { endDate, l1,l2 (giờ tích), b1,b2 (người tích), d2,d3 (ngày hẹn),
-                            l3,b3,k3 = lần chốt: k3 = 'RENEW' (GIA HẠN MỚI) | 'CANCEL' (HỦY ĐĂNG KÍ);
-                            chọn xong = "CHỜ NHẬP R199"; chỉ khi bấm NHẬP DỮ LIỆU BẢNG (hóa đơn mới) mới tính HOÀN THÀNH }
-     crm/fin/{idKhach}  = bản chụp lúc chốt, giữ lại để dòng vẫn hiện ở HOÀN THÀNH sau khi nhập R199
-     Xóa hóa đơn ở R199 -> RenewalModule tự xóa luôn crm/care + crm/fin liên quan
-   Khách gia hạn (ngày hết hạn đổi) -> tự quay về "chưa gửi".
-   Ai tích lần nào thì lần đó được GHI TÊN người tích; người khác không sửa / bỏ tích được.
-   Việc Lần 2 đã tới hạn (hoặc đã tích Lần 2) -> ô Lần 1 bị KHÓA.
 
-   Bộ lọc THÔNG BÁO có 3 mục:
-     - Chưa hoàn thành : cần làm việc (chưa tích, hoặc việc kế tiếp đã tới hạn, hoặc chờ nhập R199)
-     - ✓ HOÀN THÀNH   : đã tích và việc kế tiếp chưa tới hạn, hoặc đã chốt + nhập R199
-     - Đã hủy đăng kí  : khách đã chốt HỦY (lọc theo NGÀY HỦY)
-
-   Bộ lọc HẾT HẠN "Chọn ngày...": coi ngày đã chọn GIỐNG NHƯ "HÔM NAY".
-     Mọi phép tính (hết hạn hôm nay, việc hẹn tới hạn, việc trễ, nhãn "Còn N ngày"...) lấy ngày đó làm mốc.
-     Chọn ngày QUÁ KHỨ: chỉ xem, riêng ô LẦN 1 được TÍCH BÙ khi khách chưa có bản ghi chăm sóc nào
-     (giờ tích ghi = ngày đã chọn + giờ phút hiện tại, ngày hẹn lần 2 tính từ ngày đã chọn).
-   ===================================================================== */
 (function () {
   'use strict';
   const SELF = document.currentScript;   // để biết đường dẫn crm.js -> nạp crm.css cùng thư mục
@@ -56,15 +32,23 @@
                    ['date', 'Chọn ngày...'], ['all', 'Tất cả']];
   const SENT = [['pending', 'Chưa hoàn thành'], ['done', '✓ HOÀN THÀNH'], ['cancel', 'Đã hủy đăng kí']];
   const ROUNDS = [1, 2, 3];
-  // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 1.  {name} = tên khách, {gid} = mã GID  (sửa câu chữ ở đây)
-  const MSG_L1 = `Kính chào khách hàng {name}
-ID {gid}
 
-Quý khách đã tới hạn thanh toán, vui lòng cập nhật thanh toán bên em tiếp tục gia hạn nhóm cho mình.
+  // Hạn chót = ngày hiện tại + 3 ngày, dạng dd-mm-yyyy
+  function hanChot() {
+    const d = new Date();
+    d.setDate(d.getDate() + 3);
+    const p = n => String(n).padStart(2, '0');
+    return p(d.getDate()) + '-' + p(d.getMonth() + 1) + '-' + d.getFullYear();
+  }
 
-Bên em để thời gian chờ là 3 ngày, hết 3 ngày nếu không còn nhu cầu quan tâm nhóm bên em sẽ thông báo & rời nhóm ạ.
+  // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 1.  {name} = tên khách  (sửa câu chữ ở đây)
+  const MSG_L1 = `Kính chào KH: {name}
 
-Em cảm ơn`;
+Thời gian hoạt động tải nhạc nhóm của bạn đã kết thúc, bạn phải gia hạn thêm để tiếp tục tải nhạc. Hạn cuối cùng vào ngày (${hanChot()}), nếu hoạt động gia hạn vẫn chưa diễn ra, bên mình sẽ rời nhóm không thông báo.
+
+Ưu đãi vẫn được áp dụng 1 tháng +1 (& 3 tháng +2) cho tất cả thành viên nhóm.
+
+Chân thành cảm ơn đã đọc thông báo này #nhactdtm`;
 
   // Mẫu tin nhắn tự SAO CHÉP khi tích LẦN 2
   const MSG_L2 = `Đã hết thời gian chờ, bên em xin rời nhóm để bảo toàn quyền lợi cho hoạt động khách hàng nhóm ạ.
