@@ -52,30 +52,45 @@
 #usbModal .detail-actions-area { gap: 8px !important; flex-wrap: wrap !important; }
 #usbModal .ui-btn-print { min-width: 0 !important; padding: 0 14px !important; white-space: nowrap; }
 
-/* Nút SỬA / SAO CHÉP: chỉ có icon, ô VUÔNG viền mảnh 34x34 (không bo tròn) */
+/* ===== NÚT: IN bầu dục, SỬA / SAO CHÉP tròn, cùng cao 34px ===== */
+#usbModal .ui-btn-print:not(#usb-edit, #usb-copy) {
+    width: auto !important; min-width: 0 !important; height: 34px !important;
+    flex: 0 0 auto !important; padding: 0 18px !important; gap: 6px !important;
+    border: 1px solid var(--t) !important; border-radius: 999px !important;
+    font-size: var(--f-size-xs) !important; letter-spacing: .14em !important;
+    white-space: nowrap;
+}
 #usbModal #usb-edit,
 #usbModal #usb-copy {
-    width: 34px;
-    min-width: 34px !important;
-    height: 34px !important;
-    padding: 0 !important;
-    border-radius: var(--r-sm) !important;
-    flex: 0 0 34px;
+    width: 34px !important; min-width: 34px !important; height: 34px !important;
+    flex: 0 0 34px !important; padding: 0 !important; gap: 0 !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    box-sizing: border-box !important; cursor: pointer;
+    border: 1px solid var(--t) !important; border-radius: 50% !important;
+    background: transparent; color: var(--t);
+    font-size: 0 !important;
 }
-#usbModal #usb-edit .ui-icon-container,
-#usbModal #usb-copy .ui-icon-container {
-    display: flex;
-    margin-right: 0;
-    line-height: 0;
-}
-#usbModal #usb-edit .ui-icon-img,
-#usbModal #usb-copy .ui-icon-img {
-    width: 16px;
-    height: 16px;
+#usbModal :is(#usb-edit, #usb-copy) .ui-icon-container { display: flex; margin: 0; line-height: 0; }
+#usbModal :is(#usb-edit, #usb-copy) .ui-icon-img { width: 16px; height: 16px; }
+
+/* icon đen khi bình thường */
+#usbModal :is(.ui-btn-print, #usb-edit, #usb-copy) :is(.ui-icon-img, .ui-emoji-container) { filter: brightness(0); }
+
+/* rê chuột: nền đen, chữ và icon trắng */
+@media (hover: hover) {
+    #usbModal :is(#usb-edit, #usb-copy, .ui-btn-print):hover {
+        background: var(--t) !important; color: var(--sf) !important;
+    }
+    #usbModal :is(#usb-edit, #usb-copy, .ui-btn-print):hover :is(.ui-icon-img, .ui-emoji-container) {
+        filter: brightness(0) invert(1) !important;
+    }
 }
 
-/* Cuộn cả khối như THU CHI (thanh kéo lấy từ .quick-history trong thuchi.css), tiêu đề + bộ lọc đứng yên */
-.quick-history > .stat-box-header { position: sticky; top: 0; z-index: 10; background: var(--sf); margin-bottom: 0; }
+@media (max-width: 768px) {
+    #usbModal .ui-btn-print:not(#usb-edit, #usb-copy) {
+        padding: 0 10px !important; gap: 4px !important; letter-spacing: .06em !important;
+    }
+}
 
 /* Focus bàn phím: viền rõ ràng, đạt tương phản */
 #p-u :focus-visible, #usbModal :focus-visible { outline: 3px solid var(--focus-ring) !important; outline-offset: 2px; }

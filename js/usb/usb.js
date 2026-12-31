@@ -3,6 +3,48 @@ const UsbModule = {
     // Link Firebase Realtime Database (không có dấu / ở cuối)
     API_URL: FirebaseConfig.URL,
 
+    // ===== ĐỊA CHỈ 2 CẤP (từ 01/07/2025: Tỉnh/Thành → Phường/Xã) =====
+    ADDRESS_URL: 'https://provinces.open-api.vn/api/v2/?depth=2',
+    provinces: [],
+    provinceJob: null,
+
+    loadProvinces() {
+        return this.provinceJob || (this.provinceJob = fetch(this.ADDRESS_URL)
+            .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+            .then(list => {
+                this.provinces = list;
+                const sel = document.getElementById('u-province');
+                this.fill(sel, list.map(p => p.name), 'Chọn Tỉnh / Thành phố');
+            })
+            .catch(() => {
+                this.provinceJob = null; // lần sau thử lại
+                this.notify('Không tải được danh sách tỉnh/phường, hãy ghi đủ địa chỉ vào ô số nhà', 'error');
+            }));
+    },
+
+    // Đổ danh sách vào ô chọn; "Phường Việt Trì" hiện là "Việt Trì (Phường)" để gõ tên là nhảy tới
+    fill(sel, names, placeholder) {
+        const label = n => n.replace(/^(Thành phố|Tỉnh|Phường|Xã|Đặc khu) (.+)$/, '$2 ($1)');
+        sel.length = 0;
+        sel.add(new Option(placeholder, ''));
+        [...names].sort((a, b) => label(a).localeCompare(label(b), 'vi'))
+            .forEach(n => sel.add(new Option(label(n), n)));
+        sel.disabled = !names.length;
+    },
+
+    fillWards(province) {
+        const p = this.provinces.find(x => x.name === province);
+        this.fill(document.getElementById('u-ward'), p ? p.wards.map(w => w.name) : [], 'Chọn Phường / Xã');
+    },
+
+    // Chọn sẵn giá trị của đơn cũ, kể cả khi danh sách đã đổi tên
+    pick(id, value) {
+        const sel = document.getElementById(id);
+        if (value && ![...sel.options].some(o => o.value === value)) sel.add(new Option(value, value));
+        sel.value = value || '';
+        if (value) sel.disabled = false;
+    },
+
     // Lưu / sửa / xóa / tải đơn trên Firebase, nhánh usb_orders
     async api(data) {
         const send = async (path, options) => {
@@ -30,7 +72,7 @@ const UsbModule = {
 
         menu.insertAdjacentHTML('beforeend',
             '<button class="m-btn" id="btn-u" title="Bán USB" aria-label="Bán USB"><span data-icon="usb"></span>BÁN HÀNG</button>');
-            if (typeof renderIcons === 'function') renderIcons();
+        if (typeof renderIcons === 'function') renderIcons();
 
         main.insertAdjacentHTML('beforeend', `
         <div id="p-u" class="page">
@@ -40,32 +82,34 @@ const UsbModule = {
                     <div class="gr usb-full" style="position: relative;"><label>Tìm Đơn Hàng</label><span class="input-icon-emoji" data-emoji="tim-kiem"></span><input type="search" id="u-search" name="u-search-x" autocomplete="off" style="padding-left: 35px !important;" placeholder="Nhập mã đơn, tên hoặc SĐT để tìm..."></div>
                     <div class="gr"><label>Tên Khách Hàng</label><input id="u-name" name="u-name-x" readonly onfocus="this.removeAttribute('readonly')" type="text" autocomplete="off" placeholder="Nhập họ và tên..."></div>
                     <div class="gr"><label>Số Điện Thoại</label><input id="u-phone" type="tel" autocomplete="off" placeholder="09xxxxxxxx"></div>
-                    <div class="gr usb-full"><label>Địa Chỉ</label><input id="u-address" type="text" autocomplete="off" placeholder="Số nhà, đường, xã/phường, tỉnh/thành..."></div>
+                    <div class="gr"><label>Tỉnh / Thành Phố</label><select id="u-province" disabled><option value="">Đang tải...</option></select></div>
+                    <div class="gr"><label>Phường / Xã</label><select id="u-ward" disabled><option value="">Chọn Phường / Xã</option></select></div>
+                    <div class="gr usb-full"><label>Số Nhà, Đường, Thôn / Xóm</label><input id="u-address" type="text" autocomplete="off" placeholder="Vd: Số 12, đường Trần Phú"></div>
                     <div class="gr usb-w1"><label>Số Lượng</label><input id="u-qty" type="number" inputmode="numeric" min="1" value="1"></div>
                     <div class="gr usb-w2"><label>Sản Phẩm</label><input id="u-product" type="text" placeholder="Vd: USB 32GB"></div>
                     <div class="gr usb-w2"><label>Tổng Tiền (VND)</label><input id="u-total" type="number" inputmode="numeric" placeholder="0"></div>
                     <div class="gr usb-w1"><label>Khối Lượng (gram)</label><input id="u-weight" type="number" inputmode="numeric" placeholder="0"></div>
-<div class="usb-actions usb-full">
-    <button class="ui-btn-print" id="u-cancel" type="button" style="display: none !important;">✖ HỦY </button>
-    <button class="btn-sm" id="u-save">TẠO ĐƠN HÀNG</button>
-</div>
+                    <div class="usb-actions usb-full">
+                        <button class="ui-btn-print" id="u-cancel" type="button" style="display: none !important;">✖ HỦY </button>
+                        <button class="btn-sm" id="u-save">TẠO ĐƠN HÀNG</button>
+                    </div>
                 </div>
                 <div class="thuchi-workspace-right">
                     <div class="quick-history">
-<div class="stat-box-header">
-    <div class="stat-box-title"><span data-icon="hang-hoa"></span><span class="usb-hide-m">DANH SÁCH </span>ĐƠN HÀNG</div>
-    <select id="u-range" class="stat-filter-select">
-        <option value="today" selected>Hôm nay</option>
-        <option value="30days">30 ngày qua</option>
-        <option value="all">Tất cả thời gian</option>
-        <option value="custom">Chọn khoảng ngày...</option>
-    </select>
-</div>
-<div id="u-custom" class="custom-date-range">
-    <input type="date" id="u-from" class="stat-filter-select custom-date-input">
-    <span class="custom-date-sep">→</span>
-    <input type="date" id="u-to" class="stat-filter-select custom-date-input">
-</div>
+                        <div class="stat-box-header">
+                            <div class="stat-box-title"><span data-icon="hang-hoa"></span><span class="usb-hide-m">DANH SÁCH </span>ĐƠN HÀNG</div>
+                            <select id="u-range" class="stat-filter-select">
+                                <option value="today" selected>Hôm nay</option>
+                                <option value="30days">30 ngày qua</option>
+                                <option value="all">Tất cả thời gian</option>
+                                <option value="custom">Chọn khoảng ngày...</option>
+                            </select>
+                        </div>
+                        <div id="u-custom" class="custom-date-range">
+                            <input type="date" id="u-from" class="stat-filter-select custom-date-input">
+                            <span class="custom-date-sep">→</span>
+                            <input type="date" id="u-to" class="stat-filter-select custom-date-input">
+                        </div>
                         <div id="u-rows"></div>
                         <div class="helper-text">Bấm mã để sao chép, bấm vào đơn để xem chi tiết.</div>
                     </div>
@@ -81,6 +125,7 @@ const UsbModule = {
                 document.querySelectorAll('.page, .menu .m-btn').forEach(el => el.classList.remove('active'));
                 btn.classList.add('active');
                 document.getElementById('p-u').classList.add('active');
+                this.loadProvinces();
                 this.load();
             } else {
                 document.getElementById('p-u').classList.remove('active');
@@ -89,7 +134,7 @@ const UsbModule = {
         });
 
         document.getElementById('u-save').onclick = () => this.save();
-
+        document.getElementById('u-province').onchange = e => this.fillWards(e.target.value);
 
         // Bộ lọc thời gian của danh sách
         const refresh = () => {
@@ -110,9 +155,9 @@ const UsbModule = {
         document.getElementById('u-cancel').onclick = () => { this.clearForm(); search.value = ''; this.render(); };
         search.addEventListener('keydown', e => {
             if (e.key !== 'Enter' || !search.value.trim()) return;
-            const found = this.filter()[0];
-            if (this.filter().length === 1) this.edit(found);
-            else if (found) this.notify('Có nhiều đơn, hãy bấm chọn trong danh sách', 'error');
+            const found = this.filter();
+            if (found.length === 1) this.edit(found[0]);
+            else if (found.length) this.notify('Có nhiều đơn, hãy bấm chọn trong danh sách', 'error');
             else this.notify('Không tìm thấy đơn hàng', 'error');
         });
     },
@@ -126,13 +171,25 @@ const UsbModule = {
         document.getElementById('u-cancel').style.setProperty('display', order ? 'inline-flex' : 'none', 'important');
     },
 
-    edit(o) {
+    async edit(o) {
         this.fields.forEach(f => document.getElementById('u-' + f).value = o[f]);
+        // đơn mới: ô số nhà chỉ chứa phần đường; đơn cũ: giữ nguyên địa chỉ đầy đủ
+        if (o.province) document.getElementById('u-address').value = o.street || '';
         this.setMode(o);
+        const save = document.getElementById('u-save');
+        save.disabled = true; // chờ nạp xong tỉnh/phường mới cho lưu
+        await this.loadProvinces();
+        save.disabled = false;
+        if (this.editing !== o) return; // đã chuyển sang đơn khác
+        this.pick('u-province', o.province);
+        this.fillWards(o.province);
+        this.pick('u-ward', o.ward);
     },
 
     clearForm() {
         this.fields.forEach(f => document.getElementById('u-' + f).value = f === 'qty' ? 1 : '');
+        document.getElementById('u-province').value = '';
+        this.fillWards('');
         this.setMode(null);
     },
 
@@ -143,10 +200,15 @@ const UsbModule = {
     },
 
     async save() {
+        const province = this.val('u-province');
+        const ward = this.val('u-ward');
+        const street = this.val('u-address');
         const order = {
             name: this.val('u-name'),
             phone: this.val('u-phone').replace(/[\s.\-]/g, ''),
-            address: this.val('u-address'),
+            // address là chuỗi đầy đủ, dùng để hiển thị, in và sao chép
+            address: [street, ward, province].filter(Boolean).join(', '),
+            street, ward, province,
             product: this.val('u-product'),
             qty: Number(this.val('u-qty')),
             total: Number(this.val('u-total')),
@@ -155,7 +217,10 @@ const UsbModule = {
             time: this.editing ? this.editing.time : Date.now(),
             id: this.editing ? this.editing.id : 'USB' + Date.now().toString(36).toUpperCase()
         };
-        if (!order.name || !order.address || !order.product) return alert('Vui lòng nhập đủ tên, địa chỉ và sản phẩm.');
+        if (!order.name || !street || !order.product) return alert('Vui lòng nhập đủ tên, số nhà/thôn xóm và sản phẩm.');
+        // Đơn cũ chưa tách địa chỉ, hoặc không tải được danh sách, thì không bắt buộc chọn
+        const mustPick = this.provinces.length && (!this.editing || this.editing.province || province);
+        if (mustPick && (!province || !ward)) return alert('Vui lòng chọn Tỉnh/Thành và Phường/Xã.');
         if (!/^0\d{9}$/.test(order.phone)) return alert('Số điện thoại phải gồm 10 số, bắt đầu bằng 0.');
         if (!(order.qty >= 1) || !(order.total > 0)) return alert('Kiểm tra lại số lượng và tổng tiền.');
         if (!(order.weight > 0)) return alert('Vui lòng nhập khối lượng.');
