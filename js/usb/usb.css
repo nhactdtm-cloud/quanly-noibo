@@ -40,6 +40,18 @@
 #p-u .usb-actions { display: flex; gap: 12px; align-items: stretch; }
 #p-u .usb-actions button { margin: 0 !important; min-width: 0 !important; min-height: 44px; }
 #p-u #u-cancel { flex: 1 1 0; justify-content: center; white-space: nowrap; padding: 0 6px !important; }
+/* Nút HỦY vuông, giống .ds-cancel bên THU CHI */
+#p-u #u-cancel {
+    border: 1px solid var(--t) !important;
+    border-radius: var(--r-sm) !important;
+    background: transparent;
+    color: var(--t);
+    font-size: var(--f-size-xs) !important;
+    font-weight: var(--f-weight-bold);
+    letter-spacing: .14em !important;
+    text-transform: uppercase;
+    cursor: pointer;
+}
 #p-u #u-save { flex: 3 1 0; }
 @media (max-width: 600px) { #p-u .usb-card { grid-template-columns: 1fr; padding: 18px 16px; } }
 
