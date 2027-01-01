@@ -141,3 +141,16 @@
     #p-u #u-cancel { padding: 0 4px !important; }
     #p-u #u-save { padding: 6px 8px !important; }
 }
+
+/* Ô chọn khoảng ngày không được làm thay đổi độ rộng cột */
+#p-u .custom-date-range {
+    contain: inline-size; /* nội dung bên trong không đẩy cột rộng ra */
+    gap: 6px;
+}
+#p-u .custom-date-range .custom-date-input {
+    flex: 1 1 0;          /* hai ô chia đều chỗ còn lại */
+    width: 0;
+    min-width: 0;
+    padding-left: 6px;
+    padding-right: 6px;
+}
