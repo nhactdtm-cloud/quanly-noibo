@@ -52,6 +52,13 @@
     text-transform: uppercase;
     cursor: pointer;
 }
+/* Rê chuột: đổ nền đen, chữ trắng */
+@media (hover: hover) {
+    #p-u #u-cancel:hover {
+        background: var(--t) !important;
+        color: var(--sf) !important;
+    }
+}
 #p-u #u-save { flex: 3 1 0; }
 @media (max-width: 600px) { #p-u .usb-card { grid-template-columns: 1fr; padding: 18px 16px; } }
 
