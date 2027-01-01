@@ -339,6 +339,10 @@ Trân trọng cảm ơn Quý khách đã tin tưởng và sử dụng dịch v�
       : `<span class="crm-badge soon">Còn ${d} ngày</span>`;
   }
 
+  // Số dòng đang hiện; đổi bộ lọc / từ khóa tìm kiếm thì tự quay về PAGE_SIZE
+  const PAGE_SIZE = 300;
+  let shown = PAGE_SIZE, shownKey = '';
+
   // chỉ vẽ lại bảng (không vẽ lại ô tìm kiếm -> gõ không mất con trỏ)
   function renderList() {
     const box = $('crm-cus-list');
@@ -349,6 +353,9 @@ Trân trọng cảm ơn Quý khách đã tin tưởng và sử dụng dịch v�
       box.innerHTML = `<div class="crm-empty">Chưa đọc được khách nào ở nhánh Firebase "<b>${esc(CFG.path)}</b>". Sửa <b>CFG.path</b> trong crm.js cho đúng.</div>`;
       return;
     }
+    const viewKey = [fFilter, fDate, fQuery, fSent].join('|');
+    if (viewKey !== shownKey) { shownKey = viewKey; shown = PAGE_SIZE; }
+
     const ro = !!asOfTs();                                           // đang xem lại ngày quá khứ: chỉ xem (riêng Lần 1 được tích bù)
     const base = visibleCustomers();
     // Ngày quá khứ: khách đã được dựng theo hóa đơn cuối tại ngày đó nên không cần thêm dòng lưu trữ
@@ -379,8 +386,7 @@ Trân trọng cảm ơn Quý khách đã tin tưởng và sử dụng dịch v�
     if (sel) Array.from(sel.options).forEach(o => {
       o.textContent = SENT.find(f => f[0] === o.value)[1] + ' (' + cnt[o.value] + ')';
     });
-    const LIMIT = 300;
-    const body = rows.slice(0, LIMIT).map((c, i) => {
+    const body = rows.slice(0, shown).map((c, i) => {
       const sent = isComplete(c), r = rounds(c), job = nextJob(c);
       const dead = c.cancelled && !holdsJob(c), ce = cycEnd(c);   // dead = đã hủy hẳn; khách còn việc hẹn dở thì hiện như khách thường
       // nhãn dưới tên: khách đã chốt thì nhãn nằm ở cột TRẠNG THÁI, không lặp lại ở đây
@@ -434,7 +440,11 @@ Trân trọng cảm ơn Quý khách đã tin tưởng và sử dụng dịch v�
           <tr><th class="sub2">LẦN 1</th><th class="sub2">LẦN 2</th></tr></thead>
         <tbody>${body || `<tr><td colspan="8" class="crm-empty">${searching ? 'Không tìm thấy khách hàng nào khớp.' : fSent !== 'pending' ? (fSent === 'cancel' ? 'Chưa có khách nào hủy đăng kí.' : 'Chưa có khách nào khớp bộ lọc này.') : 'Không có khách nào chưa hoàn thành theo bộ lọc này '}</td></tr>`}</tbody>
       </table></div>` +
-      (rows.length > LIMIT ? `<div class="crm-empty">Đang hiện ${LIMIT}/${rows.length} khách. Hãy tìm kiếm hoặc lọc để thu hẹp.</div>` : '');
+      (rows.length > shown ? `<div class="crm-empty">Đang hiện ${shown}/${rows.length} khách.
+        <button type="button" class="crm-go" data-more>Xem thêm</button></div>` : '');
+
+    const more = box.querySelector('[data-more]');
+    if (more) more.onclick = () => { shown += PAGE_SIZE; renderList(); };
   }
 
   function render() {
