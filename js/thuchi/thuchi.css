@@ -328,3 +328,81 @@
 @media (min-width: 1025px) {
     .stat-sidebar { min-height: 250px; }
 }
+
+/* ---------- 6. TÌM KHÁCH THÔNG MINH (dán vào cuối thuchi.css) ---------- */
+#p-t .card .gr:has(#gid-thuchi, #kh, #kh-phone) { position: relative; }
+
+.tk-box {
+    display: none;
+    position: absolute;
+    top: 100%; left: 0; right: 0;
+    margin-top: 2px;
+    z-index: 60;
+    max-height: 360px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--sf);
+    border: 1px solid var(--b);
+    border-radius: var(--r-sm);
+    box-shadow: 0 12px 32px rgba(0,0,0,.12);
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    color: var(--t);
+}
+.tk-box.mo { display: block; }
+
+/* Gợi ý ở ô Khách hàng / SĐT: rộng hơn ô một chút cho dễ đọc */
+#p-t .card .gr:has(#kh) > .tk-box { right: auto; width: max(100%, 320px); }
+#p-t .card .gr:has(#kh-phone) > .tk-box { left: auto; width: max(100%, 320px); }
+
+.tk-khach {
+    padding: 10px 14px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--border-light);
+    border-left: 2px solid transparent;
+    transition: background .15s;
+}
+.tk-khach:last-child { border-bottom: 0; }
+.tk-khach:hover, .tk-khach.chon { background: var(--hover-bg); border-left-color: var(--t); }
+
+.tk-dau { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.tk-info { min-width: 0; }
+.tk-ten { font-size: var(--f-size-sm); font-weight: var(--f-weight-bold); }
+.tk-ten mark { background: none; color: var(--s); font-weight: inherit; }
+.tk-phu { font-size: var(--f-size-xs); color: var(--ts); margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+.tk-tag {
+    margin-left: 8px; padding: 1px 6px;
+    border: 1px solid var(--b); border-radius: var(--r-sm);
+    font-size: 10px; color: var(--ts);
+}
+.tk-chon {
+    flex-shrink: 0; padding: 4px 10px;
+    border: 1px solid var(--t); border-radius: var(--r-sm);
+    font-size: var(--f-size-xs); font-weight: var(--f-weight-bold);
+    text-transform: uppercase; letter-spacing: .1em;
+}
+
+.tk-don { margin-top: 6px; }
+.tk-box .tk-hd {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 90px;
+    gap: 12px;
+    width: 100%; height: auto; margin: 0; padding: 5px 0;
+    border: 0; border-top: 1px dashed var(--border-light);
+    background: none; color: var(--ts);
+    font: inherit; font-size: var(--f-size-xs);
+    text-align: left; cursor: pointer;
+}
+.tk-box .tk-hd > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.tk-box .tk-hd b { text-align: right; color: var(--s); }
+.tk-box .tk-hd:hover { color: var(--t); }
+
+.tk-trong { padding: 16px; text-align: center; font-size: var(--f-size-sm); color: var(--ts); }
+
+@media (max-width: 600px) {
+    #p-t .card .gr:has(#kh, #kh-phone) > .tk-box { left: 0; right: 0; width: auto; }
+    .tk-box .tk-hd { grid-template-columns: minmax(0, 1fr) auto; }
+    .tk-box .tk-hd > span:nth-child(2) { display: none; }
+}

@@ -184,7 +184,7 @@ const ThuChiModule = {
         const el = document.getElementById('gid-thuchi'); 
         if (el) {
             el.value = "";
-            el.placeholder = "Nhập mã hóa đơn để tìm...";
+            el.placeholder = "Nhập thông tin tìm kiếm...";
         }
     },
 
@@ -433,3 +433,207 @@ if (range === 'today') {
     }
 };
 ThuChiModule.init();
+
+// ================= TÌM KHÁCH THÔNG MINH (v2) =================
+// Dán vào CUỐI js/thuchi/thuchi.js, THAY cho đoạn tìm khách bản trước
+(() => {
+    const M = ThuChiModule;
+    const timTheoMa = M.timHoaDon.bind(M);
+    const $ = id => document.getElementById(id);
+    const oTim = $('gid-thuchi'), oTen = $('kh'), oSdt = $('kh-phone');
+    if (!oTim) return;
+    oTim.placeholder = 'Nhập tên, SĐT hoặc mã hóa đơn...';
+
+    const box = document.createElement('div');
+    box.className = 'tk-box';
+    let oDang = null, kq = [], chon = -1, hen, luot = 0;
+
+    const boDau = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+    const gon = s => boDau(s).replace(/\s+/g, ' ').trim();
+    const chuanSdt = s => String(s || '').replace(/\D/g, '').replace(/^84(?=\d{9}$)/, '0');
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const tienVN = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+    const ngayVN = s => s ? s.split('-').reverse().join('/') : '';
+
+    // Tô đậm phần khớp, vẫn đúng khi gõ không dấu
+    function toDam(chuoi, tu) {
+        const kyTu = [...String(chuoi).normalize('NFC')], phang = kyTu.map(c => boDau(c) || ' ').join('');
+        const dau = new Set();
+        tu.forEach(t => { const i = phang.indexOf(t); if (i >= 0) for (let j = i; j < i + t.length; j++) dau.add(j); });
+        return kyTu.map((c, i) => dau.has(i) ? `<mark>${esc(c)}</mark>` : esc(c)).join('');
+    }
+
+    // ---------- Dữ liệu ----------
+    let cache = null, cacheLuc = 0;
+    function taiDuLieu() {
+        if (cache && Date.now() - cacheLuc < 30000) return cache;
+        const goc = M.FB_URL.replace(/\/$/, '');
+        const lay = async path => {
+            const r = await fetch(`${goc}/${path}.json${M.FB_KEY ? '?auth=' + M.FB_KEY : ''}`);
+            if (!r.ok) throw new Error(r.status);
+            return (await r.json()) || {};
+        };
+        cacheLuc = Date.now();
+        cache = Promise.all([lay('thuchi'), lay('r199k_members')]).then(([thuchi, members]) => {
+            const don = {};
+            Object.values(thuchi).forEach(i => {
+                if (!i || !i.hoaDon || ['CHI TIỀN', 'CHI'].includes(i.mode)) return;
+                don[i.hoaDon] = { hd: i.hoaDon, ten: i.khachHang === '-' ? '' : (i.khachHang || ''), sdt: i.phone || '', tien: i.soTien, ngay: i.ngayGiaoDich || '' };
+            });
+            Object.values(members).forEach(nhom => Object.values(nhom || {}).forEach(tv => {
+                if (!tv || !tv.hoaDon) return;
+                const d = don[tv.hoaDon] || (don[tv.hoaDon] = { hd: tv.hoaDon, ten: '', sdt: '', tien: tv.tien, ngay: '' });
+                d.ten = d.ten || tv.name || '';
+                d.sdt = d.sdt || tv.phone || '';
+                d.r199 = true;
+            }));
+
+            // Gộp thành từng khách: theo SĐT; đơn thiếu SĐT ghép vào khách trùng tên (nếu chỉ có 1)
+            const khach = new Map(), theoTen = new Map(), ds = Object.values(don);
+            ds.filter(d => chuanSdt(d.sdt)).forEach(d => {
+                const k = chuanSdt(d.sdt);
+                if (!khach.has(k)) khach.set(k, []);
+                khach.get(k).push(d);
+                const t = gon(d.ten);
+                if (t) theoTen.set(t, (theoTen.get(t) || new Set()).add(k));
+            });
+            ds.filter(d => !chuanSdt(d.sdt)).forEach(d => {
+                const t = gon(d.ten), trung = theoTen.get(t);
+                const k = t && t !== 'khong ten' && t !== 'offline' && trung?.size === 1 ? [...trung][0] : 'ten:' + (t || d.hd);
+                if (!khach.has(k)) khach.set(k, []);
+                khach.get(k).push(d);
+            });
+
+            return [...khach.values()].map(list => {
+                list.sort((a, b) => b.ngay.localeCompare(a.ngay));
+                return {
+                    ten: list.find(d => d.ten)?.ten || '',
+                    sdt: chuanSdt(list.find(d => d.sdt)?.sdt),
+                    don: list, ngay: list[0].ngay,
+                    tong: list.reduce((s, d) => s + Number(d.tien || 0), 0),
+                    r199: list.some(d => d.r199)
+                };
+            });
+        });
+        cache.catch(() => { cache = null; });
+        return cache;
+    }
+
+    // ---------- Tìm và xếp hạng ----------
+    function timKhach(ds, q) {
+        const chu = gon(q), tu = chu.split(' ');
+        const so = /^[\d\s.+-]+$/.test(q) ? chuanSdt(q) : '';
+        const ma = chu.replace(/[\s-]/g, '');
+        const laMa = /\d/.test(ma) && /[a-z]/.test(ma) && ma.length >= 4;
+        return ds.map(k => {
+            const ten = gon(k.ten);
+            let diem = 0;
+            if (so) {
+                if (k.sdt === so) diem = 100;
+                else if (k.sdt.startsWith(so)) diem = 80;
+                else if (k.sdt.endsWith(so)) diem = 70;
+                else if (k.sdt.includes(so)) diem = 50;
+            } else {
+                // các từ gõ theo thứ tự nào cũng được, có thể kèm vài số của SĐT
+                if (tu.every(t => /^\d{3,}$/.test(t) ? k.sdt.includes(t) : ten.includes(t)))
+                    diem = ten === chu ? 95 : ten.startsWith(chu) ? 75 : ten.includes(chu) ? 60 : 40;
+            }
+            const donKhop = laMa ? k.don.filter(d => d.hd.toLowerCase().replace(/-/g, '').includes(ma)) : [];
+            if (donKhop.length) diem = Math.max(diem, 90);
+            return { ...k, diem, hien: donKhop.length ? donKhop : k.don };
+        })
+        .filter(k => k.diem)
+        .sort((a, b) => b.diem - a.diem || b.ngay.localeCompare(a.ngay))
+        .slice(0, 8);
+    }
+
+    // ---------- Hiển thị ----------
+    function dong() { box.classList.remove('mo'); chon = -1; luot++; clearTimeout(hen); }
+
+    function hienThi(q) {
+        const tu = gon(q).split(' '), day = oDang === oTim;
+        box.innerHTML = kq.map((k, n) => `
+            <div class="tk-khach" data-n="${n}">
+                <div class="tk-dau">
+                    <div class="tk-info">
+                        <div class="tk-ten">${toDam(k.ten || 'Không Tên', tu)}${k.r199 ? '<span class="tk-tag">R199</span>' : ''}</div>
+                        <div class="tk-phu">${esc(k.sdt || 'chưa có SĐT')} · ${k.don.length} đơn · ${tienVN(k.tong)}${k.ngay ? ' · gần nhất ' + ngayVN(k.ngay) : ''}</div>
+                    </div>
+                    <span class="tk-chon">Chọn</span>
+                </div>
+                ${day ? `<div class="tk-don">${k.hien.slice(0, 3).map(d => `<button type="button" class="tk-hd" data-hd="${esc(d.hd)}">
+                    <span>${esc(d.hd)}</span><span>${ngayVN(d.ngay)}</span><b>${tienVN(d.tien)}</b></button>`).join('')}</div>` : ''}
+            </div>`).join('') || '<div class="tk-trong">Không tìm thấy khách hàng.</div>';
+        box.classList.add('mo');
+        box.scrollTop = 0;
+        chon = -1;
+    }
+
+    function dienKhach(k) {
+        if (oTen) oTen.value = k.ten;
+        if (oSdt) oSdt.value = k.sdt;
+        if (oDang === oTim) oTim.value = '';
+        dong();
+        $('lgd')?.focus();
+    }
+
+    async function tim(o) {
+        const q = o.value.trim(), lan = ++luot;
+        if (q.length < 2) return dong();
+        try {
+            const ds = await taiDuLieu();
+            // bỏ kết quả cũ hoặc khi đã rời ô
+            if (lan !== luot || document.activeElement !== o) return;
+            oDang = o;
+            kq = timKhach(ds, q);
+            if (o !== oTim && !kq.length) return dong();   // khách mới: không che form
+            (o.closest('.gr') || o.parentElement).appendChild(box);
+            hienThi(q);
+        } catch (e) {
+            console.warn('Lỗi tìm khách:', e);
+            NotiModule.show('Không tải được dữ liệu khách!', 'error');
+        }
+    }
+
+    // ---------- Sự kiện ----------
+    [oTim, oTen, oSdt].filter(Boolean).forEach(o => {
+        o.autocomplete = 'off';
+        o.addEventListener('input', () => {
+            dong();
+            if (o !== oTim && M.dangSua) return;
+            hen = setTimeout(() => tim(o), 250);
+        });
+        o.addEventListener('focus', () => { taiDuLieu().catch(() => {}); });
+        o.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== o && oDang === o) dong(); }, 200));
+    });
+
+    // Phím ↑ ↓ Enter Esc
+    document.addEventListener('keydown', e => {
+        if (e.target !== oDang || !box.classList.contains('mo')) return;
+        if (e.key === 'Escape') return dong();
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && kq.length) {
+            e.preventDefault();
+            chon = (chon + (e.key === 'ArrowDown' ? 1 : chon < 0 ? 0 : -1) + kq.length) % kq.length;
+            box.querySelectorAll('.tk-khach').forEach((el, i) => el.classList.toggle('chon', i === chon));
+            box.querySelector('.tk-khach.chon')?.scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter' && chon >= 0) {
+            e.preventDefault(); e.stopPropagation();
+            dienKhach(kq[chon]);
+        }
+    }, true);
+
+    box.addEventListener('mousedown', e => e.preventDefault());
+    box.addEventListener('click', e => {
+        e.preventDefault(); e.stopPropagation();
+        const hd = e.target.closest('[data-hd]');
+        if (hd) { dong(); return moChiTietHoaDon(hd.dataset.hd); }
+        const the = e.target.closest('.tk-khach');
+        if (the) dienKhach(kq[the.dataset.n]);
+    });
+
+    // Enter / rời ô tìm: mã "HD..." mở như cũ
+    M.timHoaDon = () => {
+        if (document.activeElement !== oTim) return;
+        return /^hd/i.test(oTim.value.trim()) ? (dong(), timTheoMa()) : tim(oTim);
+    };
+})();
