@@ -192,3 +192,30 @@
   .crm-tbl tr{gap:6px 8px}
   .crm-chk{width:24px;height:24px}
 }
+
+/* ===== THẺ KHÁCH GỌN (mobile): dán xuống CUỐI file crm.css ===== */
+@media(max-width:600px){
+  .crm-tbl tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr);gap:6px 10px;align-items:start;
+    padding:12px;margin-bottom:10px;border:1px solid var(--b);border-radius:10px}
+
+  /* Hàng 1: tên bên trái, GID bên phải */
+  .crm-tbl td.t-name{grid-column:1/3;grid-row:1}
+  .crm-tbl td.t-gid{grid-column:3;grid-row:1;justify-self:end;text-align:right;padding-top:3px}
+
+  /* Hàng 2: gói bên trái, hạn bên phải */
+  .crm-tbl td.t-goi{grid-column:1;grid-row:2;font-weight:var(--f-weight-bold)}
+  .crm-tbl td.t-goi::before{content:none}
+  .crm-tbl td.t-end{grid-column:2/-1;grid-row:2;text-align:right}
+  .crm-tbl td.t-end .crm-badge{margin-left:6px}
+
+  /* Hàng 3: Lần 1 | Lần 2 | Trạng thái */
+  .crm-tbl td.t-r{grid-row:3;margin-top:0;padding:8px 0 0!important;border-top:1px solid var(--crm-line)!important;align-self:stretch}
+  .crm-tbl td.t-r::before{margin-bottom:6px}
+  .crm-tbl td.t-dec{grid-column:3}
+  .crm-tbl td.t-r .sub{font-size:11px;line-height:1.35}
+  .crm-card select.crm-dec{padding:6px;height:36px}
+  .crm-go{margin-top:6px;padding:9px}
+
+  /* dòng thông báo trống vẫn trải hết chiều ngang */
+  .crm-tbl td.crm-empty{grid-column:1/-1;grid-row:auto}
+}
