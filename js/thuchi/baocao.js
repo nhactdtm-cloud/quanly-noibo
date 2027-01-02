@@ -152,7 +152,10 @@
       const cp = e.target.closest('[data-copy]');
       if (cp) return ThuChiModule.saoChepMa(cp.dataset.copy);
       const tr = e.target.closest('[data-hd]');
-      if (tr) { hide(); moChiTietHoaDon(tr.dataset.hd); }
+      if (tr) {                              // giữ sổ mở, popup hóa đơn nằm đè lên trên
+        moChiTietHoaDon(tr.dataset.hd);
+        document.getElementById('detailModal')?.style.setProperty('z-index', '100000', 'important');
+      }
     });
     root.addEventListener('input', e => { if (e.target.id === 'bc-cq') { f.q = e.target.value; shown = PAGE; renderList(); } });
     root.addEventListener('change', e => {
@@ -165,6 +168,15 @@
   function init() {
     const tab = $('btn-t'); if (!tab) return console.warn('baocao.js: không thấy nút #btn-t');
     buildRoot(); cloneCSS();
+
+    // Bấm SỬA thì mới đóng sổ (để thấy form THU CHI); xóa đơn thì bỏ dòng đó khỏi báo cáo
+    const suaGoc = window.suaHoaDon, xoaXong = window.xuLyDongBoSauKhiXoa;
+    if (suaGoc) window.suaHoaDon = ma => { root.classList.remove('open'); suaGoc(ma); };
+    if (xoaXong) window.xuLyDongBoSauKhiXoa = ma => {
+      xoaXong(ma);
+      data = data.filter(d => d.hoaDon !== ma);
+      if (root.classList.contains('open')) renderList();
+    };
     const src = $('crm-btn');
     const btn = src ? src.cloneNode(true) : document.createElement('button');
     btn.id = 'bc-btn'; btn.type = 'button'; btn.removeAttribute('style'); btn.classList.remove('pop', 'active');
