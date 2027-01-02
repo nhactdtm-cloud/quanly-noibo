@@ -179,10 +179,16 @@
 
     // PC: chỉ hiện khi đang ở trang THU CHI. Mobile: ô vuông nhô lên phía trên nút THU CHI
     function sync() {
+      // Mobile: ô vuông chỉ có icon, canh đúng giữa (ẩn chữ, bỏ lề thừa của menu)
+      const [icon, label] = btn.children;
+      if (label) label.style.cssText = mq.matches ? 'display:none!important' : '';
+      if (icon) icon.style.cssText = mq.matches ? 'display:flex!important;align-items:center!important;justify-content:center!important;width:26px!important;height:26px!important;margin:0!important;padding:0!important;position:static!important;transform:none!important' : '';
+      const img = btn.querySelector('img');
+      if (img) img.style.cssText = mq.matches ? 'display:block!important;width:26px!important;height:26px!important;margin:0!important' : '';
       if (mq.matches) {
         const r = tab.getBoundingClientRect();
         const css = { position: 'fixed', display: 'flex', left: (r.left + r.width / 2 - 27) + 'px', bottom: 'var(--crm-pop-bottom,72px)', top: 'auto',
-          width: '54px', height: '54px', 'min-width': '0', padding: '0', margin: '0', 'align-items': 'center', 'justify-content': 'center',
+          width: '54px', height: '54px', 'min-width': '0', 'min-height': '0', 'flex-direction': 'row', gap: '0', 'line-height': '0', padding: '0', margin: '0', 'align-items': 'center', 'justify-content': 'center',
           'border-radius': '14px', background: '#fff', border: '1px solid #e4e4e7', 'box-shadow': '0 6px 18px rgba(0,0,0,.18)', 'font-size': '0' };
         Object.entries(css).forEach(([k, v]) => btn.style.setProperty(k, v, 'important'));
         if (!onPage()) closePop();
