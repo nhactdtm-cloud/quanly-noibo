@@ -5,6 +5,7 @@ const ICON_LIBRARY = {
     "g-199k": "manage-g199.svg",
     "bo-loc": "bo-loc.svg",
     "công-việc": "công-việc.svg",
+    "baocao": "baocao.svg",
     "thu-chi": "money.svg",
     "usb": "usb.svg",
     "hang-hoa": "hang-hoa.svg",

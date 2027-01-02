@@ -158,3 +158,39 @@ function inHoaDon(maHD) {
 
     printWindow.document.close();
 }
+
+// Đơn không có trong danh sách đang tải -> đọc thẳng từ Firebase
+(() => {
+    const moGoc = moChiTietHoaDon, inGoc = inHoaDon, kho = new Map();
+    let maDangMo = '';
+
+    // Tạm thêm đơn vào danh sách để hàm cũ đọc được, xong trả lại (không làm lệch tổng hôm nay)
+    const chayVoiDon = (ma, ham) => {
+        const cu = ThuChiModule.duLieuGiaoDichHomNay || [];
+        if (kho.has(ma) && !cu.some(d => d.hoaDon === ma)) ThuChiModule.duLieuGiaoDichHomNay = [...cu, kho.get(ma)];
+        try { ham(ma); } finally { ThuChiModule.duLieuGiaoDichHomNay = cu; }
+    };
+
+    window.moChiTietHoaDon = async ma => {
+        maDangMo = ma;
+        if ((ThuChiModule.duLieuGiaoDichHomNay || []).some(d => d.hoaDon === ma)) return moGoc(ma);
+
+        khoiTaoModalHTML();
+        const m = document.getElementById('detailModal');
+        m.classList.add('active');
+        document.getElementById('detailRowsContainer').innerHTML = '<div style="text-align:center;padding:20px 0;">Đang tải hóa đơn...</div>';
+        document.getElementById('detailDeleteBtn').innerHTML = '';
+
+        kho.delete(ma);
+        try {
+            const r = await fetch(ThuChiModule.urlDon(ma));
+            const don = r.ok ? await r.json() : null;
+            if (don) kho.set(ma, don);
+        } catch (e) { console.warn('Lỗi tải hóa đơn:', e); }
+
+        // Đã đóng popup hoặc bấm đơn khác thì bỏ qua
+        if (maDangMo === ma && m.classList.contains('active')) chayVoiDon(ma, moGoc);
+    };
+
+    window.inHoaDon = ma => chayVoiDon(ma, inGoc);
+})();

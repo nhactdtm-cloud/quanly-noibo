@@ -1,0 +1,218 @@
+// baocao.js - BÁO CÁO DOANH THU (THU CHI): khung sổ của crm.css + phần CSS riêng nằm trong thuchi.css
+// Nạp SAU thuchi.js và crm.js
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const FB = String(FirebaseConfig.URL).replace(/\/$/, '');
+  const KEY = FirebaseConfig.KEY || '';
+  const PAGE = 300;
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const slug = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const money = n => Number(n || 0).toLocaleString('vi-VN') + '\u00a0₫';
+  const when = t => String(t || '').replace(/\b\d\b(?=[\/:])|\b\d\b(?= )/g, '0$&');   // 2/1/2027 -> 02/01/2027
+  const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+  const me = () => (localStorage.getItem('loggedUser') || '').trim().toUpperCase();
+  const master = () => (localStorage.getItem('loggedRole') || '').trim().toUpperCase() === 'MASTER';
+  const admin = i => (i.adminName || '').trim().toUpperCase();
+  const note = (m, t) => typeof NotiModule !== 'undefined' ? NotiModule.show(m, t) : alert(m);
+
+  const RANGES = [['all', 'Tất cả'], ['today', 'Hôm nay'], ['yes', 'Hôm qua'], ['7', '7 ngày qua'],
+                  ['30', '30 ngày qua'], ['month', 'Tháng này'], ['custom', 'Chọn khoảng ngày...']];
+  let root, data = [], state = 'loading', shown = PAGE;
+  const f = { q: '', range: 'all', from: '', to: '', type: '', user: '' };
+
+  // ---------- Giao diện: nhân bản CSS của CRM ----------
+  let cssDone = false;
+  function cloneCSS() {
+    if (cssDone) return;
+    const swap = t => t.replace(/#crm-/g, '#bc-').replace(/#btn-g\b/g, '#btn-t');
+    const walk = rules => Array.from(rules).map(r => {
+      if (r.selectorText !== undefined) return /#crm-/.test(r.selectorText) ? swap(r.cssText) : '';
+      if (r.media && r.cssRules) { const in_ = walk(r.cssRules); return in_ ? `@media ${r.media.mediaText}{${in_}}` : ''; }
+      return '';
+    }).join('');
+    let css = '';
+    Array.from(document.styleSheets).forEach(s => {
+      try { css += walk(s.cssRules); if (/crm\.css/.test(s.href || '')) cssDone = true; } catch (e) { /* khác tên miền */ }
+    });
+    let st = $('bc-css');
+    if (!st) { st = document.createElement('style'); st.id = 'bc-css'; document.head.appendChild(st); }
+    st.textContent = css;
+  }
+
+  // ---------- Dữ liệu ----------
+  async function load() {
+    state = 'loading'; renderList();
+    try {
+      const r = await fetch(`${FB}/thuchi.json${KEY ? '?auth=' + KEY : ''}`);
+      if (!r.ok) throw new Error(r.status);
+      const all = Object.values((await r.json()) || {});
+      const key = i => {
+        const [h = '00', m = '00'] = (String(i.thoiGian || '').split(' ')[1] || '').split(':');
+        return (i.ngayGiaoDich || '') + h.padStart(2, '0') + m.padStart(2, '0');
+      };
+      data = all.filter(i => i && i.hoaDon && ['THU TIỀN', 'THU'].includes(i.mode) && (master() || admin(i) === me()))
+                .sort((a, b) => key(b).localeCompare(key(a)));
+      state = 'ok';
+    } catch (e) { console.error('Báo cáo:', e); state = 'error'; }
+    render();
+  }
+
+  function rows() {
+    let from = '', to = '';
+    if (f.range === 'today') from = to = ago(0);
+    else if (f.range === 'yes') from = to = ago(1);
+    else if (f.range === '7') { from = ago(6); to = ago(0); }
+    else if (f.range === '30') { from = ago(29); to = ago(0); }
+    else if (f.range === 'month') { from = ago(0).slice(0, 8) + '01'; to = ago(0); }
+    else if (f.range === 'custom') { from = f.from; to = f.to; }
+    const q = slug(f.q);
+    return data.filter(i => {
+      const d = i.ngayGiaoDich || '';
+      return (!from || d >= from) && (!to || (d && d <= to))
+        && (!f.type || i.loaiGd === f.type) && (!f.user || admin(i) === f.user)
+        && (!q || slug([i.hoaDon, i.khachHang, i.phone, i.ghiChu].join(' ')).includes(q));
+    });
+  }
+
+  // ---------- Hiển thị ----------
+  const opts = (list, cur) => list.map(([v, t]) => `<option value="${esc(v)}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('');
+  const uniq = fn => [...new Set(data.map(fn).filter(Boolean))].sort().map(v => [v, v]);
+  const field = (label, html) => `<div><label>${label}</label>${html}</div>`;
+
+  function render() {
+    root.querySelector('.crm-wrap').innerHTML = `
+      <div class="crm-head"><h2>BÁO CÁO DOANH THU</h2><button type="button" class="crm-go" data-csv>Tải file Excel (CSV)</button></div>
+      <div class="crm-card">
+        <div class="crm-bar">
+          ${field('TÌM HÓA ĐƠN', `<input id="bc-cq" value="${esc(f.q)}" placeholder="Tên, SĐT, mã, ghi chú..." autocomplete="off">`)}
+          ${field('THỜI GIAN', `<select data-f="range">${opts(RANGES, f.range)}</select>`)}
+          ${f.range === 'custom' ? field('TỪ NGÀY', `<input type="date" data-f="from" value="${f.from}">`) + field('ĐẾN NGÀY', `<input type="date" data-f="to" value="${f.to}">`) : ''}
+          ${field('LOẠI GIAO DỊCH', `<select data-f="type">${opts([['', 'Tất cả'], ...uniq(i => i.loaiGd)], f.type)}</select>`)}
+          ${master() ? field('TÀI KHOẢN', `<select data-f="user">${opts([['', 'Tất cả'], ...uniq(admin)], f.user)}</select>`) : ''}
+        </div>
+        <div id="bc-list"></div>
+      </div>`;
+    renderList();
+  }
+
+  function renderList() {
+    const box = $('bc-list'); if (!box) return;
+    if (state !== 'ok') { box.innerHTML = `<div class="crm-empty">${state === 'loading' ? 'Đang tải doanh thu...' : 'Không tải được dữ liệu. Đóng rồi mở lại để thử lại.'}</div>`; return; }
+    const list = rows(), byType = {};
+    let total = 0;
+    list.forEach(i => { const n = Number(i.soTien || 0); total += n; byType[i.loaiGd || 'KHÁC'] = (byType[i.loaiGd || 'KHÁC'] || 0) + n; });
+    const body = list.slice(0, shown).map((i, n) => `
+      <tr data-hd="${esc(i.hoaDon)}">
+        <td class="c t-stt">${n + 1}</td>
+        <td class="t-gid" data-label="Mã HĐ" data-copy="${esc(i.hoaDon)}" title="Bấm để sao chép">${esc(i.hoaDon)}</td>
+        <td class="t-name" data-stt="${n + 1}"><b>${esc(i.khachHang)}</b>${i.phone ? `<div class="sub">${esc(i.phone)}</div>` : ''}</td>
+        <td class="t-goi" data-label="Loại">${esc(i.loaiGd)}</td>
+        <td data-label="Ghi chú">${esc(i.ghiChu)}</td>
+        <td class="t-end t-money" data-label="Số tiền"><b>${money(i.soTien)}</b></td>
+        <td class="c" data-label="Thời gian">${esc(when(i.thoiGian))}</td>
+        <td class="c" data-label="Người nhập">${esc(i.adminName)}</td>
+      </tr>`).join('');
+    box.innerHTML = `
+      <div class="bc-total"><span>Tổng doanh thu</span><b>${money(total)}</b><small>${list.length} hóa đơn</small></div>
+      <div class="bc-types">${Object.entries(byType).sort((a, b) => b[1] - a[1]).map(([t, v]) => `<div><span>${esc(t)}</span><b>${money(v)}</b></div>`).join('')}</div>
+      <div class="crm-tblwrap"><table class="crm-tbl">
+        <thead><tr>${['STT', 'MÃ HÓA ĐƠN', 'KHÁCH HÀNG', 'LOẠI GIAO DỊCH', 'GHI CHÚ', 'SỐ TIỀN', 'THỜI GIAN', 'NGƯỜI NHẬP'].map(t => `<th>${t}</th>`).join('')}</tr></thead>
+        <tbody>${body || '<tr><td colspan="8" class="crm-empty">Không có doanh thu khớp bộ lọc này.</td></tr>'}</tbody>
+      </table></div>
+      ${list.length > shown ? `<div class="crm-empty">Đang hiện ${shown}/${list.length}. <button type="button" class="crm-go" data-more>Xem thêm</button></div>` : ''}`;
+  }
+
+  // Xuất đúng các dòng đang lọc
+  function exportCSV() {
+    const list = rows(); if (state !== 'ok' || !list.length) return note('Không có dữ liệu để tải!', 'error');
+    const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s) && s !== '-') s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const lines = [['Mã hóa đơn', 'Khách hàng', 'SĐT', 'Loại', 'Ghi chú', 'Số tiền', 'Thời gian', 'Người nhập'],
+      ...list.map(i => [i.hoaDon, i.khachHang, i.phone ? '\t' + i.phone : '', i.loaiGd, i.ghiChu, Number(i.soTien || 0), i.thoiGian, i.adminName])];
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + lines.map(l => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `doanh-thu-${ago(0)}.csv`; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // ---------- Sổ + nút menu ----------
+  function buildRoot() {
+    root = document.createElement('div'); root.id = 'bc-root';
+    const close = typeof UIButton !== 'undefined' && UIButton.closeModal ? UIButton.closeModal('bc-close') : '<span id="bc-close" class="ui-close-btn">&times;</span>';
+    root.innerHTML = `<div class="crm-book"><div class="crm-wrap"></div><div class="crm-cover"><b>THU CHI</b><small>BÁO CÁO DOANH THU</small></div>${close}</div>`;
+    document.body.appendChild(root);
+    const hide = () => root.classList.remove('open');
+    $('bc-close')?.addEventListener('click', hide);
+    root.addEventListener('click', e => {
+      if (e.target === root) return hide();
+      if (e.target.closest('[data-csv]')) return exportCSV();
+      if (e.target.closest('[data-more]')) { shown += PAGE; return renderList(); }
+      const cp = e.target.closest('[data-copy]');
+      if (cp) return ThuChiModule.saoChepMa(cp.dataset.copy);
+      const tr = e.target.closest('[data-hd]');
+      if (tr) { hide(); moChiTietHoaDon(tr.dataset.hd); }
+    });
+    root.addEventListener('input', e => { if (e.target.id === 'bc-cq') { f.q = e.target.value; shown = PAGE; renderList(); } });
+    root.addEventListener('change', e => {
+      const k = e.target.dataset.f; if (!k) return;
+      f[k] = e.target.value; shown = PAGE;
+      k === 'range' ? render() : renderList();
+    });
+  }
+
+  function init() {
+    const tab = $('btn-t'); if (!tab) return console.warn('baocao.js: không thấy nút #btn-t');
+    buildRoot(); cloneCSS();
+    const src = $('crm-btn');
+    const btn = src ? src.cloneNode(true) : document.createElement('button');
+    btn.id = 'bc-btn'; btn.type = 'button'; btn.removeAttribute('style'); btn.classList.remove('pop', 'active');
+    btn.innerHTML = '<span data-icon="baocao"></span><span>BÁO CÁO</span>';   // icon lấy từ ICON_LIBRARY
+    tab.after(btn);
+    if (typeof renderIcons === 'function') renderIcons();
+
+    const mq = window.matchMedia('(max-width:768px)');
+    const onPage = () => { const el = $('gid-thuchi'); return !!el && el.getClientRects().length > 0; };
+    let timer;
+    const closePop = () => { btn.classList.remove('pop'); clearTimeout(timer); };
+
+    // PC: chỉ hiện khi đang ở trang THU CHI. Mobile: ô vuông nhô lên phía trên nút THU CHI
+    function sync() {
+      if (mq.matches) {
+        const r = tab.getBoundingClientRect();
+        const css = { position: 'fixed', display: 'flex', left: (r.left + r.width / 2 - 27) + 'px', bottom: 'var(--crm-pop-bottom,72px)', top: 'auto',
+          width: '54px', height: '54px', 'min-width': '0', padding: '0', margin: '0', 'align-items': 'center', 'justify-content': 'center',
+          'border-radius': '14px', background: '#fff', border: '1px solid #e4e4e7', 'box-shadow': '0 6px 18px rgba(0,0,0,.18)', 'font-size': '0' };
+        Object.entries(css).forEach(([k, v]) => btn.style.setProperty(k, v, 'important'));
+        if (!onPage()) closePop();
+      } else {
+        btn.removeAttribute('style');
+        btn.style.setProperty('display', onPage() ? 'flex' : 'none', 'important');
+      }
+    }
+
+    tab.addEventListener('click', () => {
+      if (!mq.matches) return;
+      const show = !btn.classList.contains('pop'); closePop();
+      if (show) { btn.classList.add('pop'); timer = setTimeout(closePop, 5000); }
+    });
+    document.addEventListener('click', e => {
+      setTimeout(sync, 50);   // chuyển trang xong mới ẩn/hiện
+      if (!e.target.closest('#btn-t') && !e.target.closest('#bc-btn')) closePop();
+    }, true);
+    mq.addEventListener?.('change', sync);
+
+    btn.addEventListener('click', () => {
+      const r = btn.getBoundingClientRect(); closePop(); cloneCSS();
+      root.style.setProperty('--crm-dx', Math.round(r.left + r.width / 2 - innerWidth / 2) + 'px');
+      root.style.setProperty('--crm-dy', Math.round(r.top + r.height / 2 - innerHeight / 2) + 'px');
+      shown = PAGE; render();
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('open')));
+      load();
+    });
+    sync();
+  }
+
+  document.readyState === 'complete' ? init() : window.addEventListener('load', init);
+})();
