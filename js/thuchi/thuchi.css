@@ -329,80 +329,127 @@
     .stat-sidebar { min-height: 250px; }
 }
 
-/* ---------- 6. TÌM KHÁCH THÔNG MINH (dán vào cuối thuchi.css) ---------- */
+/* ---------- 6. TÌM KHÁCH · phong cách châu Âu (dán vào cuối thuchi.css) ---------- */
 #p-t .card .gr:has(#gid-thuchi, #kh, #kh-phone) { position: relative; }
 
+/* ===== HỘP GỢI Ý ===== */
 .tk-box {
     display: none;
     position: absolute;
     top: 100%; left: 0; right: 0;
-    margin-top: 2px;
     z-index: 60;
-    max-height: 360px;
+    max-height: 380px;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--b) transparent;
     background: var(--sf);
-    border: 1px solid var(--b);
-    border-radius: var(--r-sm);
-    box-shadow: 0 12px 32px rgba(0,0,0,.12);
+    border: 1px solid var(--border-light);
+    border-top: 1px solid var(--t);
+    border-radius: 0;
+    box-shadow: 0 18px 40px -24px rgba(0,0,0,.25);
+    color: var(--t);
     text-align: left;
     text-transform: none;
     letter-spacing: normal;
-    color: var(--t);
 }
-.tk-box.mo { display: block; }
+.tk-box.mo { display: block; animation: tk-hien .18s ease-out; }
+@keyframes tk-hien { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 
-/* Gợi ý ở ô Khách hàng / SĐT: rộng hơn ô một chút cho dễ đọc */
-#p-t .card .gr:has(#kh) > .tk-box { right: auto; width: max(100%, 320px); }
-#p-t .card .gr:has(#kh-phone) > .tk-box { left: auto; width: max(100%, 320px); }
+#p-t .card .gr:has(#kh) > .tk-box { right: auto; width: max(100%, 340px); }
+#p-t .card .gr:has(#kh-phone) > .tk-box { left: auto; width: max(100%, 340px); }
 
+/* ===== DÒNG KHÁCH ===== */
 .tk-khach {
-    padding: 10px 14px;
+    padding: 14px 20px;
     cursor: pointer;
     border-bottom: 1px solid var(--border-light);
-    border-left: 2px solid transparent;
-    transition: background .15s;
+    transition: background .2s;
 }
 .tk-khach:last-child { border-bottom: 0; }
-.tk-khach:hover, .tk-khach.chon { background: var(--hover-bg); border-left-color: var(--t); }
+.tk-khach.chon { background: var(--hover-bg); box-shadow: inset 2px 0 0 var(--t); }
 
-.tk-dau { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.tk-info { min-width: 0; }
-.tk-ten { font-size: var(--f-size-sm); font-weight: var(--f-weight-bold); }
-.tk-ten mark { background: none; color: var(--s); font-weight: inherit; }
-.tk-phu { font-size: var(--f-size-xs); color: var(--ts); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.tk-dau { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.tk-info { min-width: 0; overflow-wrap: anywhere; }
 
-.tk-tag {
-    margin-left: 8px; padding: 1px 6px;
-    border: 1px solid var(--b); border-radius: var(--r-sm);
-    font-size: 10px; color: var(--ts);
+.tk-ten {
+    font-size: var(--f-size-sm);
+    font-weight: var(--f-weight-bold);
+    letter-spacing: .02em;
 }
+.tk-ten mark {
+    background: none; color: inherit; font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+.tk-phu {
+    margin-top: 4px;
+    font-size: var(--f-size-xs);
+    line-height: 1.6;
+    color: var(--ts);
+    font-variant-numeric: tabular-nums;
+}
+
+/* ===== NHÃN + NÚT CHỌN ===== */
+.tk-tag, .tk-chon, .tk-trong {
+    font-size: var(--f-size-xs-fine, 11px);
+    text-transform: uppercase;
+    letter-spacing: var(--track, .14em);
+}
+.tk-tag { margin-left: 10px; font-weight: var(--f-weight-bold); color: var(--ts); }
 .tk-chon {
-    flex-shrink: 0; padding: 4px 10px;
-    border: 1px solid var(--t); border-radius: var(--r-sm);
-    font-size: var(--f-size-xs); font-weight: var(--f-weight-bold);
-    text-transform: uppercase; letter-spacing: .1em;
+    flex-shrink: 0;
+    padding-bottom: 3px;
+    border-bottom: 1px solid var(--border-light);
+    font-weight: var(--f-weight-bold);
+    color: var(--ts);
+    transition: color .2s, border-color .2s;
 }
+.tk-khach.chon .tk-chon { color: var(--t); border-bottom-color: var(--t); }
 
-.tk-don { margin-top: 6px; }
+/* ===== ĐƠN HÀNG ===== */
+.tk-don { margin-top: 10px; }
 .tk-box .tk-hd {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto 90px;
-    gap: 12px;
-    width: 100%; height: auto; margin: 0; padding: 5px 0;
-    border: 0; border-top: 1px dashed var(--border-light);
-    background: none; color: var(--ts);
-    font: inherit; font-size: var(--f-size-xs);
-    text-align: left; cursor: pointer;
+    gap: 16px;
+    width: 100%; height: auto; min-height: 0;
+    margin: 0; padding: 7px 0;
+    border: 0; border-top: 1px solid var(--border-light);
+    border-radius: 0;
+    background: none; box-shadow: none;
+    color: var(--ts);
+    font: inherit;
+    font-size: var(--f-size-xs);
+    font-variant-numeric: tabular-nums;
+    text-transform: none;
+    letter-spacing: normal;
+    text-align: left;
+    cursor: pointer;
+    transition: color .2s;
 }
-.tk-box .tk-hd > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
-.tk-box .tk-hd b { text-align: right; color: var(--s); }
-.tk-box .tk-hd:hover { color: var(--t); }
+.tk-box .tk-hd > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tk-box .tk-hd b { text-align: right; color: var(--t); }
+.tk-box .tk-hd:focus-visible { outline: 2px solid var(--focus-ring, #1d4ed8); outline-offset: -2px; }
 
-.tk-trong { padding: 16px; text-align: center; font-size: var(--f-size-sm); color: var(--ts); }
+.tk-trong { padding: 28px 16px; text-align: center; color: var(--ts); }
 
+/* ===== RÊ CHUỘT (chỉ máy có chuột) ===== */
+@media (hover: hover) {
+    .tk-khach:hover { background: var(--hover-bg); }
+    .tk-khach:hover .tk-chon { color: var(--t); border-bottom-color: var(--t); }
+    .tk-box .tk-hd:hover { color: var(--t); }
+    .tk-box .tk-hd:hover > span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+/* ===== MOBILE + GIẢM CHUYỂN ĐỘNG ===== */
 @media (max-width: 600px) {
     #p-t .card .gr:has(#kh, #kh-phone) > .tk-box { left: 0; right: 0; width: auto; }
+    .tk-khach { padding: 12px 14px; }
     .tk-box .tk-hd { grid-template-columns: minmax(0, 1fr) auto; }
     .tk-box .tk-hd > span:nth-child(2) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .tk-box.mo { animation: none; }
 }
