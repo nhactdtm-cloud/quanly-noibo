@@ -27,7 +27,7 @@
   const RANGES = [['all', 'Tất cả'], ['today', 'Hôm nay'], ['yes', 'Hôm qua'], ['7', '7 ngày qua'],
                   ['30', '30 ngày qua'], ['month', 'Tháng này'], ['custom', 'Chọn khoảng ngày...']];
   const FLOWS = [['', 'Tất cả'], ['thu', 'Thu tiền'], ['chi', 'Chi tiền']];
-  let root, data = [], state = 'loading', shown = PAGE;
+  let root, data = [], state = 'loading', shown = PAGE, moLoai = false;
   const f = { q: '', range: 'all', from: '', to: '', flow: '', type: '', user: '' };
 
   // ---------- Giao diện: nhân bản CSS của CRM ----------
@@ -149,7 +149,10 @@
     const cellSum = (label, v, cls) => `<div><span>${label}</span><b class="${cls}">${money(v)}</b></div>`;
     box.innerHTML = `
       <div class="bc-sum">${cellSum('Tổng thu', sum.thu, 'bc-thu')}${cellSum('Tổng chi', sum.chi, 'bc-chi')}${cellSum('Còn lại', sum.thu - sum.chi, '')}</div>
-      <div class="bc-groups">${group('thu', 'Thu theo loại')}${group('chi', 'Chi theo loại')}</div>
+      <details class="bc-more" ${moLoai ? 'open' : ''}>
+        <summary>Chi tiết theo loại</summary>
+        <div class="bc-groups">${group('thu', 'Thu theo loại')}${group('chi', 'Chi theo loại')}</div>
+      </details>
       <div class="bc-count">${list.length} giao dịch</div>
       <div class="crm-tblwrap"><table class="crm-tbl">
         <thead><tr>${['STT', 'MÃ HÓA ĐƠN', 'KHÁCH HÀNG', 'LOẠI GIAO DỊCH', 'GHI CHÚ', 'SỐ TIỀN', 'THỜI GIAN', 'NGƯỜI NHẬP'].map(t => `<th>${t}</th>`).join('')}</tr></thead>
@@ -190,6 +193,15 @@
         document.getElementById('detailModal')?.style.setProperty('z-index', '100000', 'important');
       }
     });
+
+    // Nhớ đang mở hay đóng, để lọc / tìm kiếm không làm nó tự thu lại
+    root.addEventListener('toggle', e => {
+      if (e.target.classList.contains('bc-more') && e.target.isConnected) moLoai = e.target.open;
+    }, true);
+    root.addEventListener('click', e => {
+      if (e.target.closest('.bc-more > summary')) moLoai = !e.target.closest('.bc-more').open;
+    });
+    
     root.addEventListener('input', e => { if (e.target.id === 'bc-cq') { f.q = e.target.value; shown = PAGE; renderList(); } });
     root.addEventListener('change', e => {
       const k = e.target.dataset.f; if (!k) return;
