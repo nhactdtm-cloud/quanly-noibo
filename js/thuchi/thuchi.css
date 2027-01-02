@@ -7,7 +7,7 @@
 /* ---------- 1. KHUNG CHÍNH ---------- */
 .thuchi-workspace {
     display: grid;
-    grid-template-columns: 2fr 1fr;      /* Form 2/3, thông số 1/3 */
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);  /* khóa tỉ lệ 2:1 */
     gap: 32px;
     width: 100%;
     max-width: 1200px;
@@ -304,3 +304,27 @@
     .stat-sidebar, .quick-history { padding-left: 16px; padding-right: 16px; }
 }
 
+/* Cố định khối HOẠT ĐỘNG khi đổi Hôm nay / Chọn khoảng ngày */
+.thuchi-workspace-right,
+.stat-sidebar,
+.stat-sidebar > div { min-width: 0; box-sizing: border-box; }
+
+/* 2 ô ngày tự co cho vừa cột */
+.stat-sidebar input[type="date"] {
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Ô chọn Hôm nay / Chọn khoảng ngày: kích thước cố định */
+.stat-sidebar select {
+    flex: 0 0 150px;
+    width: 150px;
+    height: 28px;
+}
+
+/* Giữ chiều cao khối bằng lúc có 2 ô ngày */
+@media (min-width: 1025px) {
+    .stat-sidebar { min-height: 250px; }
+}
