@@ -487,3 +487,10 @@ html body #bc-root .bc-types b { font-size: 15px; font-weight: 600; }
   html body #bc-root .crm-tbl tbody tr { cursor: pointer; }
   html body #bc-root .crm-tbl tbody tr:hover { background: #f5f6f7; }
 }
+
+/* Báo cáo trên điện thoại: ô tìm hóa đơn riêng 1 hàng */
+@media (max-width: 600px) {
+  html body #bc-root .crm-bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  html body #bc-root .crm-bar > div:first-child { grid-column: 1 / -1 !important; }
+  html body #bc-root .crm-head { padding-right: 40px; }  /* chừa chỗ cho nút X */
+}
