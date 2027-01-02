@@ -1,7 +1,7 @@
 /* detail.css: CHI TIẾT HÓA ĐƠN — phong cách châu Âu (đồng bộ g199k.css)
-   Phẳng, đường kẻ mảnh, nhãn chữ hoa nhỏ, nút viền. */
+   Phẳng, góc vuông, đường kẻ mảnh, nhãn chữ hoa nhỏ, nút viền. */
 .detail-modal {
-    --eu-line: #767f8d; --eu-focus: #1d4ed8; --eu-track: .08em;
+    --eu-line: #767f8d; --eu-focus: #1d4ed8; --eu-track: .14em;
     position: fixed; inset: 0; z-index: 9999; padding: 16px; box-sizing: border-box;
     display: flex; align-items: center; justify-content: center;
     background: color-mix(in srgb, var(--p) 35%, transparent);
@@ -11,85 +11,80 @@
 .detail-modal.active { opacity: 1; visibility: visible; }
 .detail-content {
     position: relative; width: 100%; max-width: 480px; max-height: 100%; overflow-y: auto;
-    padding: 32px 32px 28px; box-sizing: border-box; background: var(--sf);
-    border: 1px solid var(--border-light); border-radius: var(--r-sm, 4px); box-shadow: 0 16px 48px rgba(0,0,0,.14);
+    padding: 36px 36px 28px; box-sizing: border-box; background: var(--sf);
+    border: 1px solid var(--t); border-radius: 0; box-shadow: none;
     transform: translateY(-12px); transition: transform .3s ease;
 }
 .detail-modal.active .detail-content { transform: translateY(0); }
-/* tiêu đề: chữ hoa giãn chữ + một đường kẻ đậm */
+
+/* tiêu đề */
 .detail-content h3 {
-    margin: 0 0 8px; padding-bottom: 12px; border-bottom: 1px solid var(--t);
+    margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--t);
     font-size: var(--f-size-sm); font-weight: var(--f-weight-bold); color: var(--t);
-    text-transform: uppercase; letter-spacing: .14em;
-}
-.detail-row {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    padding: 14px 0; font-size: var(--f-size-base); border-bottom: 1px solid var(--border-light);
-}
-.detail-row:last-of-type { border-bottom: none; margin-bottom: 20px; }
-.detail-label {
-    color: var(--ts); font-weight: var(--f-weight-bold); font-size: var(--f-size-xs-fine, 10px);
     text-transform: uppercase; letter-spacing: var(--eu-track);
 }
-.detail-value { color: var(--t); font-weight: var(--f-weight-semibold); text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
-/* Cụm nút */
+/* bảng thông tin */
+.detail-row {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+    padding: 13px 0; font-size: var(--f-size-base); border-bottom: 1px solid var(--border-light);
+}
+.detail-row:last-of-type { border-bottom: 1px solid var(--t); margin-bottom: 20px; }
+.detail-label {
+    flex-shrink: 0; color: var(--ts);
+    font-size: var(--f-size-xs-fine, 11px); font-weight: var(--f-weight-bold);
+    text-transform: uppercase; letter-spacing: var(--eu-track);
+}
+.detail-value {
+    min-width: 0; color: var(--t); font-weight: var(--f-weight-semibold);
+    text-align: right; overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+}
+
+/* cụm nút */
 #detailDeleteBtn, .detail-actions-area {
     display: flex !important; align-items: center !important; justify-content: center !important;
     flex-wrap: wrap; gap: 12px !important; width: 100% !important; box-sizing: border-box !important;
     background: transparent !important; border: none !important;
     padding: 0 !important; margin-top: 20px !important;
 }
-/* nút viền (outline), chữ hoa nhỏ; rê chuột thì đảo màu */
+
+/* nút IN: bầu dục, cao 34px */
 .ui-btn-print {
     display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    gap: 6px !important; min-width: 150px !important; height: 44px !important; padding: 0 28px !important;
+    gap: 8px !important; min-width: 150px !important; height: 34px !important; padding: 0 24px !important;
     box-sizing: border-box !important; background-color: transparent !important; color: var(--t) !important;
-    border: 1px solid var(--t) !important; border-radius: 999px !important;   /* trước: var(--r-sm, 4px) */
+    border: 1px solid var(--t) !important; border-radius: 999px !important;
     font-size: var(--f-size-xs) !important; font-weight: var(--f-weight-bold) !important;
     letter-spacing: .14em !important; text-transform: uppercase !important;
     cursor: pointer !important; transition: var(--transition) !important;
 }
 .ui-btn-print .ui-emoji-container {
-    display: inline-flex !important; align-items: center !important; justify-content: center !important;
-    margin-right: 0 !important; padding: 0 !important;
+    display: inline-flex !important; margin: 0 !important; padding: 0 !important;
+    filter: brightness(0);
 }
-.ui-btn-print:hover { background-color: var(--t) !important; color: var(--sf) !important; }
+
+/* nút SỬA: tròn, chỉ hiện icon */
+.ui-btn-print + .ui-btn-print {
+    width: 34px !important; min-width: 34px !important; flex: 0 0 34px !important;
+    padding: 0 !important; gap: 0 !important; border-radius: 50% !important;
+    font-size: 0 !important; letter-spacing: 0 !important;
+}
+.ui-btn-print + .ui-btn-print .ui-emoji-container { font-size: 16px !important; }
+
+/* rê chuột: nền đen, icon trắng */
+@media (hover: hover) {
+    .ui-btn-print:hover { background-color: var(--t) !important; color: var(--sf) !important; }
+    .ui-btn-print:hover * { color: var(--sf) !important; filter: brightness(0) invert(1) !important; }
+}
 
 .detail-modal :focus-visible { outline: 3px solid var(--eu-focus) !important; outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-    .detail-modal, .detail-modal * { transition: none !important; }
-}
 @media (max-width: 600px) {
     .detail-content { padding: 24px 18px 20px; }
 }
-
-/* nút IN: cao 34px bằng nút SỬA */
-.ui-btn-print {
-    height: 34px !important;
+@media (prefers-reduced-motion: reduce) {
+    .detail-modal, .detail-modal * { transition: none !important; }
 }
 
-/* nút SỬA: hình tròn 34px */
-.ui-btn-print + .ui-btn-print {
-    width: 34px !important;
-    min-width: 34px !important;
-    flex: 0 0 34px !important;
-    padding: 0 !important;
-    gap: 0 !important;
-    border-radius: 50% !important;
-    font-size: 0 !important;          /* ẩn chữ SỬA */
-    letter-spacing: 0 !important;
-}
-.ui-btn-print + .ui-btn-print .ui-emoji-container {
-    font-size: 16px !important;       /* giữ icon hiển thị */
-}
-
-/* rê chuột: cả 2 nút nền đen, icon trắng */
-.ui-btn-print:hover {
-    background-color: var(--t) !important;
-    color: var(--sf) !important;
-}
-.ui-btn-print:hover * {
-    color: var(--sf) !important;
-    filter: brightness(0) invert(1) !important;
-}
+/* cụm nút vuông góc, đồng bộ khung hóa đơn */
+.ui-btn-print,
+.ui-btn-print + .ui-btn-print { border-radius: 0 !important; }

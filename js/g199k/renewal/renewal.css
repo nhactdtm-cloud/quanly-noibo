@@ -98,3 +98,24 @@
     .renewal-popup-header { padding: 18px 48px 12px 18px; }
     .renewal-popup-body { padding: 2px 18px 16px; }
 }
+
+.renewal-popup-content { border: 1px solid var(--t); border-radius: 0; box-shadow: none; }
+#p-g .renewal-btn-cancel { border-radius: 999px; }
+
+/* nút SỬA: ô vuông 34px, giống chi tiết giao dịch */
+.renewal-popup-overlay button.renewal-btn-edit {
+    width: 34px !important; height: 34px !important; padding: 0 !important;
+    border: 1px solid var(--t) !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+}
+.renewal-popup-overlay button.renewal-btn-edit img { filter: brightness(0) !important; }
+
+/* rê chuột và bấm vào: nền đen, icon trắng, vẫn vuông */
+.renewal-popup-overlay button.renewal-btn-edit:active { background: var(--t) !important; }
+.renewal-popup-overlay button.renewal-btn-edit:active img { filter: brightness(0) invert(1) !important; }
+
+@media (hover: hover) {
+    .renewal-popup-overlay button.renewal-btn-edit:hover { background: var(--t) !important; }
+    .renewal-popup-overlay button.renewal-btn-edit:hover img { filter: brightness(0) invert(1) !important; }
+}
