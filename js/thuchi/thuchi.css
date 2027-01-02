@@ -516,3 +516,55 @@ html body #bc-root#bc-root { --ink: #111; --mute: #6b6b6b; --line: #e6e6e6; --ac
   #bc-root#bc-root .bc-sum > div { padding: 12px 0; }
   #bc-root#bc-root .bc-sum b { font-size: 18px; font-weight: 400; }
 }
+
+/* ===== BÁO CÁO · MOBILE (dán vào CUỐI thuchi.css) ===== */
+@media (max-width: 768px) {
+  /* Đầu trang: chừa chỗ cho nút ✕ */
+  #bc-root#bc-root .crm-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  #bc-root#bc-root .crm-head h2 { white-space: nowrap; padding-right: 36px; }
+  #bc-root#bc-root .crm-head .crm-go { padding: 7px 12px; }
+
+  /* Bộ lọc: ô tìm giao dịch nguyên 1 hàng, các ô còn lại chia 2 cột */
+  #bc-root#bc-root .crm-bar { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 12px 16px; }
+  #bc-root#bc-root .crm-bar > div:first-child { grid-column: 1 / -1 !important; }
+
+  /* Danh sách: mỗi giao dịch 3 dòng gọn */
+  #bc-root#bc-root .crm-tbl, #bc-root#bc-root .crm-tbl tbody { display: block !important; width: 100% !important; }
+  #bc-root#bc-root .crm-tbl thead { display: none !important; }
+  #bc-root#bc-root .crm-tbl tbody tr {
+    display: flex !important; flex-wrap: wrap; align-items: baseline; column-gap: 8px; row-gap: 3px;
+    width: auto !important; margin: 0 !important; padding: 11px 0 !important;
+    border: 0 !important; border-bottom: 1px solid var(--line) !important; border-radius: 0 !important;
+    background: none !important; box-shadow: none !important; }
+  /* hai vạch ẩn để ngắt dòng */
+  #bc-root#bc-root .crm-tbl tbody tr::before,
+  #bc-root#bc-root .crm-tbl tbody tr::after {
+    content: "" !important; display: block !important; position: static !important;
+    flex: 0 0 100%; width: 100%; height: 0; margin: 0; padding: 0; border: 0; }
+  #bc-root#bc-root .crm-tbl tbody tr::before { order: 3; }
+  #bc-root#bc-root .crm-tbl tbody tr::after { order: 6; }
+  #bc-root#bc-root .crm-tbl tbody td {
+    display: block !important; position: static !important; width: auto !important; min-height: 0 !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important;
+    text-align: left !important; font-size: 12px; line-height: 1.4; }
+  #bc-root#bc-root .crm-tbl tbody td::before,
+  #bc-root#bc-root .crm-tbl tbody td::after { content: none !important; }
+  #bc-root#bc-root .crm-tbl tbody td.t-stt { display: none !important; }
+
+  /* Dòng 1: tên khách ······ số tiền */
+  #bc-root#bc-root .crm-tbl td.t-name { order: 1; flex: 1 1 0; min-width: 0; font-size: 14px; }
+  #bc-root#bc-root .crm-tbl td.t-name .sub { margin: 0; font-size: 11px; color: var(--mute); }
+  #bc-root#bc-root .crm-tbl td.t-money { order: 2; white-space: nowrap; font-size: 14px; }
+  /* Dòng 2: loại · ghi chú */
+  #bc-root#bc-root .crm-tbl td.t-goi { order: 4; font-weight: 600; }
+  #bc-root#bc-root .crm-tbl td[data-label="Ghi chú"] { order: 5; flex: 1 1 0; min-width: 0; color: var(--mute); }
+  /* Dòng 3: thời gian · người nhập ······ mã hóa đơn */
+  #bc-root#bc-root .crm-tbl td[data-label="Thời gian"],
+  #bc-root#bc-root .crm-tbl td[data-label="Người nhập"],
+  #bc-root#bc-root .crm-tbl td.t-gid { font-size: 11px; color: var(--mute); font-weight: 400; }
+  #bc-root#bc-root .crm-tbl td[data-label="Thời gian"] { order: 7; }
+  #bc-root#bc-root .crm-tbl td[data-label="Người nhập"] { order: 8; }
+  #bc-root#bc-root .crm-tbl td.t-gid { order: 9; margin-left: auto !important; }
+  /* dòng báo "Không có giao dịch" */
+  #bc-root#bc-root .crm-tbl td.crm-empty { order: 1; flex: 1 1 100%; text-align: center !important; }
+}
